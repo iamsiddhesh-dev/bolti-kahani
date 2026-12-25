@@ -1,9 +1,12 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { parseEnv } from 'node:util'
+import sirv from 'sirv'
+import { dailyBudget } from './budget.ts'
 import { createRelay } from './relay.ts'
 
 // Read on every connection, so pasting the key needs no restart.
 function getKey(): string {
+  if (process.env.SARVAM_API_KEY) return process.env.SARVAM_API_KEY.trim()
   try {
     return parseEnv(readFileSync('.env', 'utf8')).SARVAM_API_KEY?.trim() ?? ''
   } catch {
@@ -11,10 +14,22 @@ function getKey(): string {
   }
 }
 
-const port = 8787
-createRelay({
-  getKey,
-  allowedOrigins: ['http://localhost:5173', 'http://127.0.0.1:5173'],
-}).listen(port, '127.0.0.1', () => {
-  console.log(`speech relay on ${port}, key ${getKey() ? 'found' : 'missing: add it to .env'}`)
+/** The built game. While developing, Vite serves the page instead. */
+function builtSite() {
+  if (!existsSync('dist')) return undefined
+  return sirv('dist', {
+    setHeaders(res, path) {
+      // These file names change when the files do, so browsers can keep them.
+      if (path.startsWith('/assets/')) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable')
+    },
+  })
+}
+
+const port = Number(process.env.PORT ?? 8787)
+const host = process.env.PORT ? '0.0.0.0' : '127.0.0.1' // a web host always sets PORT
+const minutes = Number(process.env.SPEECH_MINUTES_PER_DAY ?? 60)
+
+createRelay({ getKey, budget: dailyBudget(minutes), site: builtSite() }).listen(port, host, () => {
+  const key = getKey() ? 'found' : 'missing: add it to .env'
+  console.log(`listening on ${port}, ${minutes} minutes of speech a day, key ${key}`)
 })

@@ -1,0 +1,50 @@
+import { useFrame, useThree } from '@react-three/fiber'
+import { useEffect, useMemo, useState } from 'react'
+import { Group, type Sprite } from 'three'
+import { stageHome } from '../scenes/home/actors'
+import { stageShout } from '../scenes/shout/actors'
+import { useGame } from '../store'
+import { gatherCompany } from './company'
+import { loadModels } from './rig'
+
+function build() {
+  const company = gatherCompany()
+  const scenes = { home: stageHome(company), shout: stageShout(company) }
+  const group = new Group()
+  group.add(company.group, ...Object.values(scenes).map((scene) => scene.group))
+  return { group, scenes, dust: company.dust }
+}
+
+/** Everyone who moves. The scene on screen decides what they do. */
+export function Cast() {
+  const [loaded, setLoaded] = useState(false)
+  const cast = useMemo(() => (loaded ? build() : undefined), [loaded])
+  const { gl, scene, camera } = useThree()
+
+  useEffect(() => {
+    // The flying words are painted in this font, so it must be here first.
+    const font = document.fonts.load("800 40px 'Baloo 2'", 'Wolf!')
+    void Promise.all([loadModels(), font]).then(() => setLoaded(true))
+  }, [])
+
+  useEffect(() => {
+    if (!cast) return
+    // Get everything onto the graphics chip now, so nothing stutters the first time it is seen.
+    gl.compile(scene, camera)
+    cast.group.traverse((node) => {
+      const texture = (node as Sprite).isSprite && (node as Sprite).material.map
+      if (texture) gl.initTexture(texture)
+    })
+    useGame.setState({ ready: true })
+  }, [cast, gl, scene, camera])
+
+  useFrame(({ clock, camera }, dt) => {
+    if (!cast) return
+    const { screen } = useGame.getState()
+    const step = Math.min(dt, 0.1)
+    for (const [name, { group }] of Object.entries(cast.scenes)) group.visible = name === screen
+    cast.scenes[screen].update(clock.elapsedTime, step)
+    cast.dust.update(step, camera)
+  })
+  return cast ? <primitive object={cast.group} /> : null
+}
