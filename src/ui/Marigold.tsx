@@ -17,7 +17,7 @@ const PETALS = RINGS.flatMap((ring, ringIndex) =>
 )
 
 /** How open the flower is in each state. */
-const OPEN: Record<Mic, number> = { off: 0.55, ready: 0.46, speak: 1, hearing: 0.92, missed: 0.62, done: 1.12 }
+const OPEN: Record<Mic, number> = { off: 0.55, ready: 0.46, speak: 1, hearing: 0.92, missed: 0.62, together: 0.8, done: 1.12 }
 
 function petalPath(length: number, width: number) {
   const [w, l] = [width, length]

@@ -1,6 +1,7 @@
-// Small sounds made on the spot, so there is nothing to download.
+// Small sounds made on the spot, and the way the voices are played.
 let audio: AudioContext | undefined
 let output: GainNode
+let loudspeaker: AudioNode
 let hissSound: AudioBuffer
 
 /** Browsers only allow sound after a tap. */
@@ -9,7 +10,9 @@ export function wakeSound() {
   audio = new AudioContext()
   output = audio.createGain()
   output.gain.value = 0.5
-  output.connect(audio.createDynamicsCompressor()).connect(audio.destination)
+  loudspeaker = audio.createDynamicsCompressor()
+  loudspeaker.connect(audio.destination)
+  output.connect(loudspeaker)
 
   hissSound = audio.createBuffer(1, audio.sampleRate, audio.sampleRate)
   const samples = hissSound.getChannelData(0)
@@ -70,3 +73,28 @@ export function dholHigh(volume: number) {
   note({ from: 520, to: 380, length: 0.07, volume: 0.2 * volume }, 'triangle')
   hiss({ from: 2400, length: 0.06, volume: 0.28 * volume })
 }
+
+let stopSpeaking = () => {}
+
+/** Settles when the voice ends or is stopped. */
+export function playVoice(voice: AudioBuffer) {
+  stopSpeaking()
+  return new Promise<void>((resolve) => {
+    if (!audio) return resolve()
+    const source = audio.createBufferSource()
+    source.buffer = voice
+    source.connect(loudspeaker)
+    // A phone can put sound to sleep. The story must not wait for it for ever.
+    const latest = setTimeout(finish, voice.duration * 1000 + 700)
+    function finish() {
+      clearTimeout(latest)
+      source.disconnect()
+      resolve()
+    }
+    source.onended = finish
+    stopSpeaking = finish
+    source.start()
+  })
+}
+
+export const stopVoice = () => stopSpeaking()

@@ -1,15 +1,19 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useState } from 'react'
 import { Group, type Sprite } from 'three'
-import { stageHome } from '../scenes/home/actors'
-import { stageShout } from '../scenes/shout/actors'
+import { FIRST, SCENES, storyOf, type Screen } from '../scenes'
+import { voicesIn } from '../scenes/scene'
+import { COACH_VOICES } from '../speech/coach'
 import { useGame } from '../store'
-import { gatherCompany } from './company'
+import { loadVoices } from '../voices'
+import { gatherCompany, type Actors } from './company'
 import { loadModels } from './rig'
 
 function build() {
   const company = gatherCompany()
-  const scenes = { home: stageHome(company), shout: stageShout(company) }
+  const scenes = Object.fromEntries(
+    Object.entries(SCENES).map(([name, scene]) => [name, scene.stage(company)]),
+  ) as Record<Screen, Actors>
   const group = new Group()
   group.add(company.group, ...Object.values(scenes).map((scene) => scene.group))
   return { group, scenes, dust: company.dust }
@@ -24,7 +28,8 @@ export function Cast() {
   useEffect(() => {
     // The flying words are painted in this font, so it must be here first.
     const font = document.fonts.load("800 40px 'Baloo 2'", 'Wolf!')
-    void Promise.all([loadModels(), font]).then(() => setLoaded(true))
+    const voices = loadVoices([...COACH_VOICES, ...voicesIn(storyOf(FIRST))])
+    void Promise.all([loadModels(), font, voices]).then(() => setLoaded(true))
   }, [])
 
   useEffect(() => {
@@ -36,6 +41,8 @@ export function Cast() {
       if (texture) gl.initTexture(texture)
     })
     useGame.setState({ ready: true })
+    // The first scene has its voices already. The rest can come while it plays.
+    void loadVoices(Object.keys(SCENES).flatMap((name) => voicesIn(storyOf(name as Screen))))
   }, [cast, gl, scene, camera])
 
   useFrame(({ clock, camera }, dt) => {

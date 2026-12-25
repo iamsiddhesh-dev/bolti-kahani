@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { askForMic } from '../../speech/listen'
 import { useGame } from '../../store'
-import { startShout } from '../shout/timeline'
+import { FIRST } from '..'
+import { startScene } from '../clock'
 
 export function HomeScreen() {
   const { ready, hindi } = useGame()
@@ -10,7 +11,7 @@ export function HomeScreen() {
   async function start() {
     setStarting(true)
     await askForMic()
-    startShout()
+    startScene(FIRST)
   }
 
   return (

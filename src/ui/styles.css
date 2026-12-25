@@ -193,7 +193,7 @@ section button {
 }
 .help-menu button + button {
   border-top: 2px solid var(--lime2);
-  border-radius: 0 0 15px 15px;
+  border-radius: 0;
 }
 .help-menu button:hover {
   background: var(--lime2);
@@ -281,6 +281,20 @@ section button {
   font-size: clamp(17px, 2.2vw, 22px);
   color: var(--soft);
 }
+.hear {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  margin-top: -24px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 25px;
+  color: var(--geru);
+  background: var(--lime2);
+}
 .line {
   font-weight: 800;
   font-size: clamp(42px, 7.2vw, 74px);
@@ -358,7 +372,7 @@ section button {
   stroke-linecap: round;
   stroke-dasharray: 1;
   transform: rotate(-90deg);
-  animation: fill 1.75s linear both;
+  animation: fill 0.65s linear both;
 }
 .is-off .marigold {
   --petal-outer: #a8909a;
@@ -639,6 +653,16 @@ section button {
     flex-wrap: nowrap;
     white-space: nowrap;
     gap: 0.22em;
+  }
+  /* On the corner of the card, so a long line keeps all its room. */
+  .hear {
+    top: -14px;
+    right: 8px;
+    margin: 0;
+    width: 42px;
+    height: 42px;
+    font-size: 23px;
+    box-shadow: 0 3px 0 var(--geru);
   }
   .marigold {
     width: 96px;

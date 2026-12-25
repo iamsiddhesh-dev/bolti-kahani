@@ -1,0 +1,12 @@
+import { home } from './home'
+import type { Scene } from './scene'
+import { shout } from './shout'
+
+/** Every scene, in the order of the story. A new scene is one folder and one line here. */
+export const SCENES = { home, shout }
+export type Screen = keyof typeof SCENES
+
+const names = Object.keys(SCENES) as Screen[]
+export const FIRST = names[1]
+export const sceneAfter = (name: Screen): Screen | undefined => names[names.indexOf(name) + 1]
+export const storyOf = (name: Screen) => (SCENES[name] as Scene).story

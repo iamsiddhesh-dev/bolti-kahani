@@ -1,5 +1,5 @@
 import { useGame } from '../store'
-import { CloseIcon, HelpIcon, HomeIcon, NextIcon } from './icons'
+import { CloseIcon, HelpIcon, HomeIcon, NextIcon, SpeakerIcon } from './icons'
 
 const SCENES = 7
 
@@ -14,9 +14,9 @@ function Garland({ scene }: { scene: number }) {
   )
 }
 
-type Props = { scene: number; onHome: () => void; onGoOn: () => void }
+type Props = { scene: number; onHome: () => void; onGoOn: () => void; onHearAgain?: () => void }
 
-export function TopBar({ scene, onHome, onGoOn }: Props) {
+export function TopBar({ scene, onHome, onGoOn, onHearAgain }: Props) {
   const { help, hindi } = useGame()
   const showHelp = (open: boolean) => useGame.setState({ help: open })
   return (
@@ -30,6 +30,15 @@ export function TopBar({ scene, onHome, onGoOn }: Props) {
       </button>
       {help && (
         <div className="help-menu">
+          {onHearAgain && (
+            <button onClick={onHearAgain}>
+              <SpeakerIcon />
+              <span>
+                <b>Hear it again</b>
+                <i lang="hi">फिर से सुनो</i>
+              </span>
+            </button>
+          )}
           <button onClick={() => useGame.setState({ hindi: !hindi })}>
             <em lang="hi">अ</em>
             <span>
