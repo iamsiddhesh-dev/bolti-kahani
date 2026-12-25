@@ -1,9 +1,9 @@
 import { useGame } from '../store'
 import { CloseIcon, HelpIcon, HomeIcon, NextIcon, SpeakerIcon } from './icons'
 
-const SCENES = 7
+const SCENES = 6
 
-/** Seven flowers on a string: how far the story has gone. */
+/** Six flowers on a string: how far the story has gone. */
 function Garland({ scene }: { scene: number }) {
   return (
     <div className="garland" role="img" aria-label={`Scene ${scene} of ${SCENES}`}>

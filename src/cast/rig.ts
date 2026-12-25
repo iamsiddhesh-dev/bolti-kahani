@@ -112,6 +112,11 @@ export class Rig {
     head.quaternion.multiply(new Quaternion().setFromAxisAngle(X_AXIS, down))
   }
 
+  /** Leans forward from the waist. Below 0 leans back. */
+  bend(amount: number) {
+    this.bones.Abdomen.quaternion.multiply(new Quaternion().setFromAxisAngle(X_AXIS, amount))
+  }
+
   /**
    * Bends an arm or leg so its end touches a point. The knee or elbow points towards `bend`.
    * Both are in the person's own space. `amount` blends from the clip (0) to the pose (1).

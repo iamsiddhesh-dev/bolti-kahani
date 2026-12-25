@@ -20,7 +20,22 @@ export function gatherCompany() {
   const group = new Group()
   group.add(boy.root, ...villagers.map((villager) => villager.root), wolf.root)
   group.add(sheep.group, shadows.mesh, dust.mesh)
-  return { group, boy, face: new Face(boy), villagers, wolf, sheep, dust, shadows }
+  const face = new Face(boy)
+  const faces = villagers.map((villager) => new Face(villager))
+
+  /** Undoes what a scene may have left on people, so the next one starts clean. */
+  function reset() {
+    for (const { root } of [boy, wolf, ...villagers]) {
+      root.rotation.set(0, 0, 0)
+      root.scale.setScalar(1)
+    }
+    for (const each of [face, ...faces]) {
+      each.openMouth(0)
+      each.shutEyes(false)
+    }
+    dust.clear()
+  }
+  return { group, boy, face, villagers, faces, wolf, sheep, dust, shadows, reset }
 }
 export type Company = ReturnType<typeof gatherCompany>
 
