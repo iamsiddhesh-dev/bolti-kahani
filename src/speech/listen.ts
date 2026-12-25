@@ -1,3 +1,5 @@
+import { micClosed } from '../sound'
+
 const SAMPLE_RATE = 16_000
 const MAX_LISTEN_MS = 10_000
 const QUIET_AFTER_FINAL_MS = 3_000
@@ -22,7 +24,12 @@ type Handlers = {
 }
 
 const openMic = () => navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1 } })
-const closeMic = (stream: MediaStream) => stream.getTracks().forEach((track) => track.stop())
+
+function closeMic(stream: MediaStream) {
+  if (!stream.active) return
+  stream.getTracks().forEach((track) => track.stop())
+  micClosed()
+}
 
 /** Asks early, so the browser's question doesn't cover the story later. */
 export async function askForMic() {

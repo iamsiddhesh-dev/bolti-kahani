@@ -6,7 +6,7 @@ import { useGame } from './store'
 export function App() {
   const { Screen } = SCENES[useGame((game) => game.screen)]
   return (
-    <main className="game" onPointerDown={wakeSound}>
+    <main className="game" onClick={() => void wakeSound()}>
       <div className="view">
         <Stage />
       </div>
