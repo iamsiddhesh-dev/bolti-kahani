@@ -1,0 +1,6 @@
+body { font: 18px/1.5 system-ui, sans-serif; max-width: 800px; margin: 24px auto; padding: 0 16px; }
+.line { font-size: 56px; margin: 0; }
+.line span { color: #999; }
+.line .heard { color: #000; background: #ffe45c; }
+canvas { display: block; border: 1px solid #ccc; max-width: 100%; }
+button { font: inherit; padding: 8px 20px; margin-right: 8px; }
