@@ -1,13 +1,21 @@
-import { createServer, type IncomingMessage } from 'node:http'
+import { createServer, type IncomingMessage, type RequestListener } from 'node:http'
 import { WebSocket, WebSocketServer } from 'ws'
+import type { Budget } from './budget.ts'
 
 const SARVAM_URL = 'wss://api.sarvam.ai/speech-to-text-realtime/ws'
 const MAX_SESSION_MS = 20_000
 
 export type RelayOptions = {
   getKey: () => string
-  allowedOrigins: string[]
+  budget: Budget
+  /** Serves the game itself. */
+  site?: RequestListener
   upstreamUrl?: string
+}
+
+/** Any website can open a socket to us, but only our own page may spend credits. */
+function isOurPage({ headers }: IncomingMessage) {
+  return URL.canParse(headers.origin ?? '') && new URL(headers.origin!).host === headers.host
 }
 
 function sarvamUrl(base: string): string {
@@ -26,28 +34,27 @@ function sarvamUrl(base: string): string {
 }
 
 export function createRelay(options: RelayOptions) {
-  const originOk = (req: IncomingMessage) =>
-    options.allowedOrigins.includes(req.headers.origin ?? '')
-
-  const http = createServer((_req, res) => void res.writeHead(404).end())
+  const { budget } = options
+  const http = createServer(options.site ?? ((_req, res) => void res.writeHead(404).end()))
 
   const wss = new WebSocketServer({
     server: http,
     path: '/listen',
     maxPayload: 16_000,
-    // Any website can reach localhost, so only our own page may spend credits.
-    verifyClient: ({ req }: { req: IncomingMessage }) => originOk(req),
+    verifyClient: ({ req }: { req: IncomingMessage }) => isOurPage(req),
   })
 
   wss.on('connection', (browser) => {
     const tell = (event: object) => {
       if (browser.readyState === WebSocket.OPEN) browser.send(JSON.stringify(event))
     }
-    const key = options.getKey()
-    if (!key) {
-      tell({ event: 'error', code: 'no_key', message: 'SARVAM_API_KEY is empty in .env' })
-      return browser.close()
+    const refuse = (code: string, message: string) => {
+      tell({ event: 'error', code, message })
+      browser.close()
     }
+    const key = options.getKey()
+    if (!key) return refuse('no_key', 'SARVAM_API_KEY is empty')
+    if (budget.isSpent()) return refuse('daily_limit', 'no speech left for today')
 
     const sarvam = new WebSocket(sarvamUrl(options.upstreamUrl ?? SARVAM_URL), {
       headers: { 'API-SUBSCRIPTION-KEY': key },
@@ -55,8 +62,11 @@ export function createRelay(options: RelayOptions) {
     })
     const limit = setTimeout(() => browser.close(), MAX_SESSION_MS)
 
-    browser.on('message', (data, isBinary) => {
-      if (sarvam.readyState === WebSocket.OPEN) sarvam.send(data, { binary: isBinary })
+    browser.on('message', (data: Buffer, isBinary) => {
+      if (sarvam.readyState !== WebSocket.OPEN) return
+      if (isBinary) budget.spend(data.length)
+      if (budget.isSpent()) return refuse('daily_limit', 'no speech left for today')
+      sarvam.send(data, { binary: isBinary })
     })
     sarvam.on('message', (data) => {
       if (browser.readyState === WebSocket.OPEN) browser.send(data.toString())

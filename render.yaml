@@ -1,0 +1,12 @@
+# Settings for the public link. The key is typed into the host's own secret box.
+services:
+  - type: web
+    name: bolti-kahani
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    envVars:
+      - key: SARVAM_API_KEY
+        sync: false
