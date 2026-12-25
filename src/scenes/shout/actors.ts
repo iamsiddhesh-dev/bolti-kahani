@@ -6,7 +6,8 @@ import { clamp, lerp, smooth } from '../../math'
 import { heightAt } from '../../world/ground'
 import { BOY_SPOT, WOLF_SPOT } from '../../world/places'
 import { moveBoy } from './boy'
-import { clock, T } from './timeline'
+import { clock } from '../clock'
+import { T } from './timeline'
 import { makeVillagers } from './villagers'
 
 /** The sheep jump when he shouts, and again when everyone arrives. */

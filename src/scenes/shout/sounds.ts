@@ -1,8 +1,12 @@
-import { bell, dholHigh, dholLow, hiss, note } from '../../sound'
-import { useGame } from '../../store'
-import { clock, T } from './timeline'
+import { dholHigh, dholLow, hiss, note } from '../../sound'
+import { say } from '../../voices'
+import { T } from './timeline'
+import { captions } from './words'
 
 const TIMED: { at: number; play: () => void }[] = [
+  { at: 0.1, play: () => void say(captions.intro.voice) },
+  { at: T.run + 0.5, play: () => void say(captions.coming.voice) },
+  { at: T.wolf + 0.2, play: () => void say(captions.wolf.voice) },
   { at: T.follow, play: () => hiss({ from: 500, to: 1900, length: 1.1, volume: 0.3 }) },
   {
     at: T.village + 0.15, // the villagers jump
@@ -45,26 +49,7 @@ function playDrums(before: number, t: number) {
   if (beat % 2) hiss({ from: 180, length: 0.07, volume: 0.1 }) // feet
 }
 
-let lastTime = 0
-let last = useGame.getState()
-
-export function playShoutSounds() {
-  const game = useGame.getState()
-  const wordsLit = game.lit.filter(Boolean).length
-  if (game.mic === 'speak' && last.mic === 'ready') {
-    bell(784, 0.26)
-    bell(1175, 0.24, 0.11)
-  }
-  if (wordsLit > last.lit.filter(Boolean).length) {
-    note({ from: 540 + wordsLit * 120, to: 580 + wordsLit * 125, length: 0.12, volume: 0.12 })
-  }
-  if (game.said && !last.said) [880, 1109, 1319].forEach((pitch, i) => bell(pitch, 0.2, i * 0.08))
-  last = game
-
-  const before = lastTime
-  lastTime = clock.t
-  const playing = clock.t > before && clock.t - before < 0.3
-  if (!playing) return
-  for (const { at, play } of TIMED) if (before < at && clock.t >= at) play()
-  playDrums(before, clock.t)
+export function playShoutSounds(before: number, t: number) {
+  for (const { at, play } of TIMED) if (before < at && t >= at) play()
+  playDrums(before, t)
 }

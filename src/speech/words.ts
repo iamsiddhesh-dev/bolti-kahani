@@ -7,6 +7,12 @@ const OTHER_SPELLINGS: Record<string, RegExp> = {
 
 const isWord = (word: string, heard: string) => heard === word || !!OTHER_SPELLINGS[word]?.test(heard)
 
+/** Easy to miss, for the child and for the mic. They light up when heard, but the story doesn't wait for them. */
+const SMALL_WORDS = new Set(['it', 'was', 'a'])
+
+export const isSaid = (line: string, lit: boolean[]) =>
+  wordsIn(line).every((word, i) => lit[i] || SMALL_WORDS.has(word))
+
 /** For each word of the line, whether it has been heard. "Wolf! Wolf!" needs two wolves. */
 export function lightUp(line: string, heard: string): boolean[] {
   const unused = wordsIn(heard)

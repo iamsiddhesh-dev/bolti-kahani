@@ -3,10 +3,9 @@ import { useEffect, useMemo, useRef } from 'react'
 import { NeutralToneMapping, PCFShadowMap, Vector3, type DirectionalLight, type PerspectiveCamera } from 'three'
 import { Cast } from '../cast/Cast'
 import { light } from '../look'
-import { shootHome } from '../scenes/home/camera'
-import { shootShout } from '../scenes/shout/camera'
-import { playShoutSounds } from '../scenes/shout/sounds'
-import { advanceClock, clock as shoutClock } from '../scenes/shout/timeline'
+import { SCENES, storyOf } from '../scenes'
+import { advanceClock, clock as storyClock } from '../scenes/clock'
+import { playTurnSounds } from '../scenes/turnSounds'
 import { followVoice } from '../speech/voice'
 import { useGame } from '../store'
 import { buildWorld } from '../world/world'
@@ -75,13 +74,11 @@ function Director() {
     const step = Math.min(dt, 0.1)
     const isTall = size.width < size.height
     followVoice(step)
-    if (useGame.getState().screen === 'shout') {
-      advanceClock(step)
-      playShoutSounds()
-      shootShout(shot, shoutClock.t, step, isTall)
-    } else {
-      shootHome(shot, clock.elapsedTime, isTall)
-    }
+    playTurnSounds()
+    const playing = storyOf(useGame.getState().screen)
+    if (playing) advanceClock(playing, step)
+    const { screen } = useGame.getState() // the clock may have moved us to the next scene
+    SCENES[screen].shoot(shot, storyOf(screen) ? storyClock.t : clock.elapsedTime, step, isTall)
     aimCamera(camera as PerspectiveCamera, shot, clock.elapsedTime, size.width, size.height)
   }, -1)
   return null

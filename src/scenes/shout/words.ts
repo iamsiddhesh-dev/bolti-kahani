@@ -1,0 +1,28 @@
+import type { Line, Words } from '../scene'
+
+export const captions = {
+  intro: {
+    voice: '2-start',
+    en: 'The boy was bored. “I will play a trick!”',
+    hi: 'लड़का ऊब गया था। “चलो, एक शरारत करते हैं!”',
+  },
+  coming: { voice: '2-coming', en: '“We are coming!”', hi: '“हम आ रहे हैं!”' },
+  wolf: {
+    voice: '2-after',
+    en: 'There was no wolf. But someone heard him…',
+    hi: 'भेड़िया था ही नहीं। पर किसी ने सुन लिया…',
+  },
+} satisfies Record<string, Words>
+
+export const line: Line = {
+  voice: '2-line',
+  hindiVoice: '2-line-hi',
+  before: captions.intro.voice,
+  en: 'Wolf! Wolf!',
+  hi: 'भेड़िया! भेड़िया!',
+  stuck: {
+    voice: '2-stuck',
+    en: 'Take a big breath. Let’s try again.',
+    hi: 'लंबी साँस लो। चलो, फिर से बोलते हैं।',
+  },
+}

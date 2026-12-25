@@ -1,7 +1,7 @@
 const SAMPLE_RATE = 16_000
 const MAX_LISTEN_MS = 10_000
 const QUIET_AFTER_FINAL_MS = 3_000
-const LAST_WORDS_MS = 3_000
+const LAST_WORDS_MS = 6_000 // words once came 5 seconds late
 
 type SarvamEvent = {
   event: string
@@ -59,6 +59,7 @@ export function listen(handlers: Handlers) {
           if (ending) return
           ending = true
           source.disconnect()
+          closeMic(stream) // now, so no voice of ours plays into an open mic
           handlers.onLoudness(0)
           if (ws.readyState !== WebSocket.OPEN) return resolve()
           ws.send(JSON.stringify({ event: 'end' }))
