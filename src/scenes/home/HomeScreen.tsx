@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { askForMic } from '../../speech/listen'
+import { soundIsBack, wakeSound } from '../../sound'
 import { useGame } from '../../store'
 import { FIRST } from '..'
 import { startScene } from '../clock'
@@ -10,7 +11,10 @@ export function HomeScreen() {
 
   async function start() {
     setStarting(true)
+    void wakeSound()
     await askForMic()
+    await wakeSound()
+    await soundIsBack() // the first voice comes right away
     startScene(FIRST)
   }
 

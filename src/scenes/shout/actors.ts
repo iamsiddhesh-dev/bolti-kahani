@@ -1,12 +1,12 @@
 import { Group, Vector3 } from 'three'
 import type { Actors, Company } from '../../cast/company'
 import type { SheepMood } from '../../cast/sheep'
-import { Sign } from '../../cast/sign'
-import { clamp, lerp, smooth } from '../../math'
+import { smooth } from '../../math'
 import { heightAt } from '../../world/ground'
-import { BOY_SPOT, WOLF_SPOT } from '../../world/places'
+import { WOLF_SPOT } from '../../world/places'
 import { moveBoy } from './boy'
 import { clock } from '../clock'
+import { makeFlyingWords } from '../flyingWords'
 import { T } from './timeline'
 import { makeVillagers } from './villagers'
 
@@ -15,26 +15,6 @@ function sheepMood(t: number): SheepMood {
   const scare = (start: number, late: number) =>
     smooth(start, start + 0.15, t - late) * (1 - smooth(start + 0.65, start + 1.05, t - late))
   return { alert: t > T.speak, fright: (i) => scare(T.heard, i * 0.03) + scare(T.arrive, i * 0.09) }
-}
-
-/** The two words fly from the boy to the village, growing as they go. */
-function makeFlyingWords() {
-  const words = [new Sign('Wolf!', '#ff9d1c', 150), new Sign('Wolf!', '#ff6a1c', 150)]
-  const from = new Vector3(BOY_SPOT.x, BOY_SPOT.y + 1.25, BOY_SPOT.z - 0.3)
-  const position = new Vector3()
-
-  const update = (t: number) =>
-    words.forEach((word, i) => {
-      const k = (t - T.heard - i * 0.34) / 1.9
-      if (k <= 0 || t > T.run - 0.7) return word.hide()
-      const flown = clamp(k)
-      const apart = Math.min(1, flown * 9)
-      position.set(-2.5 + i * 2.4, 4.6 + i * 1.3, -41).sub(from).multiplyScalar(flown * flown).add(from)
-      position.x += (i ? -0.6 : 0.55) * apart
-      position.y += Math.sin(flown * Math.PI) * 2.4 + apart * (0.12 + i * 0.35)
-      word.show(position, lerp(0.42, 2.5, flown) * Math.min(1, k * 14), 1 - smooth(0.85, 1.05, k))
-    })
-  return { sprites: words.map((word) => word.sprite), update }
 }
 
 /** The real wolf steps out of the wood, stops, and turns his head to us. */
@@ -56,7 +36,7 @@ function moveWolf({ wolf }: Company, t: number, dt: number) {
 export function stageShout(company: Company): Actors {
   const { boy, villagers, wolf, sheep, dust, shadows } = company
   const crowd = makeVillagers(company)
-  const words = makeFlyingWords()
+  const words = makeFlyingWords(['Wolf!', '#ff9d1c'], ['Wolf!', '#ff6a1c'], { start: T.heard, gone: T.run - 0.7 })
   const group = new Group()
   group.add(crowd.group, ...words.sprites)
   let lastTime = 0

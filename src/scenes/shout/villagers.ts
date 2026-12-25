@@ -5,6 +5,7 @@ import { Sign } from '../../cast/sign'
 import { clamp, easeOut, lerp, smooth } from '../../math'
 import { heightAt, pointOnPath } from '../../world/ground'
 import { BOY_SPOT } from '../../world/places'
+import { angleTo, clipOffset, CROWD_SPOTS, handsOnHips, laneOf, turnTo } from '../crowd'
 import { T } from './timeline'
 
 type Life = {
@@ -13,18 +14,16 @@ type Life = {
   facing: number
   /** What they do before the shout. */
   clip: 'Idle' | 'Idle_Neutral' | 'Interact' | 'Wave'
-  /** Where they stop on the hill. */
-  end: { x: number; z: number }
 }
 const LIVES: Life[] = [
-  { x: -4.6, z: -45.6, facing: 0.9, clip: 'Idle', end: { x: 0.75, z: -4.3 } },
-  { x: 0.7, z: -47.2, facing: 1.3, clip: 'Interact', end: { x: -1, z: -3.9 } },
-  { x: -6.7, z: -44.4, facing: 2.2, clip: 'Idle_Neutral', end: { x: 1.95, z: -3.7 } },
-  { x: 3.6, z: -46.2, facing: -1.9, clip: 'Interact', end: { x: -2.15, z: -4.5 } },
-  { x: -1.4, z: -44, facing: -1.6, clip: 'Idle', end: { x: 0, z: -5.4 } },
-  { x: -8.8, z: -46.6, facing: 1.4, clip: 'Idle_Neutral', end: { x: 2.9, z: -4.8 } },
-  { x: 2.2, z: -51, facing: 0.3, clip: 'Idle', end: { x: -3, z: -3.3 } },
-  { x: -3.2, z: -51.2, facing: 0.6, clip: 'Wave', end: { x: 1.35, z: -5.5 } },
+  { x: -4.6, z: -45.6, facing: 0.9, clip: 'Idle' },
+  { x: 0.7, z: -47.2, facing: 1.3, clip: 'Interact' },
+  { x: -6.7, z: -44.4, facing: 2.2, clip: 'Idle_Neutral' },
+  { x: 3.6, z: -46.2, facing: -1.9, clip: 'Interact' },
+  { x: -1.4, z: -44, facing: -1.6, clip: 'Idle' },
+  { x: -8.8, z: -46.6, facing: 1.4, clip: 'Idle_Neutral' },
+  { x: 2.2, z: -51, facing: 0.3, clip: 'Idle' },
+  { x: -3.2, z: -51.2, facing: 0.6, clip: 'Wave' },
 ]
 const CONFUSED = [0, 1, 3, 4]
 
@@ -36,14 +35,6 @@ export function runProgress(t: number) {
   return lerp(0.86, 1, easeOut(clamp((t - T.arrive) / 1.5)))
 }
 
-/** Turns from one angle to another the short way round. */
-function turnTo(from: number, to: number, k: number) {
-  const full = Math.PI * 2
-  const gap = ((((to - from + Math.PI) % full) + full) % full) - Math.PI
-  return from + gap * k
-}
-const angleTo = (x: number, z: number) => Math.atan2(x, z)
-
 /** One frame of one villager. The clock says which of these three parts they are in. */
 type Moment = { villager: Rig; life: Life; i: number; t: number; now: number }
 
@@ -53,8 +44,6 @@ function reactionTimes(i: number) {
   const jump = T.village + 0.12 + late * 0.5
   return { late, jump, go: jump + 0.72 }
 }
-const laneOf = (i: number) => ((i % 3) - 1) * 0.95 + Math.sin(i * 7) * 0.18
-const clipOffset = (i: number) => (i * 0.23) % 1
 
 const point = new Vector3()
 const direction = new Vector3()
@@ -93,14 +82,15 @@ function runUpHill({ villager, i, t, now }: Moment, wasCut: boolean) {
   return { hop: 0, running: true, headTurn: 0 }
 }
 
-function gatherRoundBoy({ villager, life, i, t }: Moment) {
+function gatherRoundBoy({ villager, i, t }: Moment) {
   const { root } = villager
+  const end = CROWD_SPOTS[i]
   const k = smooth(T.arrive + i * 0.09, T.arrive + 1.35 + i * 0.13, t)
   pointOnPath(runProgress(t) - i * 0.022, laneOf(i), point, direction)
-  root.position.set(lerp(point.x, life.end.x, k), 0, lerp(point.z, life.end.z, k))
+  root.position.set(lerp(point.x, end.x, k), 0, lerp(point.z, end.z, k))
 
-  const toBoy = angleTo(BOY_SPOT.x - life.end.x, BOY_SPOT.z - life.end.z)
-  const ahead = angleTo(life.end.x - point.x + direction.x * 2, life.end.z - point.z + direction.z * 2)
+  const toBoy = angleTo(BOY_SPOT.x - end.x, BOY_SPOT.z - end.z)
+  const ahead = angleTo(end.x - point.x + direction.x * 2, end.z - point.z + direction.z * 2)
   root.rotation.y = k < 0.95 ? turnTo(ahead, toBoy, smooth(0.75, 1, k)) : toBoy
 
   const running = k < 0.92
@@ -121,12 +111,7 @@ function catchBreath({ villager, i, t, now }: Moment) {
     const aboveEyes = new Vector3(0.09, 1.76, 0.2).multiplyScalar(height)
     villager.reach('ArmL', aboveEyes, new Vector3(0.9, 1.4, 0.3), still)
   }
-  if (i % 4 === 1) {
-    for (const side of [-1, 1]) {
-      const hip = new Vector3(side * 0.17 * height, 1.04 * height, 0.05)
-      villager.reach(side > 0 ? 'ArmL' : 'ArmR', hip, new Vector3(side * 1.2, 1.1, -0.5), still)
-    }
-  }
+  if (i % 4 === 1) handsOnHips(villager, still)
 }
 
 const DUST_EVERY = 0.12

@@ -1,4 +1,4 @@
-import { playVoice, stopVoice } from './sound'
+import { playVoice, soundIsBack, stopVoice } from './sound'
 
 // The voices are ready-made files in public/voices, so playing the game never makes new ones.
 const files = new Map<string, Promise<AudioBuffer | undefined>>()
@@ -31,6 +31,7 @@ export function say(...names: string[]) {
   speaking = (async () => {
     for (const name of names) {
       const voice = await get(name)
+      await soundIsBack()
       if (mine !== turn) return
       if (voice) await playVoice(voice)
       if (mine !== turn) return

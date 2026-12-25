@@ -1,5 +1,5 @@
 import { useFrame, useThree } from '@react-three/fiber'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Group, type Sprite } from 'three'
 import { FIRST, SCENES, storyOf, type Screen } from '../scenes'
 import { voicesIn } from '../scenes/scene'
@@ -16,7 +16,7 @@ function build() {
   ) as Record<Screen, Actors>
   const group = new Group()
   group.add(company.group, ...Object.values(scenes).map((scene) => scene.group))
-  return { group, scenes, dust: company.dust }
+  return { group, scenes, company }
 }
 
 /** Everyone who moves. The scene on screen decides what they do. */
@@ -24,6 +24,7 @@ export function Cast() {
   const [loaded, setLoaded] = useState(false)
   const cast = useMemo(() => (loaded ? build() : undefined), [loaded])
   const { gl, scene, camera } = useThree()
+  const lastScreen = useRef<Screen>(undefined)
 
   useEffect(() => {
     // The flying words are painted in this font, so it must be here first.
@@ -49,9 +50,11 @@ export function Cast() {
     if (!cast) return
     const { screen } = useGame.getState()
     const step = Math.min(dt, 0.1)
+    if (screen !== lastScreen.current) cast.company.reset()
+    lastScreen.current = screen
     for (const [name, { group }] of Object.entries(cast.scenes)) group.visible = name === screen
     cast.scenes[screen].update(clock.elapsedTime, step)
-    cast.dust.update(step, camera)
+    cast.company.dust.update(step, camera)
   })
   return cast ? <primitive object={cast.group} /> : null
 }

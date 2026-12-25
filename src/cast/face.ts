@@ -55,19 +55,28 @@ export class Face {
   }
 }
 
-/** Finds the smile and eyes by their colours, measured in the head's own space. */
+/** Finds the smile and eyes by their colours, measured in the head's own space. White far from an eye is a turban. */
 function findFeatures({ mesh, bones }: Rig) {
   const slots = mesh.geometry.getAttribute('_slot')
   const position = mesh.geometry.getAttribute('position')
   const toHead = mesh.skeleton.boneInverses[mesh.skeleton.bones.indexOf(bones.Head)]
   const [smile, leftEye, rightEye] = [new Box3(), new Box3(), new Box3()]
-  const point = new Vector3()
+  const [leftPupil, rightPupil] = [new Box3(), new Box3()]
+  const whites: Vector3[] = []
   for (let i = 0; i < slots.count; i++) {
     const slot = SLOTS[slots.getX(i)]
-    if (slot !== 'skinDark' && slot !== 'white') continue
-    point.fromBufferAttribute(position, i).applyMatrix4(toHead)
+    if (slot !== 'skinDark' && slot !== 'white' && slot !== 'eye') continue
+    const point = new Vector3().fromBufferAttribute(position, i).applyMatrix4(toHead)
     if (slot === 'skinDark') smile.expandByPoint(point)
-    else (point.x > 0 ? leftEye : rightEye).expandByPoint(point)
+    else if (slot === 'eye') (point.x > 0 ? leftPupil : rightPupil).expandByPoint(point)
+    else whites.push(point)
+  }
+  for (const [eye, pupil] of [[leftEye, leftPupil], [rightEye, rightPupil]]) {
+    const nearby = pupil.getSize(new Vector3()).length()
+    for (const point of whites) {
+      const isThisSide = point.x > 0 === (eye === leftEye)
+      if (isThisSide && pupil.distanceToPoint(point) < nearby) eye.expandByPoint(point)
+    }
   }
   return { smile, leftEye, rightEye }
 }

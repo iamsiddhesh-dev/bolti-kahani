@@ -1,0 +1,34 @@
+import { Vector3 } from 'three'
+import type { Rig } from '../cast/rig'
+
+/** Where each villager stands on the hill, in a half circle in front of the boy. */
+export const CROWD_SPOTS = [
+  { x: 0.75, z: -4.3 },
+  { x: -1, z: -3.9 },
+  { x: 1.95, z: -3.7 },
+  { x: -2.15, z: -4.5 },
+  { x: 0, z: -5.4 },
+  { x: 2.9, z: -4.8 },
+  { x: -3, z: -3.3 },
+  { x: 1.35, z: -5.5 },
+]
+
+/** Turns from one angle to another the short way round. */
+export function turnTo(from: number, to: number, k: number) {
+  const full = Math.PI * 2
+  const gap = ((((to - from + Math.PI) % full) + full) % full) - Math.PI
+  return from + gap * k
+}
+export const angleTo = (x: number, z: number) => Math.atan2(x, z)
+
+/** Keeps the villagers side by side on the path, and out of step. */
+export const laneOf = (i: number) => ((i % 3) - 1) * 0.95 + Math.sin(i * 7) * 0.18
+export const clipOffset = (i: number) => (i * 0.23) % 1
+
+export function handsOnHips(villager: Rig, amount: number) {
+  const height = villager.person.height ?? 1
+  for (const side of [-1, 1]) {
+    const hip = new Vector3(side * 0.17 * height, 1.04 * height, 0.05)
+    villager.reach(side > 0 ? 'ArmL' : 'ArmR', hip, new Vector3(side * 1.2, 1.1, -0.5), amount)
+  }
+}

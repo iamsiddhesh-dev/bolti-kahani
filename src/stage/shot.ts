@@ -1,5 +1,5 @@
 import { Vector3, type PerspectiveCamera } from 'three'
-import { easeInOut, lerp } from '../math'
+import { easeInOut, easeOut, lerp } from '../math'
 import type { Point } from '../world/builder'
 import { heightAt } from '../world/ground'
 
@@ -26,6 +26,25 @@ export function glide(shot: Shot, k: number, start: Frame, end: Frame, ease = ea
   shot.from.lerpVectors(start.from, end.from, eased)
   shot.at.lerpVectors(start.at, end.at, eased)
   shot.fov = lerp(start.fov, end.fov, eased)
+}
+
+/** One camera move of a scene. It ends at `until`, and the next one starts there. */
+export type Move = {
+  until: number
+  from: Frame
+  to: Frame
+  raise?: number
+  width?: number
+  ease?: (k: number) => number
+}
+
+export function followMoves(shot: Shot, moves: Move[], t: number) {
+  const found = moves.findIndex(({ until }) => t < until)
+  const i = found < 0 ? moves.length - 1 : found
+  const { until, from, to, raise = 0.04, width = 0.72, ease = easeOut } = moves[i]
+  const start = i > 0 ? moves[i - 1].until : 0
+  glide(shot, (t - start) / (until - start), from, to, ease)
+  Object.assign(shot, { raise, width, shake: 0 })
 }
 
 const LOWEST = 0.45

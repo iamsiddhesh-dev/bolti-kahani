@@ -4,10 +4,33 @@ let output: GainNode
 let loudspeaker: AudioNode
 let hissSound: AudioBuffer
 
-/** Browsers only allow sound after a tap. */
-export function wakeSound() {
-  if (audio) return void audio.resume()
-  audio = new AudioContext()
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+
+/**
+ * Browsers only allow sound after a tap. On a phone the finger must be lifted first, so call this from
+ * a click. Settles when sound can play, or soon after if it can't.
+ */
+export async function wakeSound() {
+  audio ??= openSound()
+  await Promise.race([audio.resume(), wait(1500)])
+}
+
+/** Android loses about a second of sound after the mic closes. Measured on a Poco X3 Pro: 1 s was enough. */
+const LOST_MS = /Android/.test(navigator.userAgent) ? 1200 : 0
+let soundIsBackAt = 0
+
+export function micClosed() {
+  soundIsBackAt = performance.now() + LOST_MS
+}
+
+/** Wait for this before anything that must be heard from its first word. */
+export async function soundIsBack() {
+  const left = soundIsBackAt - performance.now()
+  if (left > 0) await wait(left)
+}
+
+function openSound() {
+  const audio = new AudioContext()
   output = audio.createGain()
   output.gain.value = 0.5
   loudspeaker = audio.createDynamicsCompressor()
@@ -17,6 +40,7 @@ export function wakeSound() {
   hissSound = audio.createBuffer(1, audio.sampleRate, audio.sampleRate)
   const samples = hissSound.getChannelData(0)
   for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1
+  return audio
 }
 
 type Slide = { from: number; to?: number; length: number; volume: number; delay?: number }
