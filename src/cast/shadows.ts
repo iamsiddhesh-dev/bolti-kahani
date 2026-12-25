@@ -66,4 +66,8 @@ export class Shadows {
   clear() {
     this.count = this.fixed
   }
+
+  clearAll() {
+    this.count = this.fixed = 0
+  }
 }

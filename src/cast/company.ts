@@ -1,10 +1,12 @@
 import { Group } from 'three'
+import { WOLF_BUSH } from '../world/places'
+import { makeBush } from './bush'
 import { Dust } from './dust'
 import { Face } from './face'
 import { BOY, VILLAGERS, WOLF } from './people'
 import { Rig } from './rig'
 import { Shadows } from './shadows'
-import { makeSheep } from './sheep'
+import { FLOCK, makeSheep, type Sheep } from './sheep'
 
 /** Everyone in the story. They are made once, and each scene moves the ones it needs. */
 export function gatherCompany() {
@@ -13,13 +15,24 @@ export function gatherCompany() {
   const wolf = new Rig(WOLF)
   const sheep = makeSheep()
   const dust = new Dust()
-  const shadows = new Shadows(villagers.length + 2 + sheep.spots.length)
-  for (const { x, z } of sheep.spots) shadows.add(x, z, 0.5)
-  shadows.keep()
+  const shadows = new Shadows(villagers.length + 3 + FLOCK.length)
+  const bush = makeBush(WOLF_BUSH.x, WOLF_BUSH.z, 1.3)
+
+  let flock: Sheep[] = []
+  /** Safe to call every frame. The sheep stand still, so their shadows are laid once and kept. */
+  function placeSheep(places: Sheep[]) {
+    if (flock === places) return
+    flock = places
+    sheep.moveTo(places)
+    shadows.clearAll()
+    for (const { x, z } of places) shadows.add(x, z, 0.5)
+    shadows.keep()
+  }
+  placeSheep(FLOCK)
 
   const group = new Group()
   group.add(boy.root, ...villagers.map((villager) => villager.root), wolf.root)
-  group.add(sheep.group, shadows.mesh, dust.mesh)
+  group.add(sheep.group, shadows.mesh, dust.mesh, bush.mesh)
   const face = new Face(boy)
   const faces = villagers.map((villager) => new Face(villager))
 
@@ -34,8 +47,10 @@ export function gatherCompany() {
       each.shutEyes(false)
     }
     dust.clear()
+    bush.mesh.visible = false
+    placeSheep(FLOCK)
   }
-  return { group, boy, face, villagers, faces, wolf, sheep, dust, shadows, reset }
+  return { group, boy, face, villagers, faces, wolf, sheep, dust, shadows, bush, placeSheep, reset }
 }
 export type Company = ReturnType<typeof gatherCompany>
 

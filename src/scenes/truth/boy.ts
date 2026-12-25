@@ -3,12 +3,8 @@ import type { Company } from '../../cast/company'
 import { clamp, smooth } from '../../math'
 import { voice } from '../../speech/voice'
 import { BOY_SPOT } from '../../world/places'
+import { SIDES } from '../callOut'
 import { T } from './timeline'
-
-const SIDES = [
-  { arm: 'ArmL', side: 1 },
-  { arm: 'ArmR', side: -1 },
-] as const
 
 /** He stops laughing, looks at his feet, tells the truth, and is left alone. */
 export function moveBoy({ boy, face }: Company, t: number, now: number, dt: number) {

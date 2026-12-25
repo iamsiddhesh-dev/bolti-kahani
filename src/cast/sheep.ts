@@ -4,8 +4,8 @@ import { Builder } from '../world/builder'
 import { onGround } from '../world/ground'
 import { materials } from '../world/material'
 
-type Sheep = { x: number; z: number; turn: number; size: number }
-const FLOCK: Sheep[] = [
+export type Sheep = { x: number; z: number; turn: number; size: number }
+export const FLOCK: Sheep[] = [
   { x: -2.6, z: -3.4, turn: 0.6, size: 1 },
   { x: -4.4, z: -1.6, turn: 2.2, size: 1.08 },
   { x: 2.7, z: -2.2, turn: -0.9, size: 0.95 },
@@ -77,7 +77,14 @@ export function makeSheep() {
   const group = new Group()
   group.add(bodies, heads, legs)
 
-  const spots = FLOCK.map(({ x, z }) => onGround(x, z))
+  let flock = FLOCK
+  let spots: Vector3[] = []
+  /** Puts every sheep somewhere else. There must be as many as before. */
+  function moveTo(places: Sheep[]) {
+    flock = places
+    spots = flock.map(({ x, z }) => onGround(x, z))
+  }
+  moveTo(FLOCK)
   const grazing = FLOCK.map(() => 1)
   const place = (at: Point, turn: Point, scale: Point = [1, 1, 1]) =>
     new Matrix4().compose(
@@ -87,7 +94,7 @@ export function makeSheep() {
     )
 
   function update(now: number, mood: SheepMood) {
-    FLOCK.forEach(({ x, z, turn, size }, i) => {
+    flock.forEach(({ x, z, turn, size }, i) => {
       const fright = mood.fright(i)
       const wantsGrass = !mood.alert && Math.sin(now * 0.23 + i * 2.2) > -0.35
       grazing[i] += (Number(wantsGrass) - grazing[i]) * 0.06
@@ -115,5 +122,5 @@ export function makeSheep() {
     })
     for (const mesh of [bodies, heads, legs]) mesh.instanceMatrix.needsUpdate = true
   }
-  return { group, spots, update }
+  return { group, moveTo, update }
 }

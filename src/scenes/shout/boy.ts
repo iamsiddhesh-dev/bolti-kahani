@@ -1,16 +1,12 @@
 import { Vector3 } from 'three'
 import type { Company } from '../../cast/company'
 import { clamp, lerp, smooth } from '../../math'
-import { voice } from '../../speech/voice'
 import { heightAt } from '../../world/ground'
 import { BOY_SPOT } from '../../world/places'
+import { callOut, SIDES } from '../callOut'
 import { T } from './timeline'
 
 const SEAT_Z = -0.98
-const SIDES = [
-  { arm: 'ArmL', side: 1 },
-  { arm: 'ArmR', side: -1 },
-] as const
 
 /** Bored on his rock, he stands up, waits, shouts, jumps with joy, then laughs at everyone. */
 export function moveBoy({ boy, face }: Company, t: number, now: number, dt: number) {
@@ -35,7 +31,7 @@ export function moveBoy({ boy, face }: Company, t: number, now: number, dt: numb
 
   if (sitting > 0) sitBored()
   lookAround()
-  breatheAndShout()
+  callOut({ boy, face }, t, now, { speak: T.speak, heard: T.heard, done: T.follow + 0.2 })
   const jumping = t > T.climb - 1 && t < T.arrive
   if (jumping) root.position.y += Math.abs(Math.sin(now * 7)) * 0.2
   laugh()
@@ -56,23 +52,6 @@ export function moveBoy({ boy, face }: Company, t: number, now: number, dt: numb
   function lookAround() {
     const waiting = standing * (1 - smooth(T.speak + 0.3, T.speak + 0.6, t))
     boy.turnHead(waiting * (Math.sin(now * 1.1) * 0.35 + 0.1), waiting * 0.03)
-  }
-
-  /** A voice starts: he breathes in and lifts his hands. The line is heard: he shouts. */
-  function breatheAndShout() {
-    const lift = smooth(T.speak + 0.05, T.speak + 0.55, t) * (1 - smooth(T.follow + 0.2, T.follow + 0.6, t))
-    if (lift <= 0) return
-    const shout = smooth(T.heard, T.heard + 0.12, t)
-    const breath = lift * (1 - shout)
-    const bounce = Math.abs(Math.sin((t - T.heard) * 8))
-    const pulse = t < T.heard ? voice.level * 0.02 : bounce * 0.05
-    root.scale.set(1 - pulse * 0.5, 1 + breath * 0.03 + shout * 0.05 + pulse, 1 - pulse * 0.5)
-    root.position.y += shout * bounce * 0.1
-    boy.turnHead(0, -0.1 * breath - 0.2 * shout)
-    face.openMouth(t < T.heard ? 0.25 + voice.level * 0.4 : 0.75 + Math.sin(now * 18) * 0.15)
-    for (const { arm, side } of SIDES) {
-      boy.reach(arm, new Vector3(side * 0.15, 0.85, 0.2), new Vector3(side * 1.3, 0.5, 0), lift)
-    }
   }
 
   function laugh() {

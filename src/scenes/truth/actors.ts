@@ -1,16 +1,14 @@
 import { Group } from 'three'
-import { makeBush } from '../../cast/bush'
 import type { Actors, Company } from '../../cast/company'
 import type { SheepMood } from '../../cast/sheep'
 import { clamp, smooth } from '../../math'
 import { heightAt } from '../../world/ground'
+import { WOLF_BUSH } from '../../world/places'
 import { clock } from '../clock'
 import { moveBoy } from './boy'
 import { T } from './timeline'
 import { moveVillagers } from './villagers'
 
-/** Something moves in here at the end, and walks out in the next scene. */
-export const WOLF_BUSH = { x: -3.7, z: 1.9 }
 const SHEEP_LOOKED_UNDER = 2
 
 /** One sheep gets a surprise when a man looks under it. */
@@ -20,10 +18,7 @@ function sheepMood(t: number): SheepMood {
 }
 
 export function stageTruth(company: Company): Actors {
-  const { boy, villagers, wolf, sheep, shadows } = company
-  const bush = makeBush(WOLF_BUSH.x, WOLF_BUSH.z, 1.3)
-  const group = new Group()
-  group.add(bush.mesh)
+  const { boy, villagers, wolf, sheep, shadows, bush } = company
 
   function update(now: number, dt: number) {
     const { t } = clock
@@ -31,6 +26,7 @@ export function stageTruth(company: Company): Actors {
     const showVillagers = t < T.truth || (t > T.gasp && t < T.alone)
     boy.root.visible = showBoy
     wolf.root.visible = false
+    bush.mesh.visible = true
 
     shadows.clear()
     shadows.add(WOLF_BUSH.x, WOLF_BUSH.z, 0.9)
@@ -49,5 +45,5 @@ export function stageTruth(company: Company): Actors {
     bush.shake(now, rustle + again)
     sheep.update(now, sheepMood(t))
   }
-  return { group, update }
+  return { group: new Group(), update }
 }
