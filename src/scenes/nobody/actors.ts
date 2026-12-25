@@ -34,7 +34,9 @@ export function stageNobody(company: Company): Actors {
     const inVillage = t > T.follow + 0.7 && t < T.quiet
     const showVillage = t > T.follow - 0.1 && t < T.quiet
     boy.root.visible = !inVillage && t < T.end - 0.1
-    wolf.root.visible = bush.mesh.visible = !inVillage
+    bush.mesh.visible = !inVillage
+    // From behind the boy, only he and the empty path matter. The wolf would lean into a wide screen.
+    wolf.root.visible = t < T.follow || t > T.go
     tea.group.visible = showVillage
     for (const { root } of villagers) root.visible = showVillage
 
@@ -45,7 +47,7 @@ export function stageNobody(company: Company): Actors {
       bush.shake(now, 1 - smooth(0.9, 1.9, t))
       const { x, y, z } = boy.root.position
       if (boy.root.visible) shadows.add(x, z, 0.3, y - heightAt(x, z))
-      shadows.add(wolf.root.position.x, wolf.root.position.z, 0.5)
+      if (wolf.root.visible) shadows.add(wolf.root.position.x, wolf.root.position.z, 0.5)
       shadows.add(WOLF_BUSH.x, WOLF_BUSH.z, 0.9)
     }
     if (showVillage) {

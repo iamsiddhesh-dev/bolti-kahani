@@ -2,16 +2,17 @@
 
 A 3D story game that helps children speak English. The story only moves when they do.
 
-The child plays the boy in The Boy Who Cried Wolf. A narrator says the line in Hindi and English, and then they have to shout it: "Wolf! Wolf!" Each word lights up as it is heard, the boy takes a breath as soon as their voice starts, and the whole village comes running. If they get stuck, the narrator helps, and after a second miss they say it together and the story goes on. Later, when a real wolf comes and nobody believes the boy, they will have to win the villagers over in their own words.
+The child plays the boy in The Boy Who Cried Wolf. A narrator says the line in Hindi and English, and then they have to shout it: "Wolf! Wolf!" Each word lights up as it is heard, the boy takes a breath as soon as their voice starts, and the whole village comes running. Then the boy has to admit "It was a joke." When a real wolf walks out and the child calls "Help! Help!", nobody believes them. If they get stuck, the narrator helps, and after a second miss they say it together and the story goes on. Later, they will have to win the villagers over in their own words.
 
 It is for children of about 5 to 10 in India, with help in Hindi.
 
-**Status:** early build, started on 25 December 2026 for the Sarvam Year-End Hackathon. The first screen and scene 2, the first shout, work with real speech and a narrator. It has not been tried by a child yet.
+**Status:** early build, started on 25 December 2026 for the Sarvam Year-End Hackathon. The first screen and scenes 2 to 4 play one after the other with real speech and a narrator. It has not been tried by a child yet.
 
 ## Plan
 
 - [x] Hear a spoken line live and move the story
 - [x] Scene 2: shout "Wolf! Wolf!" and the village runs
+- [x] Scene 3: "It was a joke.", and scene 4: "Help! Help!" and nobody comes
 - [x] A narrator who says the line, and helps when the child is stuck
 - [ ] The whole story, start to end
 - [ ] Convince a villager in your own words
