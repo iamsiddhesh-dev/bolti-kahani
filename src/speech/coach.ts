@@ -31,7 +31,7 @@ export function newRun() {
 export const hearLine = (line: Line) => ask(line, [line.voice, NOW_YOU])
 
 /** The child wants to hear all of it, from the story's last words. */
-export const hearAgain = (line: Line) => ask(line, [line.before, line.hindiVoice, line.voice, NOW_YOU])
+export const hearAgain = (line: Line) => ask(line, [...line.before, line.hindiVoice, line.voice, NOW_YOU])
 
 export function stopCoach() {
   run++

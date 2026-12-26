@@ -4,13 +4,20 @@ import type { Actors, Company } from '../cast/company'
 import type { Shot } from '../stage/shot'
 
 /** Something said out loud, and shown in both languages. `voice` is a file in public/voices. */
-export type Words = { voice: string; en: string; hi: string }
+export type Words = {
+  voice: string
+  /** Said after the English, if there is one. */
+  hindiVoice?: string
+  en: string
+  hi: string
+}
+export const voicesOf = ({ voice, hindiVoice }: Words) => (hindiVoice ? [voice, hindiVoice] : [voice])
 
 /** What the child has to say. */
 export type Line = Words & {
   hindiVoice: string
-  /** The last voice before the line, for "Hear it again". */
-  before: string
+  /** The last voices before the line, for "Hear it again". */
+  before: string[]
   /** What the narrator says the first time the child is stuck. */
   stuck: Words
 }
@@ -36,6 +43,8 @@ export type Story = {
   talk?: FreeTalk
   /** The words shown in each part of the scene. */
   captions: Record<string, Words>
+  /** A laugh. It is a voice file too, but it has no words to show. */
+  laugh?: string
   /** The clock waits at `speak` for the child's voice, and at `heard` until they are done. */
   times: { speak: number; heard: number; end: number }
   /** Which part of the scene we are in. It must be 'line' while the child can speak, and 'end' at the end. */
@@ -54,16 +63,15 @@ export type Scene = {
 
 export function voicesIn(story?: Story) {
   if (!story) return []
-  const { line, talk, captions } = story
+  const { line, talk, captions, laugh } = story
   const words = Object.values(captions)
-  const names: string[] = []
+  const names: string[] = laugh ? [laugh] : []
   if (line) {
-    names.push(line.hindiVoice)
     words.push(line, line.stuck)
   }
   if (talk) {
     names.push(talk.hindiVoice)
     words.push(talk.opening, talk.hmm, talk.stuck, talk.line, ...Object.values(talk.recorded).flat())
   }
-  return [...names, ...words.map(({ voice }) => voice)]
+  return [...names, ...words.flatMap(voicesOf)]
 }

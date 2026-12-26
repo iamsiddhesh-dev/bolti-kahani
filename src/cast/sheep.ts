@@ -1,10 +1,21 @@
-import { Euler, Group, InstancedMesh, Matrix4, Quaternion, Vector3 } from 'three'
+import { Euler, Group, InstancedMesh, Matrix4, Quaternion, Vector3, type EulerOrder } from 'three'
+import { clamp, lerp, smooth } from '../math'
 import type { Point } from '../world/builder'
 import { Builder } from '../world/builder'
-import { onGround } from '../world/ground'
+import { heightAt, onGround } from '../world/ground'
 import { materials } from '../world/material'
 
-export type Sheep = { x: number; z: number; turn: number; size: number }
+export type Sheep = {
+  x: number
+  z: number
+  turn: number
+  size: number
+  /** For a sheep on the move: how fast, in metres a second, and how far it has come. */
+  pace?: number
+  walked?: number
+  /** 0 awake to 1 fast asleep, standing up. */
+  nap?: number
+}
 export const FLOCK: Sheep[] = [
   { x: -2.6, z: -3.4, turn: 0.6, size: 1 },
   { x: -4.4, z: -1.6, turn: 2.2, size: 1.08 },
@@ -68,6 +79,8 @@ export type SheepMood = {
 }
 export const CALM: SheepMood = { alert: false, fright: () => 0 }
 
+const HALF_LENGTH = 0.3
+
 /** Our own woolly sheep: three small shapes shared by the whole flock, so three draw calls. */
 export function makeSheep() {
   const makePart = (shape: ReturnType<Builder['build']>, count: number) => {
@@ -84,43 +97,59 @@ export function makeSheep() {
 
   let flock = FLOCK
   let spots: Vector3[] = []
+  let slopes: number[] = []
   /** Puts every sheep somewhere else. There must be as many as before. */
   function moveTo(places: Sheep[]) {
     flock = places
     spots = flock.map(({ x, z }) => onGround(x, z))
+    // Only a walking sheep leans with the hill. The others stand where it is nearly flat.
+    slopes = flock.map(({ x, z, turn, walked }) => {
+      if (walked === undefined) return 0
+      const [ahead, side] = [Math.cos(turn) * HALF_LENGTH, Math.sin(turn) * HALF_LENGTH]
+      return Math.atan2(heightAt(x - side, z - ahead) - heightAt(x + side, z + ahead), 2 * HALF_LENGTH)
+    })
   }
   moveTo(FLOCK)
   const grazing = FLOCK.map(() => 1)
-  const place = (at: Point, turn: Point, scale: Point = [1, 1, 1]) =>
+  const place = (at: Point, turn: Point, scale: Point = [1, 1, 1], order: EulerOrder = 'XYZ') =>
     new Matrix4().compose(
       new Vector3(...at),
-      new Quaternion().setFromEuler(new Euler(...turn)),
+      new Quaternion().setFromEuler(new Euler(...turn, order)),
       new Vector3(...scale),
     )
 
   function update(now: number, mood: SheepMood) {
-    flock.forEach(({ x, z, turn, size }, i) => {
+    flock.forEach(({ x, z, turn, size, pace = 0, walked = 0, nap = 0 }, i) => {
       const fright = mood.fright(i)
-      const wantsGrass = !mood.alert && Math.sin(now * 0.23 + i * 2.2) > -0.35
+      const walking = smooth(0.05, 0.6, pace)
+      const wantsGrass = !mood.alert && !nap && walking < 0.5 && Math.sin(now * 0.23 + i * 2.2) > -0.35
       grazing[i] += (Number(wantsGrass) - grazing[i]) * 0.06
 
-      const hop = fright * Math.abs(Math.sin(now * 11 + i)) * 0.22
-      const breath = 1 + Math.sin(now * 2 + i) * 0.012
+      // Faster means longer steps, and a bounce.
+      const stride = walked * lerp(9, 5.2, clamp(pace / 3.5)) / size
+      const bounce = walking * Math.abs(Math.sin(stride)) * lerp(0.02, 0.13, clamp(pace / 3.5)) * size
+      const hop = fright * Math.abs(Math.sin(now * 11 + i)) * 0.22 + bounce
+      const breath = 1 + Math.sin(now * 2 + i) * 0.012 * (1 + nap * 2)
+      const lookAway = Math.sin(now * 0.13 + i * 1.7) * 0.25 * (1 - walking)
+      const roll = Math.sin(now * 11 + i) * 0.05 * fright + Math.sin(now * 1.6) * 0.07 * nap
       const body = place(
         [x, spots[i].y + hop, z],
-        [0, turn + Math.sin(now * 0.13 + i * 1.7) * 0.25, Math.sin(now * 11 + i) * 0.05 * fright],
+        [slopes[i] + Math.cos(stride * 2) * 0.05 * walking, turn + lookAway, roll],
         [size, size * breath, size],
+        'YXZ',
       )
       bodies.setMatrixAt(i, body)
 
-      const down = grazing[i]
-      const chew = Math.sin(now * 9 + i) * 0.03
-      const lookRound = (1 - down) * Math.sin(now * 0.7 + i * 3) * 0.55
+      const nod = nap * (0.72 + Math.sin(now * 1.6) * 0.14)
+      const down = Math.max(grazing[i] * (1 - nap), nod)
+      const chew = Math.sin(now * 9 + i) * 0.03 * (1 - nap)
+      const lookRound = (1 - down) * (1 - walking) * Math.sin(now * 0.7 + i * 3) * 0.55
       const head = place([0, 0.74 - down * 0.36, 0.5 + down * 0.04], [0.1 + down * 0.95 + chew, lookRound, 0])
       heads.setMatrixAt(i, head.premultiply(body))
 
       for (let leg = 0; leg < 4; leg++) {
-        const step = Math.sin(now * 13 + (leg % 3 ? 3 : 0)) * 0.6 * fright
+        const other = leg % 3 ? Math.PI : 0
+        const step = Math.sin(now * 13 + other) * 0.6 * fright + Math.sin(stride + other) * 0.55 * walking
         const hip = place([leg % 2 ? 0.17 : -0.17, 0.33, leg < 2 ? 0.27 : -0.3], [step, 0, 0])
         legs.setMatrixAt(i * 4 + leg, hip.premultiply(body))
       }
