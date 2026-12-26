@@ -12,9 +12,9 @@ export const T = {
   nap: 45.9, // all but one
   wake: 48.6,
   home: 49.1, // it runs to him
-  alone: 53, // he sits down
-  yawn: 57.7,
-  end: 62.3,
+  alone: 53.4, // he sits down
+  yawn: 58.1,
+  end: 62.7,
 }
 
 export function beatAt(t: number) {
