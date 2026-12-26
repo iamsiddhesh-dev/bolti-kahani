@@ -2,7 +2,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Group, type Sprite } from 'three'
 import { FIRST, SCENES, storyOf, type Screen } from '../scenes'
-import { voicesIn } from '../scenes/scene'
+import { voicesIn, voicesOf } from '../scenes/scene'
 import { COACH_VOICES } from '../speech/coach'
 import { useGame } from '../store'
 import { loadVoices } from '../voices'
@@ -19,6 +19,9 @@ function build() {
   return { group, scenes, company }
 }
 
+/** Only the very first words must be here before play. These come next, on the first screen. */
+const loadFirstScene = () => loadVoices([...voicesIn(storyOf(FIRST)), ...COACH_VOICES])
+
 /** Everyone who moves. The scene on screen decides what they do. */
 export function Cast() {
   const [loaded, setLoaded] = useState(false)
@@ -30,8 +33,12 @@ export function Cast() {
   useEffect(() => {
     // The flying words are painted in this font, so it must be here first.
     const font = document.fonts.load("800 40px 'Baloo 2'", 'Wolf!')
-    const voices = loadVoices([...COACH_VOICES, ...voicesIn(storyOf(FIRST))])
-    void Promise.all([loadModels(), font, voices]).then(() => setLoaded(true))
+    const { captions, beatAt } = storyOf(FIRST)!
+    const voices = loadVoices(voicesOf(captions[beatAt(0)]))
+    void Promise.all([loadModels(), font, voices]).then(() => {
+      setLoaded(true)
+      void loadFirstScene()
+    })
   }, [])
 
   useEffect(() => {
@@ -46,8 +53,10 @@ export function Cast() {
   }, [cast, gl, scene, camera])
 
   useEffect(() => {
-    // The first scene has its voices already. The rest come while it plays, so nobody waits for them.
-    if (isPlaying) void loadVoices(Object.keys(SCENES).flatMap((name) => voicesIn(storyOf(name as Screen))))
+    // The rest come while the first scene plays, so nobody waits for them.
+    if (!isPlaying) return
+    const all = Object.keys(SCENES).flatMap((name) => voicesIn(storyOf(name as Screen)))
+    void loadFirstScene().then(() => loadVoices(all))
   }, [isPlaying])
 
   useFrame(({ clock, camera }, dt) => {

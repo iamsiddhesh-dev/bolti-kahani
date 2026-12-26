@@ -15,7 +15,7 @@ export const captions = {
 export const line: Line = {
   voice: '3-line',
   hindiVoice: '3-line-hi',
-  before: captions.truth.voice,
+  before: [captions.truth.voice],
   en: 'It was a joke.',
   hi: 'यह तो मज़ाक था।',
   stuck: {

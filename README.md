@@ -2,21 +2,22 @@
 
 A 3D story game that helps children speak English. The story only moves when they do.
 
-The child plays the boy in The Boy Who Cried Wolf. A narrator says the line in Hindi and English, and then they have to shout it: "Wolf! Wolf!" Each word lights up as it is heard, the boy takes a breath as soon as their voice starts, and the whole village comes running. Then the boy has to admit "It was a joke." When a real wolf walks out and the child calls "Help! Help!", nobody believes them. So the boy runs to the village, and now there is no line to say. Old Dada ji asks "Is it another joke?", and the child has to win him over in their own words. He listens, says their idea back in full, correct English, and asks one small question. When he believes them, the whole village runs to the hill, and "Go away, wolf!" sends the wolf running until he trips over his own feet. If they get stuck, the narrator helps, and after a second miss they say it together and the story goes on.
+The child plays the boy in The Boy Who Cried Wolf. First a narrator tells them, in English and in Hindi, who the boy is and what to do. His sheep have gone too far, so the child calls "Come here!", and they all trot back, even the sleepy one. But the boy is bored, and he plans a trick. The narrator says the line in Hindi and English, and then the child has to shout it: "Wolf! Wolf!" Each word lights up as it is heard, the boy takes a breath as soon as their voice starts, and the whole village comes running. Then the boy has to admit "It was a joke." When a real wolf walks out and the child calls "Help! Help!", nobody believes them. So the boy runs to the village, and now there is no line to say. Old Dada ji asks "Is it another joke?", and the child has to win him over in their own words. He listens, says their idea back in full, correct English, and asks one small question. When he believes them, the whole village runs to the hill, and "Go away, wolf!" sends the wolf running until he trips over his own feet. If they get stuck, the narrator helps, and after a second miss they say it together and the story goes on.
 
 It is for children of about 5 to 10 in India, with help in Hindi.
 
-**Status:** early build, started on 25 December 2026 for the Sarvam Year-End Hackathon. The story plays from scene 2 to its end with real speech and a narrator. Scene 1 is not built. It has not been tried by a child yet.
+**Status:** early build, started on 25 December 2026 for the Sarvam Year-End Hackathon. The whole story plays, from start to end, with real speech and a narrator. It has not been tried by a child yet.
 
 ## Plan
 
 - [x] Hear a spoken line live and move the story
+- [x] Scene 1: meet the boy, and call the sheep with "Come here!"
 - [x] Scene 2: shout "Wolf! Wolf!" and the village runs
 - [x] Scene 3: "It was a joke.", and scene 4: "Help! Help!" and nobody comes
 - [x] Scene 5: win Dada ji over in your own words
 - [x] Scene 6: "Go away, wolf!", and the ending
 - [x] A narrator who says the line, and helps when the child is stuck
-- [ ] The whole story, start to end
+- [x] The whole story, start to end
 - [ ] Play again with less help
 
 ## Run it

@@ -4,11 +4,10 @@ import { clamp, lerp, smooth } from '../../math'
 import { heightAt } from '../../world/ground'
 import { BOY_SPOT } from '../../world/places'
 import { callOut, SIDES } from '../callOut'
+import { SEAT_Z, sitBored } from '../sitting'
 import { T } from './timeline'
 
-const SEAT_Z = -0.98
-
-/** Bored on his rock, he stands up, waits, shouts, jumps with joy, then laughs at everyone. */
+/** Bored on his stone, he gets an idea, stands up, waits, shouts, jumps with joy, then laughs at everyone. */
 export function moveBoy({ boy, face }: Company, t: number, now: number, dt: number) {
   const { root } = boy
   const size = boy.person.height!
@@ -29,7 +28,12 @@ export function moveBoy({ boy, face }: Company, t: number, now: number, dt: numb
   else boy.play('Idle', { fade: 0.3, speed: 1.6 })
   boy.update(dt)
 
-  if (sitting > 0) sitBored()
+  const idea = smooth(T.idea, T.idea + 0.25, t)
+  if (sitting > 0) {
+    sitBored(boy, now, sitting, sitting * (1 - idea))
+    if (idea > 0) getIdea()
+    else sigh()
+  }
   lookAround()
   callOut({ boy, face }, t, now, { speak: T.speak, heard: T.heard, done: T.follow + 0.2 })
   const jumping = t > T.climb - 1 && t < T.arrive
@@ -37,16 +41,22 @@ export function moveBoy({ boy, face }: Company, t: number, now: number, dt: numb
   laugh()
   return { sitting }
 
-  function sitBored() {
-    const ground = heightAt(BOY_SPOT.x, BOY_SPOT.z) - root.position.y
-    const swing = Math.sin(now * 2.6) * 0.09
-    boy.turnHead(Math.sin(now * 0.5) * 0.28 * sitting, 0.16 * sitting)
-    boy.reach('LegL', new Vector3(0.12 * size, ground + 0.07, 0.44), new Vector3(0.14, 2, 1.6), sitting)
-    const footUp = ground + 0.1 + Math.max(0, swing)
-    boy.reach('LegR', new Vector3(-0.12 * size, footUp, 0.4 + swing), new Vector3(-0.14, 2, 1.6), sitting)
-    // Chin in one hand.
-    boy.reach('ArmR', new Vector3(-0.03, 1.5 * size, 0.2), new Vector3(-0.35, 0.2, 0.9), sitting)
-    boy.reach('ArmL', new Vector3(0.13, 0.98 * size, 0.27), new Vector3(0.7, 0.5, 0.1), sitting)
+  function sigh() {
+    const breath = smooth(2, 2.6, t) * (1 - smooth(2.6, 3.4, t))
+    root.scale.y = 1 + breath * 0.04
+    boy.turnHead(0, -0.12 * breath)
+    if (t > 2.6 && t < 3.3) face.openMouth(0.14)
+  }
+
+  /** One hand goes up, and he grins like someone with a secret. */
+  function getIdea() {
+    const pop = Math.sin(clamp((t - T.idea) / 0.4) * Math.PI)
+    root.position.y += pop * 0.09
+    boy.turnHead(Math.sin(now * 3) * 0.12 * idea * sitting, -0.16 * idea * sitting)
+    boy.reach('ArmR', new Vector3(-0.27, 1.72 * size, 0.16), new Vector3(-1, 0.6, 0), idea * sitting)
+    boy.reach('ArmL', new Vector3(0.13, 0.98 * size, 0.27), new Vector3(0.7, 0.5, 0.1), idea * sitting)
+    face.openMouth(0.45 * sitting, 1)
+    face.shutEyes(false)
   }
 
   function lookAround() {

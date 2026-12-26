@@ -1,6 +1,7 @@
 import { Group, Vector3 } from 'three'
 import type { Actors, Company } from '../../cast/company'
 import type { SheepMood } from '../../cast/sheep'
+import { Sign } from '../../cast/sign'
 import { smooth } from '../../math'
 import { heightAt } from '../../world/ground'
 import { WOLF_SPOT } from '../../world/places'
@@ -37,8 +38,10 @@ export function stageShout(company: Company): Actors {
   const { boy, villagers, wolf, sheep, dust, shadows } = company
   const crowd = makeVillagers(company)
   const words = makeFlyingWords(['Wolf!', '#ff9d1c'], ['Wolf!', '#ff6a1c'], { start: T.heard, gone: T.run - 0.7 })
+  const idea = new Sign('!', '#ffc53d')
+  const aboveHead = new Vector3()
   const group = new Group()
-  group.add(crowd.group, ...words.sprites)
+  group.add(crowd.group, idea.sprite, ...words.sprites)
   let lastTime = 0
 
   function update(now: number, dt: number) {
@@ -73,6 +76,8 @@ export function stageShout(company: Company): Actors {
       shadowUnder(wolf.root.position, 0.5)
     }
     words.update(t)
+    const pop = smooth(T.idea, T.idea + 0.15, t) * (1 - smooth(T.line - 0.9, T.line - 0.7, t))
+    idea.show(aboveHead.copy(boy.root.position).setY(boy.root.position.y + 1.45), 0.28 * pop)
     sheep.update(now, sheepMood(t))
   }
   return { group, update }

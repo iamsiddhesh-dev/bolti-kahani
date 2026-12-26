@@ -1,10 +1,13 @@
-import { dholHigh, dholLow, hiss, note } from '../../sound'
+import { bell, dholHigh, dholLow, hiss, note } from '../../sound'
 import { say } from '../../voices'
 import { T } from './timeline'
-import { captions } from './words'
+import { captions, laugh } from './words'
 
 const TIMED: { at: number; play: () => void }[] = [
-  { at: 0.1, play: () => void say(captions.intro.voice) },
+  { at: 0.6, play: () => void say(captions.intro.voice) },
+  { at: 2.6, play: () => hiss({ from: 700, to: 260, length: 0.9, volume: 0.1 }) }, // he sighs
+  { at: T.idea, play: () => [659, 880, 1175].forEach((pitch, i) => bell(pitch, 0.13, i * 0.09)) },
+  { at: T.idea + 0.7, play: () => void say(captions.idea.voice) },
   { at: T.run + 0.5, play: () => void say(captions.coming.voice) },
   { at: T.wolf + 0.2, play: () => void say(captions.wolf.voice) },
   { at: T.follow, play: () => hiss({ from: 500, to: 1900, length: 1.1, volume: 0.3 }) },
@@ -15,14 +18,7 @@ const TIMED: { at: number; play: () => void }[] = [
       note({ from: 340, to: 700, length: 0.18, volume: 0.16, delay: 0.13 }, 'triangle')
     },
   },
-  {
-    at: T.laugh,
-    play() {
-      for (let i = 0; i < 4; i++) {
-        note({ from: 520 - i * 30, to: 430 - i * 30, length: 0.11, volume: 0.13, delay: i * 0.16 }, 'triangle')
-      }
-    },
-  },
+  { at: T.laugh, play: () => void say(laugh) },
   {
     at: T.wolf + 0.3,
     play() {

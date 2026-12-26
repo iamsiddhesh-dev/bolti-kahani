@@ -22,11 +22,15 @@ export function gatherCompany() {
   /** Safe to call every frame. The sheep stand still, so their shadows are laid once and kept. */
   function placeSheep(places: Sheep[]) {
     if (flock === places) return
+    walkSheep(places)
+    shadows.keep()
+  }
+  /** For sheep on the move. It lays their shadows again every frame, so call it before any other shadow. */
+  function walkSheep(places: Sheep[]) {
     flock = places
     sheep.moveTo(places)
     shadows.clearAll()
     for (const { x, z } of places) shadows.add(x, z, 0.5)
-    shadows.keep()
   }
   placeSheep(FLOCK)
 
@@ -50,7 +54,7 @@ export function gatherCompany() {
     bush.mesh.visible = false
     placeSheep(FLOCK)
   }
-  return { group, boy, face, villagers, faces, wolf, sheep, dust, shadows, bush, placeSheep, reset }
+  return { group, boy, face, villagers, faces, wolf, sheep, dust, shadows, bush, placeSheep, walkSheep, reset }
 }
 export type Company = ReturnType<typeof gatherCompany>
 

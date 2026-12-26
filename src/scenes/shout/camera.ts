@@ -1,5 +1,5 @@
 import { Vector3 } from 'three'
-import { easeInOut, easeOut, lerp, smooth } from '../../math'
+import { easeOut, lerp } from '../../math'
 import { frame, glide, type Shot } from '../../stage/shot'
 import { onGround, pointOnPath } from '../../world/ground'
 import { BOY_SPOT, WOLF_SPOT } from '../../world/places'
@@ -8,12 +8,13 @@ import { runProgress } from './villagers'
 
 const H = BOY_SPOT.y
 
-// The opening: from over the village, up the hill, to the bored boy.
-const OPENING = [new Vector3(17, 8.5, -45), new Vector3(10, 13, -19), new Vector3(2.5, H + 1.55, -5.6)]
-const VILLAGE_LOOK = new Vector3(-2, 5, -28)
 const BOY_LOOK = new Vector3(-0.1, H + 0.82, -1.2)
 
-const WAITING = { from: OPENING[2], at: BOY_LOOK, fov: 36 }
+// It starts where scene 1 ended, so the two are one picture.
+const BORED = frame([1.9, H + 1.3, -4.4], [-0.1, H + 0.74, -1.2], 34)
+const BORED_CLOSE = frame([1.45, H + 1.12, -3.75], [-0.1, H + 0.78, -1.1], 34)
+const IDEA = frame([1.25, H + 1.1, -3.6], [-0.08, H + 0.86, -1.1], 35)
+const WAITING = { from: new Vector3(2.5, H + 1.55, -5.6), at: BOY_LOOK, fov: 36 }
 const LEANING_IN = { from: new Vector3(1.75, H + 1.3, -4.5), at: BOY_LOOK, fov: 34 }
 const SHOUTING = { from: LEANING_IN.from.clone().lerp(BOY_LOOK, 0.2), at: BOY_LOOK, fov: 37 }
 const BEHIND_BOY = frame([1.9, H + 2.5, 3.3], [-0.6, H + 0.4, -14], 46)
@@ -39,18 +40,6 @@ const runners = new Vector3()
 
 /** How far through a part of the scene we are, 0 to 1. */
 const through = (t: number, from: number, to: number) => (t - from) / (to - from)
-
-function openingShot(shot: Shot, t: number) {
-  const k = easeInOut(Math.min(1, t / (T.ready - 0.1)))
-  const rest = 1 - k
-  shot.from
-    .set(0, 0, 0)
-    .addScaledVector(OPENING[0], rest * rest)
-    .addScaledVector(OPENING[1], 2 * rest * k)
-    .addScaledVector(OPENING[2], k * k)
-  shot.at.lerpVectors(VILLAGE_LOOK, BOY_LOOK, smooth(0, 0.8, k))
-  shot.fov = lerp(50, 36, k)
-}
 
 /** Runs backwards in front of the villagers, low to the ground. */
 function runShot(shot: Shot, t: number, dt: number) {
@@ -81,8 +70,12 @@ export function shootShout(shot: Shot, t: number, dt: number, isTall: boolean) {
   if (t < T.follow) shot.raise = isTall ? 0.15 : 0.12
   if (t > T.wolf) shot.raise = 0.06
 
-  if (t < T.ready) {
-    openingShot(shot, t)
+  if (t < T.idea) {
+    glide(shot, t / T.idea, BORED, BORED_CLOSE)
+  } else if (t < T.line) {
+    glide(shot, (t - T.idea) / 0.5, BORED_CLOSE, IDEA, easeOut)
+  } else if (t < T.ready) {
+    glide(shot, through(t, T.line, T.ready), IDEA, WAITING)
   } else if (t < T.heard) {
     glide(shot, through(t, T.ready, T.heard), WAITING, LEANING_IN)
   } else if (t < T.follow) {

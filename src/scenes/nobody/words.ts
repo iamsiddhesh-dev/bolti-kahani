@@ -18,7 +18,7 @@ export const captions = {
 export const line: Line = {
   voice: '4-line',
   hindiVoice: '4-line-hi',
-  before: captions.start.voice,
+  before: [captions.start.voice],
   en: 'Help! Help!',
   hi: 'बचाओ! बचाओ!',
   stuck: {
