@@ -1,10 +1,9 @@
-import { Mesh, Vector3 } from 'three'
+import { Vector3 } from 'three'
 import type { Company } from '../../cast/company'
-import { cupShape } from '../../cast/cup'
+import { makeCups } from '../../cast/cup'
 import type { Rig } from '../../cast/rig'
 import { smooth } from '../../math'
 import { heightAt } from '../../world/ground'
-import { materials } from '../../world/material'
 import { BOY_SPOT } from '../../world/places'
 import { angleTo, clipOffset, handsOnHips, turnTo } from '../crowd'
 import { BEHIND_BOY, BESIDE_BOY, END_CROWD, TO_WOLF } from './spots'
@@ -15,7 +14,7 @@ const AUNTY = 1
 
 /** They stand behind him, cheer when the wolf is gone, and say well done. */
 export function makeVillagers({ villagers, faces, boy }: Company) {
-  const cup = new Mesh(cupShape(), materials.flock)
+  const cup = makeCups(1)
   const hand = new Vector3()
 
   function cheer(villager: Rig, i: number, now: number, amount: number) {
@@ -40,14 +39,9 @@ export function makeVillagers({ villagers, faces, boy }: Company) {
   }
 
   function drinkTea(aunty: Rig, t: number, now: number) {
-    cup.visible = t > T.tea - 0.6
-    if (!cup.visible) return
-    const height = aunty.person.height ?? 1
-    const sip = t > T.safe ? smooth(0.3, 0.7, Math.sin(now * 1.1)) : 0
-    hand.set(0.16 - sip * 0.09, (1.2 + sip * 0.3) * height, 0.38 - sip * 0.08)
-    aunty.reach('ArmL', hand, new Vector3(0.8, 0.8, 0.1), 1)
-    aunty.root.updateWorldMatrix(false, false)
-    cup.position.copy(hand).add(new Vector3(-0.03, 0.07, 0.07)).applyMatrix4(aunty.root.matrixWorld)
+    cup.mesh.visible = t > T.tea - 0.6
+    if (!cup.mesh.visible) return
+    cup.hold(aunty, 0, t > T.safe ? smooth(0.3, 0.7, Math.sin(now * 1.1)) : 0)
   }
 
   function update(t: number, now: number, dt: number) {
@@ -82,5 +76,5 @@ export function makeVillagers({ villagers, faces, boy }: Company) {
       faces[i].shutEyes((now + i * 0.7) % 3.9 < 0.13)
     })
   }
-  return { cup, update }
+  return { cup: cup.mesh, update }
 }

@@ -1,5 +1,5 @@
 import {
-  AnimationMixer, BufferAttribute, Color, DoubleSide, Group, MeshLambertMaterial, Quaternion, Vector3,
+  AnimationMixer, BufferAttribute, Color, DoubleSide, Group, Matrix4, MeshLambertMaterial, Quaternion, Vector3,
   type AnimationAction, type AnimationClip, type Bone, type SkinnedMesh,
 } from 'three'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
@@ -115,6 +115,21 @@ export class Rig {
   /** Leans forward from the waist. Below 0 leans back. */
   bend(amount: number) {
     this.bones.Abdomen.quaternion.multiply(new Quaternion().setFromAxisAngle(X_AXIS, amount))
+  }
+
+  /** Points the fingers and the palm two ways, in the person's own space. Call it after `reach`. */
+  turnHand(limb: 'ArmL' | 'ArmR', fingers: Vector3, palm: Vector3, amount: number) {
+    if (amount <= 0.001) return
+    const wrist = this.bones['Wrist' + limb.at(-1)]
+    // A hand's fingers point along y, and its palm looks along -z.
+    const back = palm.clone().negate()
+    const turn = new Quaternion().setFromRotationMatrix(
+      new Matrix4().makeBasis(fingers.clone().cross(back).normalize(), fingers, back),
+    )
+    this.root.updateWorldMatrix(true, true)
+    const inWorld = this.root.getWorldQuaternion(new Quaternion()).multiply(turn)
+    const parentInverse = wrist.parent!.getWorldQuaternion(new Quaternion()).invert()
+    wrist.quaternion.slerp(parentInverse.multiply(inWorld), amount)
   }
 
   /**
