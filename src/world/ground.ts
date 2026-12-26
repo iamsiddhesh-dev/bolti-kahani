@@ -39,20 +39,41 @@ for (let pass = 0; pass < 6; pass++) {
   }
 }
 
-function nearestOnPath(x: number, z: number) {
+const squareDistance = (sample: { x: number; z: number }, x: number, z: number) =>
+  (sample.x - x) ** 2 + (sample.z - z) ** 2
+
+function nearestSample(x: number, z: number) {
+  let best = 0
   let nearest = Infinity
-  let height = 0
-  for (const sample of pathSamples) {
-    const distance = (sample.x - x) ** 2 + (sample.z - z) ** 2
+  pathSamples.forEach((sample, i) => {
+    const distance = squareDistance(sample, x, z)
     if (distance < nearest) {
       nearest = distance
-      height = sample.height
+      best = i
+    }
+  })
+  return best
+}
+
+export const distanceToPath = (x: number, z: number) => Math.sqrt(squareDistance(pathSamples[nearestSample(x, z)], x, z))
+
+/** The nearest place on the path, also between two samples. Without that, runners climb it like stairs. */
+function nearestOnPath(x: number, z: number) {
+  const i = nearestSample(x, z)
+  let nearest = Infinity
+  let height = 0
+  for (const start of [Math.max(0, i - 1), Math.min(i, pathSamples.length - 2)]) {
+    const [from, to] = [pathSamples[start], pathSamples[start + 1]]
+    const [alongX, alongZ] = [to.x - from.x, to.z - from.z]
+    const k = clamp(((x - from.x) * alongX + (z - from.z) * alongZ) / (alongX ** 2 + alongZ ** 2))
+    const distance = squareDistance({ x: lerp(from.x, to.x, k), z: lerp(from.z, to.z, k) }, x, z)
+    if (distance < nearest) {
+      nearest = distance
+      height = lerp(from.height, to.height, k)
     }
   }
   return { distance: Math.sqrt(nearest), height }
 }
-
-export const distanceToPath = (x: number, z: number) => nearestOnPath(x, z).distance
 
 export function heightAt(x: number, z: number) {
   const { distance, height } = nearestOnPath(x, z)

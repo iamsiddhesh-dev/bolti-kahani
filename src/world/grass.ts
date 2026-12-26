@@ -1,5 +1,5 @@
 import {
-  BufferAttribute, BufferGeometry, Color, DoubleSide, InstancedMesh, Matrix4, MeshLambertMaterial, Quaternion,
+  BufferAttribute, BufferGeometry, Color, DoubleSide, Group, InstancedMesh, Matrix4, MeshLambertMaterial, Quaternion,
   Vector3,
 } from 'three'
 import { colors, type Role } from '../look'
@@ -68,12 +68,16 @@ function grassPatch() {
   return shape.build()
 }
 
-function flower() {
+/** Flowers move much less than grass, and as one piece. */
+const FLOWER_WIND = 0.22
+const FLOWER_HEIGHT = 0.21
+
+function flowerHead() {
   const shape = new PlantShape()
-  const height = 0.3
+  const height = FLOWER_HEIGHT
   const middle: Triple = [0, height, 0]
   const add = (points: [Triple, Triple, Triple], tint: Triple) =>
-    shape.triangle(points, [tint, tint, tint], [1, 1, 1])
+    shape.triangle(points, [tint, tint, tint], [FLOWER_WIND, FLOWER_WIND, FLOWER_WIND])
   const around = (angle: number, out: number, up: number): Triple => [
     Math.cos(angle) * out,
     height + up,
@@ -89,7 +93,23 @@ function flower() {
     const angle = (i / 4) * 6.2832
     add([around(angle + 1.5708, 0.035, 0.02), around(angle, 0.035, 0.02), [0, height + 0.05, 0]], [1.3, 0.75, 0.25])
   }
-  add([[0.012, 0, 0], [-0.012, 0, 0], middle], [0.35, 0.6, 0.25])
+  return shape.build()
+}
+
+/** Two crossed blades, so it is seen from every side, and two leaves. The foot stays where it is. */
+function flowerStem() {
+  const shape = new PlantShape()
+  const top: Triple = [0, FLOWER_HEIGHT, 0]
+  const dark: Triple = [0.8, 0.8, 0.8]
+  const light: Triple = [1.1, 1.1, 1.1]
+  for (const [x, z] of [[0.02, 0], [0, 0.02]]) {
+    shape.triangle([[x, -0.05, z], [-x, -0.05, -z], top], [dark, dark, light], [0, 0, FLOWER_WIND])
+  }
+  for (const side of [1, -1]) {
+    shape.triangle(
+      [[0, 0, 0.025], [0, 0, -0.025], [side * 0.11, 0.1, side * 0.03]], [dark, dark, light], [0, 0, FLOWER_WIND / 2],
+    )
+  }
   return shape.build()
 }
 
@@ -159,18 +179,31 @@ export function makeGrass() {
   })
 }
 
+/** Where the camera is near the ground, [x, z, metres to keep free]. A flower here would sweep over the screen. */
+const CAMERA_SPOTS: [number, number, number][] = [
+  [-2.2, 3.3, 2.8], [-1.4, 6.7, 2.8], [0, -1.7, 2.2], [2.2, -5.1, 2.4], [4.9, -4.2, 2.2], [-5.5, -4, 2.2], [-9, -6.3, 2.8],
+]
+const isByCamera = (x: number, z: number) => CAMERA_SPOTS.some(([cx, cz, free]) => Math.hypot(x - cx, z - cz) < free)
+
 const FLOWER_COLORS: Role[] = ['marigold', 'whiteCloth', 'pinkCloth', 'mustard']
 
 export function makeFlowers() {
-  return scatter({
+  const material = plantMaterial(false)
+  const heads = scatter({
     count: 420,
-    shape: flower(),
-    material: plantMaterial(false),
+    shape: flowerHead(),
+    material,
     pickSpot: () => (random() < 0.6 ? inDisc(0, -2, 13) : inDisc(0, -18, 30)),
     size: [0.8, 1.35],
     lift: -0.01,
     color: (_, i, tint) => tint.set(colors[FLOWER_COLORS[i % 4]]),
-    // The camera sits here when it looks at the wolf. A flower would fill the screen.
-    avoid: (x, z) => Math.hypot(x + 9, (z + 6) * 1.6) < 3.4,
+    avoid: isByCamera,
   })
+  const stems = new InstancedMesh(flowerStem(), material, heads.count)
+  stems.instanceMatrix = heads.instanceMatrix
+  const green = new Color(colors.leaf)
+  for (let i = 0; i < heads.count; i++) stems.setColorAt(i, green)
+  stems.receiveShadow = true
+  stems.frustumCulled = false
+  return new Group().add(heads, stems)
 }
