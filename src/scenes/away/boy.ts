@@ -1,7 +1,6 @@
 import { Vector3 } from 'three'
 import type { Company } from '../../cast/company'
-import { clamp, smooth } from '../../math'
-import { pointOnPath } from '../../world/ground'
+import { smooth } from '../../math'
 import { BOY_SPOT } from '../../world/places'
 import { callOut, SIDES } from '../callOut'
 import { angleTo, turnTo } from '../crowd'
@@ -9,17 +8,13 @@ import { BESIDE_BOY, END_BOY, STONE, TO_WOLF } from './spots'
 import { T } from './timeline'
 
 const TO_CAMERA = -0.25
-const point = new Vector3()
-const direction = new Vector3()
 
-/** He runs for help, then stands in front of everyone and sends the wolf away. */
-export function moveBoy(company: Company, t: number, now: number, dt: number) {
-  const { boy, face } = company
+/** He stands in front of everyone and sends the wolf away. */
+export function moveBoy({ boy, face }: Company, t: number, now: number, dt: number) {
   const { root } = boy
   root.scale.setScalar(1)
   face.openMouth(0)
   face.shutEyes(now % 3.7 < 0.13)
-  if (t < T.hill) return runToVillage(company, t, dt)
 
   // He jumps on his stone to shout, and comes down when Dada ji does.
   const up = smooth(T.heard, T.heard + 0.25, t) * (1 - smooth(T.well - 0.7, T.well - 0.45, t))
@@ -62,14 +57,4 @@ export function moveBoy(company: Company, t: number, now: number, dt: number) {
     face.openMouth(0.7 * joy, 0.6)
     for (const { arm, side } of SIDES) boy.reach(arm, new Vector3(side * 0.3, 1.5, 0.1), new Vector3(side, 1, 0), joy)
   }
-}
-
-function runToVillage({ boy, face, dust }: Company, t: number, dt: number) {
-  pointOnPath(0.86 - clamp(t / T.hill) * 0.42, 0, point, direction)
-  boy.root.position.copy(point)
-  boy.root.rotation.y = angleTo(-direction.x, -direction.z)
-  boy.play('Run', { fade: 0.1, speed: 1.6 })
-  boy.update(dt)
-  face.openMouth(0.35)
-  if (Math.floor(t * 8) !== Math.floor((t - dt) * 8)) dust.add(point, 1)
 }

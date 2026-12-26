@@ -1,6 +1,6 @@
 import { useGame } from '../store'
 import { hush } from '../voices'
-import { listen } from './listen'
+import { listen, type Patience } from './listen'
 import { setLoudness } from './voice'
 import { isSaid, lightUp, wordsIn } from './words'
 
@@ -9,38 +9,23 @@ const GET_READY_MS = 700
 
 let turn: ReturnType<typeof listen> | undefined
 
-/**
- * The child's turn to speak. It opens the mic, keeps the flower true and lights up the words.
- * When the line is heard it sets `said`, and that is what moves the story.
- * Settles with true if the mic worked but the line was not heard.
- */
-export async function takeTurn(line: string) {
-  endTurn()
-  hush()
-  let lit = wordsIn(line).map(() => false)
-  useGame.setState({ mic: 'ready', lit, said: false, help: false })
+/** Opens the mic and keeps the flower true. Settles when the mic is shut: did it work, or was it stopped? */
+async function openMic(onHeard: (text: string, isFinal: boolean) => void, patience?: Patience) {
   const openAt = performance.now() + GET_READY_MS
-
-  const thisTurn = listen({
-    onLoudness: setLoudness,
-    onListening() {
-      setTimeout(() => {
-        const stillWaiting = turn === thisTurn && useGame.getState().mic === 'ready'
-        if (stillWaiting) useGame.setState({ mic: 'speak' })
-      }, openAt - performance.now())
+  const thisTurn = listen(
+    {
+      onLoudness: setLoudness,
+      onListening() {
+        setTimeout(() => {
+          const stillWaiting = turn === thisTurn && useGame.getState().mic === 'ready'
+          if (stillWaiting) useGame.setState({ mic: 'speak' })
+        }, openAt - performance.now())
+      },
+      onVoice: () => useGame.setState({ mic: 'hearing' }),
+      onHeard,
     },
-    onVoice: () => useGame.setState({ mic: 'hearing' }),
-    onHeard(text, isFinal) {
-      const now = lightUp(line, text)
-      lit = lit.map((on, i) => on || now[i])
-      if (isSaid(line, lit)) {
-        endTurn()
-        useGame.setState({ lit, said: true, mic: 'done' })
-      } else {
-        useGame.setState({ lit, mic: isFinal ? 'speak' : 'hearing' })
-      }
-    },
-  })
+    patience,
+  )
   turn = thisTurn
 
   let micWorks = true
@@ -50,12 +35,44 @@ export async function takeTurn(line: string) {
     console.warn('speech stopped:', problem)
     micWorks = false
   }
-  if (turn !== thisTurn) return false
+  if (turn !== thisTurn) return 'stopped'
   endTurn()
-  if (micWorks) return true
+  if (micWorks) return 'worked'
   // Trying again won't help. The help menu has a way on.
   useGame.setState({ mic: 'missed', help: true })
-  return false
+  return 'broken'
+}
+
+/**
+ * The child's turn to say a line. It lights up the words.
+ * When the line is heard it sets `said`, and that is what moves the story.
+ * Settles with true if the mic worked but the line was not heard.
+ */
+export async function takeTurn(line: string) {
+  endTurn()
+  hush()
+  let lit = wordsIn(line).map(() => false)
+  useGame.setState({ mic: 'ready', lit, said: false, help: false })
+  const mic = await openMic((text, isFinal) => {
+    lit = lightUp(line, text)
+    if (isSaid(line, lit)) {
+      endTurn()
+      useGame.setState({ lit, said: true, mic: 'done' })
+    } else {
+      useGame.setState({ lit, mic: isFinal ? 'speak' : 'hearing' })
+    }
+  })
+  return mic === 'worked'
+}
+
+/** The child says anything they like. Settles with their words, '' if there were none, or nothing if the mic failed. */
+export async function takeFreeTurn(patience: Patience) {
+  endTurn()
+  hush()
+  useGame.setState({ mic: 'ready', lit: [], said: false, help: false })
+  let words = ''
+  const mic = await openMic((text) => (words = text), patience)
+  return mic === 'worked' ? words.trim() : undefined
 }
 
 export function endTurn() {

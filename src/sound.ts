@@ -1,6 +1,7 @@
 // Small sounds made on the spot, and the way the voices are played.
 let audio: AudioContext | undefined
 let output: GainNode
+let meter: AnalyserNode
 let loudspeaker: AudioNode
 let hissSound: AudioBuffer
 
@@ -36,6 +37,8 @@ function openSound() {
   loudspeaker = audio.createDynamicsCompressor()
   loudspeaker.connect(audio.destination)
   output.connect(loudspeaker)
+  meter = audio.createAnalyser()
+  meter.fftSize = 512
 
   hissSound = audio.createBuffer(1, audio.sampleRate, audio.sampleRate)
   const samples = hissSound.getChannelData(0)
@@ -108,6 +111,7 @@ export function playVoice(voice: AudioBuffer) {
     const source = audio.createBufferSource()
     source.buffer = voice
     source.connect(loudspeaker)
+    source.connect(meter)
     // A phone can put sound to sleep. The story must not wait for it for ever.
     const latest = setTimeout(finish, voice.duration * 1000 + 700)
     function finish() {
@@ -119,6 +123,15 @@ export function playVoice(voice: AudioBuffer) {
     stopSpeaking = finish
     source.start()
   })
+}
+
+const moment = new Float32Array(512)
+/** How loud the voice playing now is, 0 to 1. Mouths follow it. */
+export function voiceLoudness() {
+  if (!audio) return 0
+  meter.getFloatTimeDomainData(moment)
+  const power = moment.reduce((sum, sample) => sum + sample ** 2, 0) / moment.length
+  return Math.min(1, Math.sqrt(power) * 4)
 }
 
 export const stopVoice = () => stopSpeaking()

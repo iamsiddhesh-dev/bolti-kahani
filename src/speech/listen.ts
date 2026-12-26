@@ -2,7 +2,6 @@ import { micClosed } from '../sound'
 
 const SAMPLE_RATE = 16_000
 const MAX_LISTEN_MS = 10_000
-const QUIET_AFTER_FINAL_MS = 3_000
 const LAST_WORDS_MS = 6_000 // words once came 5 seconds late
 
 type SarvamEvent = {
@@ -12,6 +11,15 @@ type SarvamEvent = {
   message?: string
   is_fatal?: boolean
 }
+
+/** How long to wait for the child. */
+export type Patience = {
+  /** The mic closes after this much quiet. */
+  quietMs: number
+  /** Someone who is already talking may go on until this. */
+  longestMs: number
+}
+const FOR_A_LINE: Patience = { quietMs: 3_000, longestMs: MAX_LISTEN_MS }
 
 type Handlers = {
   onListening: () => void
@@ -41,7 +49,7 @@ export async function askForMic() {
 }
 
 /** Opens the mic and streams it until the child goes quiet, or stop() is called. */
-export function listen(handlers: Handlers) {
+export function listen(handlers: Handlers, { quietMs, longestMs } = FOR_A_LINE) {
   let stopped = false
   let endStream = () => {}
 
@@ -58,6 +66,7 @@ export function listen(handlers: Handlers) {
       const server = `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/listen`
       const ws = (socket = new WebSocket(server))
       const heard = new Map<number, string>()
+      let hasVoice = false
 
       await new Promise<void>((resolve, reject) => {
         let ending = false
@@ -85,10 +94,12 @@ export function listen(handlers: Handlers) {
           switch (message.event) {
             case 'session.begin':
               source.connect(worklet)
-              timers.push(window.setTimeout(endStream, MAX_LISTEN_MS))
+              timers.push(window.setTimeout(() => hasVoice || endStream(), MAX_LISTEN_MS))
+              timers.push(window.setTimeout(endStream, longestMs))
               if (!stopped) handlers.onListening()
               break
             case 'vad.speech_start':
+              hasVoice = true
               clearTimeout(quietTimer) // they paused between words, and are speaking again
               if (!stopped) handlers.onVoice()
               break
@@ -97,7 +108,7 @@ export function listen(handlers: Handlers) {
               const isFinal = message.event === 'transcript.final'
               heard.set(message.utterance_idx ?? 0, message.text ?? '')
               if (!stopped) handlers.onHeard([...heard.values()].join(' '), isFinal)
-              if (isFinal) timers.push((quietTimer = window.setTimeout(endStream, QUIET_AFTER_FINAL_MS)))
+              if (isFinal) timers.push((quietTimer = window.setTimeout(endStream, quietMs)))
               break
             }
             case 'session.end':

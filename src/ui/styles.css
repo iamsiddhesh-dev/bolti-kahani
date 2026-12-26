@@ -328,6 +328,47 @@ section button {
   color: var(--leaf);
 }
 
+/* the free talk: only the flower, in the middle */
+.is-free {
+  justify-content: center;
+}
+.is-free .mic {
+  width: 250px;
+}
+.is-free .hear {
+  top: 40%;
+  right: calc(50% - 128px);
+  box-shadow: 0 3px 0 var(--geru);
+}
+
+/* phone numbers for a child in real trouble */
+.helpline {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--foot) + 154px); /* just over his words, so his face stays clear */
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px 22px;
+  align-items: baseline;
+  padding: 9px 20px 7px;
+  border-radius: 16px;
+  background: var(--lime);
+  font-size: 15px;
+  line-height: 1.25;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(40, 10, 20, 0.25);
+  animation: rise 0.6s ease-out;
+}
+.helpline b {
+  font-size: 21px;
+  color: var(--geru);
+}
+.helpline span {
+  display: block;
+  font-size: 13px;
+  color: var(--soft);
+}
+
 /* mic flower */
 .mic {
   flex: none;
@@ -626,6 +667,13 @@ section button {
   .mic {
     width: 100%;
   }
+  .helpline {
+    display: grid;
+    bottom: calc(var(--foot) + 165px);
+  }
+  .is-free .hear {
+    top: 34%;
+  }
   .garland {
     gap: 5px;
   }
@@ -691,6 +739,9 @@ section button {
 }
 /* phones held sideways */
 @media (max-height: 460px) and (min-aspect-ratio: 1/1) {
+  .helpline {
+    bottom: calc(var(--foot) + 104px);
+  }
   .top {
     top: 8px;
   }

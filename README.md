@@ -2,21 +2,21 @@
 
 A 3D story game that helps children speak English. The story only moves when they do.
 
-The child plays the boy in The Boy Who Cried Wolf. A narrator says the line in Hindi and English, and then they have to shout it: "Wolf! Wolf!" Each word lights up as it is heard, the boy takes a breath as soon as their voice starts, and the whole village comes running. Then the boy has to admit "It was a joke." When a real wolf walks out and the child calls "Help! Help!", nobody believes them. So the boy brings the whole village back with him, and "Go away, wolf!" sends the wolf running until he trips over his own feet. If they get stuck, the narrator helps, and after a second miss they say it together and the story goes on. Later, they will have to win the villagers over in their own words.
+The child plays the boy in The Boy Who Cried Wolf. A narrator says the line in Hindi and English, and then they have to shout it: "Wolf! Wolf!" Each word lights up as it is heard, the boy takes a breath as soon as their voice starts, and the whole village comes running. Then the boy has to admit "It was a joke." When a real wolf walks out and the child calls "Help! Help!", nobody believes them. So the boy runs to the village, and now there is no line to say. Old Dada ji asks "Is it another joke?", and the child has to win him over in their own words. He listens, says their idea back in full, correct English, and asks one small question. When he believes them, the whole village runs to the hill, and "Go away, wolf!" sends the wolf running until he trips over his own feet. If they get stuck, the narrator helps, and after a second miss they say it together and the story goes on.
 
 It is for children of about 5 to 10 in India, with help in Hindi.
 
-**Status:** early build, started on 25 December 2026 for the Sarvam Year-End Hackathon. The story plays from scene 2 to its end with real speech and a narrator. Scene 5, where the boy fetches the village, is only one line for now. Scene 1 is not built. It has not been tried by a child yet.
+**Status:** early build, started on 25 December 2026 for the Sarvam Year-End Hackathon. The story plays from scene 2 to its end with real speech and a narrator. Scene 1 is not built. It has not been tried by a child yet.
 
 ## Plan
 
 - [x] Hear a spoken line live and move the story
 - [x] Scene 2: shout "Wolf! Wolf!" and the village runs
 - [x] Scene 3: "It was a joke.", and scene 4: "Help! Help!" and nobody comes
+- [x] Scene 5: win Dada ji over in your own words
 - [x] Scene 6: "Go away, wolf!", and the ending
 - [x] A narrator who says the line, and helps when the child is stuck
 - [ ] The whole story, start to end
-- [ ] Convince a villager in your own words
 - [ ] Play again with less help
 
 ## Run it
@@ -33,16 +33,24 @@ To run it the way the public link does: `npm run build`, then `npm start`, then 
 
 ## How it works
 
-- `src/speech/` opens the mic, streams the sound and lights up the words. `turn.ts` is one turn of the child speaking. `coach.ts` is the narrator around it, and it keeps the mic shut while a voice plays.
+- `src/speech/` opens the mic, streams the sound and lights up the words. `turn.ts` is one turn of the child speaking. `coach.ts` is the narrator around it, and it keeps the mic shut while a voice plays. `talk.ts` is the free talk with Dada ji.
 - `src/scenes/` has one folder for each scene: its words, times, camera, actors and sounds. `index.ts` lists them in the order of the story. Every move follows one clock in `clock.ts`, and the clock stops until the child speaks.
 - `src/world/` and `src/cast/` build the village and the people.
-- `server/` passes the sound to Sarvam and the words back.
+- `server/` passes the sound to Sarvam and the words back. `villager.ts` makes up what Dada ji says.
 
-The API key stays on the server. Sound is only sent while the mic is open, and we don't save it. All visitors share 60 minutes of speech a day. `SPEECH_MINUTES_PER_DAY` changes that.
+In scene 5 the child can say anything, so his answers are made live. Every answer goes through these steps:
+
+1. Prism checks the child's words. If they are rude, tell a name or a place, or sound like real trouble at home, he says a ready-made kind line, never a made-up one. For real trouble the screen also shows India's help numbers, 112 and 1098.
+2. Sarvam 105B writes his answer, in English and in Hindi.
+3. Our code and Prism check that answer: short, kind, and no names or numbers.
+4. Bulbul says it. If any step fails or takes more than 4 seconds, he says a ready-made line and the story goes on.
+
+The API key stays on the server. Sound is only sent while the mic is open. In scene 5 the child's words are also sent to Sarvam as text. We don't save or log the sound or the words. All visitors share 60 minutes of speech and 300 answers from Dada ji a day. `SPEECH_MINUTES_PER_DAY` and `ANSWERS_PER_DAY` change that. After the last answer he uses his ready-made lines.
 
 ## Built with
 
-- [Sarvam](https://docs.sarvam.ai) `saaras:v4` for live speech to text, and `bulbul:v4-flash` for the voices. The voices are ready-made files in `public/voices/`, so playing never makes new ones.
+- [Sarvam](https://docs.sarvam.ai) `saaras:v4` for live speech to text, and `bulbul:v4-flash` for the voices. Most voices are ready-made files in `public/voices/`. Only Dada ji's answers in scene 5 are made while you play.
+- Sarvam `sarvam-105b-conversations` for what Dada ji says, and `sarvam-prism` for the checks before and after it
 - React, Three.js and React Three Fiber
 - People and wolf adapted from [Quaternius](https://quaternius.com) models (CC0). The village, sheep and sounds are made in code.
 

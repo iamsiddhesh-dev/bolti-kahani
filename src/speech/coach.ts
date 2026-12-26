@@ -3,8 +3,8 @@ import { useGame } from '../store'
 import { hush, say, voicesDone } from '../voices'
 import { endTurn, skipTurn, takeTurn } from './turn'
 
-const NOW_YOU = 'now-you'
-const TOGETHER: Words = { voice: 'together', en: 'Let’s say it together!', hi: 'चलो, साथ में बोलते हैं!' }
+export const NOW_YOU = 'now-you'
+export const TOGETHER: Words = { voice: 'together', en: 'Let’s say it together!', hi: 'चलो, साथ में बोलते हैं!' }
 export const COACH_VOICES = [NOW_YOU, TOGETHER.voice]
 
 let run = 0
@@ -16,9 +16,15 @@ let misses = 0
  */
 export async function coach(line: Line) {
   misses = 0
-  const mine = ++run
+  const isOver = newRun()
   await voicesDone()
-  if (mine === run) await ask(line, [line.hindiVoice, line.voice, NOW_YOU])
+  if (!isOver()) await ask(line, [line.hindiVoice, line.voice, NOW_YOU])
+}
+
+/** Marks the start of something new. What it gives back says if something newer has started since. */
+export function newRun() {
+  const mine = ++run
+  return () => mine !== run
 }
 
 /** The child wants to hear only the line. */
@@ -36,8 +42,7 @@ export function stopCoach() {
 
 async function ask(line: Line, voices: string[]): Promise<void> {
   stopCoach()
-  const mine = run
-  const isOver = () => mine !== run
+  const isOver = newRun()
   useGame.setState({ mic: 'off', lit: [], said: false, help: false })
   await say(...voices)
   if (isOver()) return

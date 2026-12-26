@@ -1,6 +1,6 @@
 import { skipTurn } from '../speech/turn'
 import { stopCoach } from '../speech/coach'
-import { useGame, type Mic } from '../store'
+import { NO_TALK, useGame, type Mic } from '../store'
 import { sceneAfter, storyOf, type Screen } from '.'
 import type { Story } from './scene'
 
@@ -39,7 +39,7 @@ export function startScene(screen: Screen) {
   stopCoach()
   clock.t = 0
   const beat = storyOf(screen)?.beatAt(0) ?? 'intro'
-  useGame.setState({ screen, beat, mic: 'off', lit: [], said: false, help: false })
+  useGame.setState({ screen, beat, mic: 'off', lit: [], said: false, talk: NO_TALK, help: false })
 }
 
 /** For a child whose mic doesn't work. */
@@ -47,5 +47,5 @@ export function skipLine({ times, line }: Story) {
   if (clock.t >= times.heard) return
   stopCoach()
   clock.t = times.heard
-  skipTurn(line.en)
+  skipTurn(line?.en ?? '')
 }

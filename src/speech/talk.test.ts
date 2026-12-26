@@ -1,0 +1,131 @@
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import type { Answer } from '../../server/villager'
+import { talk as story } from '../scenes/doubt/words'
+import { NO_TALK, useGame } from '../store'
+import { stopCoach } from './coach'
+import { hearDadaJi, talk } from './talk'
+
+const { log, turns } = vi.hoisted(() => ({
+  log: [] as string[],
+  /** What the child says each time the mic opens. Nothing means the mic failed. */
+  turns: [] as (string | undefined)[],
+}))
+
+vi.mock('../sound', () => ({ soundIsBack: async () => {} }))
+vi.mock('../voices', () => ({
+  voicesDone: async () => {},
+  hush: () => {},
+  openVoice: async (name: string) => name,
+  async say(...voices: (string | Promise<string>)[]) {
+    log.push((await Promise.all(voices)).join(' '))
+  },
+}))
+vi.mock('./turn', () => ({
+  endTurn: () => {},
+  skipTurn: () => log.push('he believes'),
+  takeFreeTurn: async () => {
+    log.push('mic')
+    if (!turns.length) return new Promise(() => {})
+    return turns.shift()
+  },
+}))
+
+const made = (en: string, believes = false): Answer => ({ believes, made: { en, hi: 'हिंदी', voice: `new:${en}` } })
+const asked: { said: string; asked: string; turn: number }[] = []
+
+/** A pretend server that gives these answers in order. */
+function serverSays(...answers: Answer[]) {
+  vi.stubGlobal('fetch', async (_url: string, { body }: { body: string }) => {
+    asked.push(JSON.parse(body))
+    return Response.json(answers.shift())
+  })
+}
+
+const FIRST_TIME = ['5-tell-hi now-you', 'mic']
+
+beforeEach(() => {
+  stopCoach()
+  log.length = turns.length = asked.length = 0
+  useGame.setState({ talk: NO_TALK, aside: null })
+  vi.spyOn(console, 'warn').mockImplementation(() => {})
+})
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+})
+
+test('two turns in their own words win him over', async () => {
+  turns.push('wolf come', 'he near sheep')
+  serverSays(made('The wolf is here? Where?'), made('It is near your sheep!', true))
+  await talk(story)
+  expect(log).toEqual([
+    ...FIRST_TIME, '5-hmm', 'new:The wolf is here? Where?',
+    '', 'mic', '5-hmm', 'new:It is near your sheep!', 'he believes',
+  ])
+  expect(asked).toEqual([
+    { said: 'wolf come', asked: 'You again? Is it another joke?', turn: 1 },
+    { said: 'he near sheep', asked: 'The wolf is here? Where?', turn: 2 },
+  ])
+  expect(useGame.getState()).toMatchObject({ aside: null, talk: { answers: 2, helpline: false } })
+})
+
+test('quiet once: the narrator gives them something to say. It is not a turn', async () => {
+  turns.push('', 'the wolf is here')
+  serverSays(made('The wolf is here!', true))
+  await talk(story)
+  expect(log.slice(2, 5)).toEqual(['5-stuck', '5-line now-you', 'mic'])
+  expect(asked[0].turn).toBe(1)
+})
+
+test('quiet twice: they say it together and he believes, without the server', async () => {
+  turns.push('', '')
+  serverSays()
+  await talk(story)
+  expect(log.slice(-4)).toEqual(['mic', 'together', '5-line', 'he believes'])
+  expect(asked).toEqual([])
+})
+
+test('no server: he has a ready-made line, and believes on the next turn', async () => {
+  turns.push('wolf', 'wolf')
+  vi.stubGlobal('fetch', async () => new Response('', { status: 500 }))
+  await talk(story)
+  expect(log).toEqual([...FIRST_TIME, '5-hmm', '5-tell-more', '', 'mic', '5-hmm', '5-face', 'he believes'])
+})
+
+test('a child in real trouble hears him in both languages, and the phone numbers stay', async () => {
+  turns.push('my uncle hits me')
+  serverSays({ believes: true, recorded: ['soundsHard'] })
+  await talk(story)
+  expect(log.slice(2)).toEqual(['5-hmm', '5-hard', '5-hard-hi', 'he believes'])
+  expect(useGame.getState().talk.helpline).toBe(true)
+})
+
+test('a broken mic stops the talk, and the help menu leads on', async () => {
+  turns.push(undefined)
+  await talk(story)
+  expect(log).toEqual(FIRST_TIME)
+})
+
+test('an answer that comes after the child left is never spoken', async () => {
+  turns.push('wolf')
+  let answer = (_: Response) => {}
+  vi.stubGlobal('fetch', () => new Promise<Response>((done) => (answer = done)))
+  const talking = talk(story)
+  await vi.waitFor(() => expect(log).toContain('5-hmm'))
+  stopCoach()
+  answer(Response.json(made('Too late')))
+  await talking
+  expect(log.at(-1)).toBe('5-hmm')
+  expect(useGame.getState().aside).toBeNull()
+})
+
+test('hearing him again repeats his last words, and is not a new turn', async () => {
+  turns.push('wolf')
+  serverSays(made('Where is it?'), made('It is here!', true))
+  void talk(story)
+  await vi.waitFor(() => expect(log.filter((entry) => entry === 'mic')).toHaveLength(2))
+  turns.push('here')
+  await hearDadaJi(story)
+  expect(log).toContain('new:Where is it? now-you')
+  expect(asked.map(({ turn }) => turn)).toEqual([1, 2])
+})
