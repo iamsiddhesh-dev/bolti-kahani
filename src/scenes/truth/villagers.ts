@@ -119,7 +119,7 @@ export function moveVillagers(company: Company, t: number, now: number, dt: numb
     villager.turnHead(Math.sin(now * 5 + i * 1.7) * 0.32 * leaving, 0.12 * leaving)
 
     const talks =
-      (i === DADA_JI && (isTalking(T.ask + 0.1, 2.5) || isTalking(T.ran, 3.6))) ||
+      (i === DADA_JI && (isTalking(T.ask + 0.1, 1.8) || isTalking(T.ran, 4))) ||
       (i === AUNTY && isTalking(T.tea, 1.9))
     const chatter = 0.2 + Math.abs(Math.sin(now * 11) * Math.sin(now * 4.3 + 1)) * 0.6
     company.faces[i].openMouth(talks ? chatter : gasp * 1.7)

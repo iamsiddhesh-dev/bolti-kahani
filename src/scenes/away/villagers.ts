@@ -70,7 +70,7 @@ export function makeVillagers({ villagers, faces, boy }: Company) {
       if (i === AUNTY) drinkTea(villager, t, now)
 
       const talks =
-        (isDada && ((t > T.gone + 0.1 && t < T.gone + 2.9) || (t > T.well && t < T.well + 2.3))) ||
+        (isDada && ((t > T.gone + 0.1 && t < T.gone + 2.9) || (t > T.well && t < T.well + 2))) ||
         (i === AUNTY && t > T.tea && t < T.tea + 1.4)
       const chatter = 0.2 + Math.abs(Math.sin(now * 11) * Math.sin(now * 4.3 + 1)) * 0.6
       faces[i].openMouth(talks ? chatter : joy * 0.8, talks ? 0 : 0.5)

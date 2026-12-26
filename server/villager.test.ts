@@ -146,13 +146,24 @@ test.each([
   expect(await say('wolf')).toMatchObject({ made: { en: 'The wolf is here? Is it big?' } })
 })
 
-test('a voice that drags its words is made once more, and the shorter one is used', async () => {
-  const [dragged, longer, fine] = [12, 14, 3].map((seconds) => 'a'.repeat((seconds * 16_000 * 4) / 3))
-  const first = await setup({ voices: [dragged, fine] })
-  expect((await first.say('wolf')).made.voice === fine).toBe(true)
-  const second = await setup({ voices: [dragged, longer] })
-  expect((await second.say('wolf')).made.voice === dragged).toBe(true)
-  expect(second.calls.filter(({ path }) => path === '/text-to-speech')).toHaveLength(2)
+const lasting = (seconds: number) => 'a'.repeat((seconds * 16_000 * 4) / 3)
+const voicesMade = (calls: { path: string }[]) => calls.filter(({ path }) => path === '/text-to-speech').length
+
+test('two voices are made at once, and one that drags its words is not used', async () => {
+  const { calls, say } = await setup({ voices: [lasting(6), lasting(3)] })
+  expect((await say('wolf')).made.voice === lasting(3)).toBe(true)
+  expect(voicesMade(calls)).toBe(2)
+})
+
+test('if both drag he tries once more, then takes one that is a little slow, or says a recorded line', async () => {
+  quiet()
+  const lucky = await setup({ voices: [lasting(6), lasting(6), lasting(3)] })
+  expect((await lucky.say('wolf')).made.voice === lasting(3)).toBe(true)
+  const slow = await setup({ voices: [lasting(6), lasting(4), lasting(5)] })
+  expect((await slow.say('wolf')).made.voice === lasting(4)).toBe(true)
+  const unlucky = await setup({ voices: [lasting(6)] })
+  expect(await unlucky.say('wolf')).toEqual({ believes: false, recorded: ['tellMore'] })
+  expect(voicesMade(unlucky.calls)).toBe(3)
 })
 
 test('if his words are bad twice, he says a recorded line', async () => {
