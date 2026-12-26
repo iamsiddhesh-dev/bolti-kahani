@@ -14,6 +14,11 @@ export const FLOCK: Sheep[] = [
   { x: -3.5, z: -2.6, turn: 2.0, size: 0.66 },
   { x: 4.6, z: -5.2, turn: 0.3, size: 1 },
 ]
+/** Close together behind the boy, away from the wolf. */
+export const HIDING: Sheep[] = [
+  { x: 1.3, z: 0.15 }, { x: 2.1, z: -0.7 }, { x: 2.2, z: 0.55 }, { x: 3.1, z: -0.2 },
+  { x: 2, z: 1.7 }, { x: 0.8, z: -0.7 }, { x: 3.2, z: 1.1 },
+].map((spot, i) => ({ ...spot, turn: 2 + ((i * 0.7) % 1.1), size: FLOCK[i].size }))
 
 // Each curl of wool: where it is, then its size.
 const CURLS = [
