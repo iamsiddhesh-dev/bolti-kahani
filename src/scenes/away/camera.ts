@@ -20,12 +20,6 @@ const SHOUTING = near([1.3, 4.1, 1.2], [0.1, 0.4, 1.05], 42)
 
 const MOVES: Move[] = [
   {
-    until: T.hill,
-    from: frame([-5, H + 3, -4], [-1, 6.5, -14], 44),
-    to: frame([-3, H + 2, -9], [8, 3.5, -27], 40),
-    ease: easeInOut,
-  },
-  {
     until: T.line,
     from: near([-6.5, 1.4, 1.5], [0, 1, 0.7], 42),
     to: near([-5.2, 2.2, 1.3], [0, 1, 0.75], 42),

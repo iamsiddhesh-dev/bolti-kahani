@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react'
+import type { Recorded } from '../../server/villager'
 import type { Actors, Company } from '../cast/company'
 import type { Shot } from '../stage/shot'
 
@@ -14,15 +15,28 @@ export type Line = Words & {
   stuck: Words
 }
 
+/** Dada ji asks, and the child answers in their own words. */
+export type FreeTalk = {
+  /** What he says before the child's first turn. */
+  opening: Words
+  hindiVoice: string
+  hmm: Words
+  /** What the narrator says when the child is quiet: a kind word, then something they can say. */
+  stuck: Words
+  line: Words
+  /** His ready-made answers. */
+  recorded: Record<Recorded, Words[]>
+}
+
 export type Story = {
   /** The place in the story, for the garland. */
   number: number
-  /** A beat that tells the part before in one line. It lights that part's flower. */
-  bridge?: string
-  line: Line
+  /** A story scene has a line to say, or a free talk. */
+  line?: Line
+  talk?: FreeTalk
   /** The words shown in each part of the scene. */
   captions: Record<string, Words>
-  /** The clock waits at `speak` for the child's voice, and at `heard` for the whole line. */
+  /** The clock waits at `speak` for the child's voice, and at `heard` until they are done. */
   times: { speak: number; heard: number; end: number }
   /** Which part of the scene we are in. It must be 'line' while the child can speak, and 'end' at the end. */
   beatAt: (t: number) => string
@@ -40,6 +54,16 @@ export type Scene = {
 
 export function voicesIn(story?: Story) {
   if (!story) return []
-  const { line, captions } = story
-  return [line.voice, line.hindiVoice, line.stuck.voice, ...Object.values(captions).map(({ voice }) => voice)]
+  const { line, talk, captions } = story
+  const words = Object.values(captions)
+  const names: string[] = []
+  if (line) {
+    names.push(line.hindiVoice)
+    words.push(line, line.stuck)
+  }
+  if (talk) {
+    names.push(talk.hindiVoice)
+    words.push(talk.opening, talk.hmm, talk.stuck, talk.line, ...Object.values(talk.recorded).flat())
+  }
+  return [...names, ...words.map(({ voice }) => voice)]
 }

@@ -24,6 +24,7 @@ export function Cast() {
   const [loaded, setLoaded] = useState(false)
   const cast = useMemo(() => (loaded ? build() : undefined), [loaded])
   const { gl, scene, camera } = useThree()
+  const isPlaying = useGame((game) => game.screen !== 'home')
   const lastScreen = useRef<Screen>(undefined)
 
   useEffect(() => {
@@ -42,9 +43,12 @@ export function Cast() {
       if (texture) gl.initTexture(texture)
     })
     useGame.setState({ ready: true })
-    // The first scene has its voices already. The rest can come while it plays.
-    void loadVoices(Object.keys(SCENES).flatMap((name) => voicesIn(storyOf(name as Screen))))
   }, [cast, gl, scene, camera])
+
+  useEffect(() => {
+    // The first scene has its voices already. The rest come while it plays, so nobody waits for them.
+    if (isPlaying) void loadVoices(Object.keys(SCENES).flatMap((name) => voicesIn(storyOf(name as Screen))))
+  }, [isPlaying])
 
   useFrame(({ clock, camera }, dt) => {
     if (!cast) return

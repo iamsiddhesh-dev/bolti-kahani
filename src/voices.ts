@@ -1,13 +1,16 @@
 import { playVoice, soundIsBack, stopVoice } from './sound'
 
-// The voices are ready-made files in public/voices, so playing the game never makes new ones.
+/** A ready-made file in public/voices, or a new voice made for this child. */
+export type Voice = string | Promise<AudioBuffer | undefined>
 const files = new Map<string, Promise<AudioBuffer | undefined>>()
+
+const decode = (mp3: ArrayBuffer) => new OfflineAudioContext(1, 1, 24_000).decodeAudioData(mp3)
 
 async function load(name: string) {
   try {
     const file = await fetch(`/voices/${name}.mp3`)
     if (!file.ok) throw new Error(`${file.status}`)
-    return await new OfflineAudioContext(1, 1, 24_000).decodeAudioData(await file.arrayBuffer())
+    return await decode(await file.arrayBuffer())
   } catch (problem) {
     // The words are on the screen too, so the story goes on without this voice.
     console.warn(`no voice for ${name}:`, problem)
@@ -19,18 +22,27 @@ function get(name: string) {
   return files.get(name)!
 }
 
+/** Opens an mp3 that came as base64 text. */
+export async function openVoice(base64: string) {
+  try {
+    return await decode(Uint8Array.from(atob(base64), (letter) => letter.charCodeAt(0)).buffer)
+  } catch (problem) {
+    console.warn('could not open a new voice:', problem)
+  }
+}
+
 export const loadVoices = (names: string[]) => Promise.all(names.map(get))
 
 let turn = 0
 let speaking: Promise<void> = Promise.resolve()
 
 /** Says these one after the other. A new voice cuts off the last one, so two never talk at once. */
-export function say(...names: string[]) {
+export function say(...voices: Voice[]) {
   hush()
   const mine = turn
   speaking = (async () => {
-    for (const name of names) {
-      const voice = await get(name)
+    for (const each of voices) {
+      const voice = await (typeof each === 'string' ? get(each) : each)
       await soundIsBack()
       if (mine !== turn) return
       if (voice) await playVoice(voice)

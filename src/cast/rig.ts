@@ -1,11 +1,12 @@
 import {
-  AnimationMixer, BufferAttribute, Color, DoubleSide, Group, MeshLambertMaterial, Quaternion, Vector3,
+  AnimationMixer, BufferAttribute, Color, DoubleSide, Group, MathUtils, Matrix4, MeshLambertMaterial, Quaternion, Vector3,
   type AnimationAction, type AnimationClip, type Bone, type SkinnedMesh,
 } from 'three'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import { withAir } from '../world/material'
+import { addGrip } from './grip'
 import { PLAIN, SLOTS, type Kind, type Person } from './people'
 
 type Clip =
@@ -29,9 +30,15 @@ export async function loadModels() {
   await Promise.all([...new Set(Object.values(FILES))].map(load))
 }
 
-const material = withAir(new MeshLambertMaterial({ vertexColors: true, flatShading: true, side: DoubleSide }), {
-  rim: true,
-})
+const makeMaterial = () =>
+  withAir(new MeshLambertMaterial({ vertexColors: true, flatShading: true, side: DoubleSide }), { rim: true })
+// People have a second shape for the hand and the wolf doesn't. Sharing one makes three.js rebuild shader settings.
+const skin = makeMaterial()
+const fur = makeMaterial()
+/** In radians a second. */
+const FASTEST_TURN = 9
+/** In metres. Nobody goes this far in one frame, so they were moved behind a cut. */
+const FARTHEST_STEP = 1.2
 const X_AXIS = new Vector3(1, 0, 0)
 const Y_AXIS = new Vector3(0, 1, 0)
 
@@ -40,10 +47,15 @@ export class Rig {
   root = new Group()
   mesh: SkinnedMesh
   bones: Record<string, Bone> = {}
+  /** The middle of what the left hand holds, in the wrist's space. */
+  inGrip = new Vector3()
   private mixer: AnimationMixer
   private actions = new Map<string, AnimationAction>()
   private playing = ''
-  private restPose: { bone: Bone; position: Vector3; turn: Quaternion }[]
+  /** What the clips made of each bone in the last frame, before any posing. */
+  private clipPose: { bone: Bone; position: Vector3; turn: Quaternion }[]
+  private lastTurn = 0
+  private lastPlace = new Vector3(Infinity)
 
   constructor(readonly person: Person) {
     const { kind, height = 1, width = 1.08, head = 1.32 } = person
@@ -62,7 +74,7 @@ export class Rig {
     this.root.add(body)
     body.scale.set(height * width, height, height * width)
     this.bones.Head?.scale.setScalar(head)
-    this.restPose = Object.values(this.bones).map((bone) => ({
+    this.clipPose = Object.values(this.bones).map((bone) => ({
       bone,
       position: bone.position.clone(),
       turn: bone.quaternion.clone(),
@@ -79,7 +91,8 @@ export class Rig {
     for (let i = 0; i < slots.count; i++) palette[slots.getX(i)].toArray(colors, i * 3)
     geometry.setAttribute('color', new BufferAttribute(colors, 3))
     this.mesh.geometry = geometry
-    this.mesh.material = material
+    this.mesh.material = this.person.kind === 'wolf' ? fur : skin
+    if (this.person.kind !== 'wolf') this.inGrip = addGrip(this.mesh)
     this.mesh.frustumCulled = false
     this.mesh.receiveShadow = true
   }
@@ -97,13 +110,36 @@ export class Rig {
     this.playing = name
   }
 
-  /** Call this before any posing below, because it starts again from the clip. */
+  /** Call this after placing the root and before any posing below, because it starts again from the clip. */
   update(dt: number) {
-    for (const { bone, position, turn } of this.restPose) {
+    this.turnSmoothly(dt)
+    this.grip(0)
+    for (const { bone, position, turn } of this.clipPose) {
       bone.position.copy(position)
       bone.quaternion.copy(turn)
     }
+    // The mixer leaves out bones that a clip holds still, so they must keep their last pose or they jump.
     this.mixer.update(dt)
+    for (const { bone, position, turn } of this.clipPose) {
+      position.copy(bone.position)
+      turn.copy(bone.quaternion)
+    }
+  }
+
+  /** Nobody spins round in one frame. Someone who was moved to a new place just faces the new way. */
+  private turnSmoothly(dt: number) {
+    const { position, rotation } = this.root
+    const wasMoved = this.lastPlace.distanceTo(position) > FARTHEST_STEP
+    const most = wasMoved ? Infinity : FASTEST_TURN * dt
+    const gap = MathUtils.euclideanModulo(rotation.y - this.lastTurn + Math.PI, Math.PI * 2) - Math.PI
+    this.lastTurn += MathUtils.clamp(gap, -most, most)
+    this.lastPlace.copy(position)
+    rotation.y = this.lastTurn
+  }
+
+  /** Closes the left hand. 0 is open. */
+  grip(amount: number) {
+    if (this.mesh.morphTargetInfluences) this.mesh.morphTargetInfluences[0] = amount
   }
 
   turnHead(sideways: number, down = 0) {
@@ -115,6 +151,21 @@ export class Rig {
   /** Leans forward from the waist. Below 0 leans back. */
   bend(amount: number) {
     this.bones.Abdomen.quaternion.multiply(new Quaternion().setFromAxisAngle(X_AXIS, amount))
+  }
+
+  /** Points the fingers and the palm two ways, in the person's own space. Call it after `reach`. */
+  turnHand(limb: 'ArmL' | 'ArmR', fingers: Vector3, palm: Vector3, amount: number) {
+    if (amount <= 0.001) return
+    const wrist = this.bones['Wrist' + limb.at(-1)]
+    // A hand's fingers point along y, and its palm looks along -z.
+    const back = palm.clone().negate()
+    const turn = new Quaternion().setFromRotationMatrix(
+      new Matrix4().makeBasis(fingers.clone().cross(back).normalize(), fingers, back),
+    )
+    this.root.updateWorldMatrix(true, true)
+    const inWorld = this.root.getWorldQuaternion(new Quaternion()).multiply(turn)
+    const parentInverse = wrist.parent!.getWorldQuaternion(new Quaternion()).invert()
+    wrist.quaternion.slerp(parentInverse.multiply(inWorld), amount)
   }
 
   /**

@@ -45,9 +45,8 @@ export function stageAway(company: Company): Actors {
     if (Math.abs(t - lastTime) > 0.3) dust.clear()
     lastTime = t
     const isSafe = t > T.safe
-    const onHill = t > T.hill
     // The camera looks over the boy's shoulder, from where they stand.
-    const showVillagers = onHill && (t < T.words || t > T.run)
+    const showVillagers = t < T.words || t > T.run
     company.placeSheep(isSafe ? SAFE_SHEEP : HIDING)
 
     boy.root.visible = true
@@ -59,7 +58,7 @@ export function stageAway(company: Company): Actors {
 
     moveBoy(company, t, now, dt)
     if (wolf.root.visible) moveWolf(company, t, now, dt)
-    if (onHill) crowd.update(t, now, dt)
+    crowd.update(t, now, dt)
     words.update(t)
     seeStars(t, now)
 

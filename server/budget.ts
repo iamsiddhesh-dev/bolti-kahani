@@ -1,11 +1,10 @@
 const BYTES_PER_SECOND = 16_000 * 2 // 16-bit sound at 16 kHz
 const DAY_MS = 24 * 60 * 60 * 1000
 
-export type Budget = ReturnType<typeof dailyBudget>
+export type Budget = ReturnType<typeof dailyLimit>
 
-/** Speech costs credits, so all visitors together get a fixed amount of it each day (UTC). */
-export function dailyBudget(minutes: number, now = Date.now) {
-  const bytesPerDay = minutes * 60 * BYTES_PER_SECOND
+/** Sarvam costs credits, so all visitors together get a fixed amount each day (UTC). */
+export function dailyLimit(perDay: number, now = Date.now) {
   let day = 0
   let used = 0
 
@@ -18,11 +17,14 @@ export function dailyBudget(minutes: number, now = Date.now) {
   return {
     isSpent() {
       startNewDay()
-      return used >= bytesPerDay
+      return used >= perDay
     },
-    spend(bytes: number) {
+    spend(amount: number) {
       startNewDay()
-      used += bytes
+      used += amount
     },
   }
 }
+
+/** Speech is counted in bytes of sound. */
+export const dailyBudget = (minutes: number, now = Date.now) => dailyLimit(minutes * 60 * BYTES_PER_SECOND, now)

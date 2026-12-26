@@ -5,6 +5,18 @@ import type { Words } from './scenes/scene'
 /** What the flower mic shows. It must always be true. */
 export type Mic = 'off' | 'ready' | 'speak' | 'hearing' | 'missed' | 'together' | 'done'
 
+/** The free talk with Dada ji. */
+export type Talk = {
+  /** Something the child can say, after they were quiet. */
+  hint: Words | null
+  dadaJi: 'waiting' | 'thinking' | 'talking'
+  /** How many times he has answered. The village listens more each time. */
+  answers: number
+  /** A child said they are in real trouble, so the phone numbers for help stay on screen. */
+  helpline: boolean
+}
+export const NO_TALK: Talk = { hint: null, dadaJi: 'waiting', answers: 0, helpline: false }
+
 type Game = {
   /** The people are loaded and the story can start. */
   ready: boolean
@@ -18,6 +30,7 @@ type Game = {
   lit: boolean[]
   /** The whole line is said, so the story can move on. */
   said: boolean
+  talk: Talk
   help: boolean
   hindi: boolean
 }
@@ -30,6 +43,7 @@ export const useGame = create<Game>(() => ({
   mic: 'off',
   lit: [],
   said: false,
+  talk: NO_TALK,
   help: false,
   hindi: true,
 }))

@@ -1,9 +1,8 @@
-import { Group, InstancedMesh, Matrix4, Quaternion, Vector3 } from 'three'
+import { Group, Vector3 } from 'three'
 import type { Company } from '../../cast/company'
-import { cupShape } from '../../cast/cup'
+import { makeCups, sipping } from '../../cast/cup'
 import { smooth } from '../../math'
 import { heightAt } from '../../world/ground'
-import { materials } from '../../world/material'
 import { angleTo, clipOffset, turnTo } from '../crowd'
 import { T } from './timeline'
 
@@ -19,14 +18,9 @@ const HILL = { x: 1, z: -20 }
 
 /** They hear him and look up. Then they decide it is a joke, and turn back to their tea. */
 export function makeVillagers({ villagers, faces }: Company) {
-  const cups = new InstancedMesh(cupShape(), materials.flock, villagers.length)
-  cups.frustumCulled = false
+  const cups = makeCups(villagers.length)
   const group = new Group()
-  group.add(cups)
-  const hand = new Vector3()
-  const matrix = new Matrix4()
-  const upright = new Quaternion()
-  const size = new Vector3(1, 1, 1)
+  group.add(cups.mesh)
 
   function update(t: number, now: number, dt: number) {
     villagers.forEach((villager, i) => {
@@ -61,15 +55,8 @@ export function makeVillagers({ villagers, faces }: Company) {
       const wave = new Vector3(-0.42 + Math.sin(now * 9) * 0.13, 1.42 * height, 0.38)
       villager.reach('ArmR', wave, new Vector3(-0.8, 0.8, 0.1), no)
 
-      const sips = (1 - listens) * smooth(0.55, 0.85, Math.sin(now * 0.9 + i * 1.9))
-      hand.set(0.16 - sips * 0.09, (1.18 + sips * 0.32) * height, 0.36 - sips * 0.06)
-      villager.reach('ArmL', hand, new Vector3(0.8, 0.8, 0.1), 1)
-      villager.turnHead(0, -0.12 * sips)
-      root.updateWorldMatrix(false, false)
-      hand.add(new Vector3(-0.03, 0.07, 0.07)).applyMatrix4(root.matrixWorld)
-      cups.setMatrixAt(i, matrix.compose(hand, upright, size))
+      cups.hold(villager, i, (1 - listens) * sipping(now, i))
     })
-    cups.instanceMatrix.needsUpdate = true
   }
   return { group, update }
 }

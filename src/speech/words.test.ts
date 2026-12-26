@@ -32,3 +32,18 @@ test('the story does not wait for small words', () => {
   expect(isEnough('Come here!', 'come')).toBe(false)
   expect(isEnough('Wolf! Wolf!', 'wolf')).toBe(false)
 })
+
+test('the whole line is needed, in order, and a new try starts again', () => {
+  const line = 'Go away, wolf!'
+  // Heard from a real player: "wolf" from the first try must not finish the second one.
+  expect(lightUp(line, 'Now Wolf.')).toEqual([false, false, true])
+  expect(lightUp(line, 'Now Wolf. Go away')).toEqual([true, true, false])
+  expect(lightUp(line, 'Now Wolf. Go away Ulf.')).toEqual([true, true, true])
+  expect(lightUp(line, 'wolf go')).toEqual([true, false, false])
+  expect(lightUp(line, 'go wolf. away')).toEqual([true, true, false])
+})
+
+test('pauses and extra words between the words are fine', () => {
+  expect(lightUp('Go away, wolf!', 'Go. Um, away. You, wolf.')).toEqual([true, true, true])
+  expect(lightUp('Go away, wolf!', 'go go away wolf wolf')).toEqual([true, true, true])
+})

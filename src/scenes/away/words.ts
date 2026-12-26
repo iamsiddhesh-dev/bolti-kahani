@@ -1,11 +1,6 @@
 import type { Line, Words } from '../scene'
 
 export const captions = {
-  bridge: {
-    voice: '5-ran',
-    en: 'So the boy ran to the village, and came back with the villagers.',
-    hi: 'तो लड़का दौड़कर गाँव गया, और गाँव वालों को साथ ले आया।',
-  },
   start: {
     voice: '6-start',
     en: 'Now the boy is not alone. Tell the wolf to go!',

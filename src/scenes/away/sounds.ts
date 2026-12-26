@@ -4,10 +4,9 @@ import { T } from './timeline'
 import { captions } from './words'
 
 const TIMED: { at: number; play: () => void }[] = [
-  { at: 0.2, play: () => void say(captions.bridge.voice) },
   // A low growl.
-  { at: T.hill + 0.05, play: () => note({ from: 92, to: 74, length: 1.2, volume: 0.25 }) },
-  { at: T.hill + 0.4, play: () => void say(captions.start.voice) },
+  { at: 0.05, play: () => note({ from: 92, to: 74, length: 1.2, volume: 0.25 }) },
+  { at: 0.4, play: () => void say(captions.start.voice) },
   { at: T.heard + 0.6, play: () => hiss({ from: 600, to: 2200, length: 0.4, volume: 0.3 }) },
   // He yelps.
   { at: T.hit, play: () => note({ from: 620, to: 1240, length: 0.28, volume: 0.22 }, 'triangle') },
@@ -44,9 +43,7 @@ const crossed = (before: number, t: number, perSecond: number) =>
 
 export function playAwaySounds(before: number, t: number) {
   for (const { at, play } of TIMED) if (before < at && t >= at) play()
-  const boyRuns = t < T.hill - 0.1
   const wolfRuns = (t > T.run && t < T.trip) || (t > T.up + 0.4 && t < T.gone)
-  if (boyRuns && crossed(before, t, 6)) hiss({ from: 180, length: 0.07, volume: 0.1 })
   if (wolfRuns && crossed(before, t, 9)) hiss({ from: 240, length: 0.06, volume: 0.2 })
   // Dhol while they cheer.
   if (t > T.gone && t < T.well - 0.4 && crossed(before, t, 6)) {

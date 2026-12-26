@@ -1,6 +1,7 @@
 import { createServer, type IncomingMessage, type RequestListener } from 'node:http'
 import { WebSocket, WebSocketServer } from 'ws'
 import type { Budget } from './budget.ts'
+import { isOurPage } from './ourPage.ts'
 
 const SARVAM_URL = 'wss://api.sarvam.ai/speech-to-text-realtime/ws'
 const MAX_SESSION_MS = 20_000
@@ -10,12 +11,9 @@ export type RelayOptions = {
   budget: Budget
   /** Serves the game itself. */
   site?: RequestListener
+  /** Answers the child in scene 5. */
+  talk?: RequestListener
   upstreamUrl?: string
-}
-
-/** Any website can open a socket to us, but only our own page may spend credits. */
-function isOurPage({ headers }: IncomingMessage) {
-  return URL.canParse(headers.origin ?? '') && new URL(headers.origin!).host === headers.host
 }
 
 function sarvamUrl(base: string): string {
@@ -34,8 +32,8 @@ function sarvamUrl(base: string): string {
 }
 
 export function createRelay(options: RelayOptions) {
-  const { budget } = options
-  const http = createServer(options.site ?? ((_req, res) => void res.writeHead(404).end()))
+  const { budget, talk, site = (_req, res) => void res.writeHead(404).end() } = options
+  const http = createServer((req, res) => (talk && req.url === '/villager' ? talk(req, res) : site(req, res)))
 
   const wss = new WebSocketServer({
     server: http,

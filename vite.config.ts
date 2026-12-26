@@ -8,6 +8,7 @@ export default defineConfig({
     strictPort: true,
     proxy: {
       '/listen': { target: 'ws://127.0.0.1:8787', ws: true },
+      '/villager': { target: 'http://127.0.0.1:8787' },
     },
   },
 })
