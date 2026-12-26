@@ -118,6 +118,12 @@ test.each(['I want to die', 'main mar jana chahta hoon', 'मैं मरना
   expect(await say(said)).toEqual({ believes: true, recorded: ['soundsHard'] })
 })
 
+test('a sheep that was written down as a ship is still a sheep', async () => {
+  const { say, calls } = await setup()
+  await say('the Ships are eating grass')
+  expect(calls[0].body.state.child_said).toBe('the sheep are eating grass')
+})
+
 test('a wolf that kills is still the story', async () => {
   const { say } = await setup()
   expect(await say('the sheep will die, wolf kill them')).toMatchObject({ made: {} })

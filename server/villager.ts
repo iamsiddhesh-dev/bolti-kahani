@@ -88,7 +88,8 @@ export function createVillager({ getKey, sarvamUrl = SARVAM_URL, timeLimitMs = T
   }
 
   /** `asked` is what Dada ji said last. Turns count from 1. This never fails. */
-  return async function answer(said: string, asked: string, turn: number): Promise<Answer> {
+  return async function answer(heard: string, asked: string, turn: number): Promise<Answer> {
+    const said = heard.replace(SHIP, 'sheep')
     if (WANTS_TO_DIE.test(said)) return SOUNDS_HARD
     const isLast = turn >= LAST_TURN
     const signal = AbortSignal.timeout(timeLimitMs)
@@ -114,6 +115,9 @@ export function createVillager({ getKey, sarvamUrl = SARVAM_URL, timeLimitMs = T
     }
   }
 }
+
+/** Saaras wrote "ships" for a real "sheep" twice. There are no ships on this hill. */
+const SHIP = /\bships?\b/gi
 
 const SOUNDS_HARD: Answer = { believes: true, recorded: ['soundsHard'] }
 
