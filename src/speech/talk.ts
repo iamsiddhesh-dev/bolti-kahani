@@ -8,6 +8,8 @@ import { skipTurn, takeFreeTurn } from './turn'
 
 /** Shorter than for a line, so he answers sooner. */
 const PATIENCE = { quietMs: 1_500, longestMs: 16_000 }
+/** He starts to think this long after a pause, while the mic is still open. Most children who go on have done so by then. */
+const THINK_AFTER_MS = 400
 const GIVE_UP_MS = 5_000
 const MOST_LETTERS = 300
 
@@ -41,16 +43,17 @@ async function childSpeaks(story: FreeTalk, first: Voice[]): Promise<void> {
   useGame.setState({ mic: 'off', said: false, help: false })
   await say(...first)
   if (isOver()) return
-  const said = await takeFreeTurn(PATIENCE)
+  const asked = last.map(({ words }) => words.en).join(' ')
+  const thought = thinkAhead(asked, turn)
+  const said = await takeFreeTurn(PATIENCE, thought.hear)
+  const answering = thought.finish(isOver() ? undefined : said)
   if (isOver() || said === undefined) return
   if (!said) return helpThem(story, isOver)
 
   silences = 0
   setTalk({ dadaJi: 'thinking', hint: null })
   useGame.setState({ aside: quoted(story.hmm), mic: 'off' })
-  const asked = last.map(({ words }) => words.en).join(' ')
-  const answering = askDadaJi(said, asked, turn)
-  // On Android his answer can be here before sound is back. Then there is no need for "Hmm".
+  // His answer is often here before sound is back. Then there is no need for "Hmm".
   const isEarly = await Promise.race([answering.then(() => true), soundIsBack().then(() => false)])
   if (isOver()) return
   if (!isEarly) await say(story.hmm.voice)
@@ -100,19 +103,50 @@ function believe() {
   skipTurn('')
 }
 
+/** Asks for his answer when the child pauses, so it is nearly here when the mic shuts. If they go on, he thinks again. */
+function thinkAhead(asked: string, turn: number) {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  let early: { said: string; answer: Promise<Answer>; stop: AbortController } | undefined
+  const ask = (said: string) => {
+    const stop = new AbortController()
+    early = { said, stop, answer: askDadaJi(said, asked, turn, stop.signal) }
+    return early.answer
+  }
+  const forget = () => {
+    clearTimeout(timer)
+    early?.stop.abort()
+    early = undefined
+  }
+  return {
+    hear(words: string, isFinal: boolean) {
+      if (early?.said === words) return
+      forget()
+      if (isFinal && words) timer = setTimeout(ask, THINK_AFTER_MS, words)
+    },
+    /** The mic is shut. Gives his answer to exactly these words. */
+    finish(said = ''): Promise<Answer> {
+      clearTimeout(timer)
+      if (early?.said === said) return early.answer
+      forget()
+      return said ? ask(said) : NEVER
+    },
+  }
+}
+const NEVER = new Promise<Answer>(() => {})
+
 /** Asks the server. If that fails he has the same ready-made answer the server would give. */
-async function askDadaJi(said: string, asked: string, turn: number): Promise<Answer> {
+async function askDadaJi(said: string, asked: string, turn: number, stopped: AbortSignal): Promise<Answer> {
   try {
     const response = await fetch('/villager', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ said: said.slice(0, MOST_LETTERS), asked: asked.slice(0, MOST_LETTERS), turn }),
-      signal: AbortSignal.timeout(GIVE_UP_MS),
+      signal: AbortSignal.any([stopped, AbortSignal.timeout(GIVE_UP_MS)]),
     })
     if (!response.ok) throw new Error(`${response.status}`)
     return await response.json()
   } catch (problem) {
-    console.warn('no answer:', problem)
+    if (!stopped.aborted) console.warn('no answer:', problem)
     const line: Recorded = turn === 1 ? 'tellMore' : 'yourFace'
     return { believes: turn > 1, recorded: [line] }
   }

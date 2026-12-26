@@ -65,14 +65,20 @@ export async function takeTurn(line: string) {
   return mic === 'worked'
 }
 
-/** The child says anything they like. Settles with their words, '' if there were none, or nothing if the mic failed. */
-export async function takeFreeTurn(patience: Patience) {
+/**
+ * The child says anything they like. Settles with their words, '' if there were none, or nothing if the mic failed.
+ * `onWords` gets everything heard so far. `isFinal` means the child has paused, but they may go on.
+ */
+export async function takeFreeTurn(patience: Patience, onWords: (words: string, isFinal: boolean) => void) {
   endTurn()
   hush()
   useGame.setState({ mic: 'ready', lit: [], said: false, help: false })
   let words = ''
-  const mic = await openMic((text) => (words = text), patience)
-  return mic === 'worked' ? words.trim() : undefined
+  const mic = await openMic((text, isFinal) => {
+    words = text.trim()
+    onWords(words, isFinal)
+  }, patience)
+  return mic === 'worked' ? words : undefined
 }
 
 export function endTurn() {

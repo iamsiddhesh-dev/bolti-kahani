@@ -5,10 +5,12 @@ import { NO_TALK, useGame } from '../store'
 import { stopCoach } from './coach'
 import { hearDadaJi, talk } from './talk'
 
-const { log, turns } = vi.hoisted(() => ({
+const { log, turns, early } = vi.hoisted(() => ({
   log: [] as string[],
   /** What the child says each time the mic opens. Nothing means the mic failed. */
   turns: [] as (string | undefined)[],
+  /** What the page hears before the mic shuts, and what is asked by then. */
+  early: { heard: [] as [words: string, isFinal: boolean, thenWaitMs: number][] },
 }))
 
 vi.mock('../sound', () => ({ soundIsBack: async () => {} }))
@@ -23,8 +25,13 @@ vi.mock('../voices', () => ({
 vi.mock('./turn', () => ({
   endTurn: () => {},
   skipTurn: () => log.push('he believes'),
-  takeFreeTurn: async () => {
+  takeFreeTurn: async (_patience: object, onWords: (words: string, isFinal: boolean) => void) => {
     log.push('mic')
+    for (const [words, isFinal, ms] of early.heard.splice(0)) {
+      onWords(words, isFinal)
+      await new Promise((done) => setTimeout(done, ms))
+      log.push(`asked ${asked.length}`)
+    }
     if (!turns.length) return new Promise(() => {})
     return turns.shift()
   },
@@ -128,4 +135,22 @@ test('hearing him again repeats his last words, and is not a new turn', async ()
   await hearDadaJi(story)
   expect(log).toContain('new:Where is it? now-you')
   expect(asked.map(({ turn }) => turn)).toEqual([1, 2])
+})
+
+test('he starts to think when the child pauses, and that answer is used', async () => {
+  early.heard = [['wolf', false, 0], ['wolf come', true, 450]]
+  turns.push('wolf come')
+  serverSays(made('The wolf is here!', true))
+  await talk(story)
+  expect(log).toEqual([...FIRST_TIME, 'asked 0', 'asked 1', 'new:The wolf is here!', 'he believes'])
+})
+
+test('if the child goes on after a pause, he answers all of it', async () => {
+  early.heard = [['Dada ji', true, 450], ['Dada ji I saw', false, 0], ['Dada ji I saw a wolf', true, 0]]
+  turns.push('Dada ji I saw a wolf')
+  serverSays(made('Yes, beta?'), made('You saw a wolf!', true))
+  await talk(story)
+  expect(asked.map(({ said }) => said)).toEqual(['Dada ji', 'Dada ji I saw a wolf'])
+  expect(log).toContain('new:You saw a wolf!')
+  expect(log).not.toContain('new:Yes, beta?')
 })
