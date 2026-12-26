@@ -1,7 +1,7 @@
 import { Group, InstancedMesh, Matrix4, Quaternion, Vector3 } from 'three'
 import type { Company } from '../../cast/company'
+import { cupShape } from '../../cast/cup'
 import { smooth } from '../../math'
-import { Builder } from '../../world/builder'
 import { heightAt } from '../../world/ground'
 import { materials } from '../../world/material'
 import { angleTo, clipOffset, turnTo } from '../crowd'
@@ -16,12 +16,6 @@ const TEA_SPOTS = [
 ]
 const RING = { x: -2.3, z: -45.9 }
 const HILL = { x: 1, z: -20 }
-
-function cupShape() {
-  const b = new Builder()
-  b.cylinder([0, 0, 0], 0.034, 0.048, 0.09, 'geru', { sides: 8 })
-  return b.build()
-}
 
 /** They hear him and look up. Then they decide it is a joke, and turn back to their tea. */
 export function makeVillagers({ villagers, faces }: Company) {

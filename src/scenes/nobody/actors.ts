@@ -1,6 +1,6 @@
 import { Group } from 'three'
 import type { Actors, Company } from '../../cast/company'
-import { FLOCK, type SheepMood } from '../../cast/sheep'
+import { HIDING, type SheepMood } from '../../cast/sheep'
 import { smooth } from '../../math'
 import { heightAt } from '../../world/ground'
 import { WOLF_BUSH } from '../../world/places'
@@ -10,12 +10,6 @@ import { moveBoy } from './boy'
 import { T } from './timeline'
 import { makeVillagers } from './villagers'
 import { moveWolf } from './wolf'
-
-/** The sheep hide behind the boy, away from the wolf. */
-const HIDING = [
-  { x: 1.3, z: 0.15 }, { x: 2.1, z: -0.7 }, { x: 2.2, z: 0.55 }, { x: 3.1, z: -0.2 },
-  { x: 2, z: 1.7 }, { x: 0.8, z: -0.7 }, { x: 3.2, z: 1.1 },
-].map((spot, i) => ({ ...spot, turn: 2 + ((i * 0.7) % 1.1), size: FLOCK[i].size }))
 
 export function stageNobody(company: Company): Actors {
   const { boy, villagers, wolf, sheep, shadows, dust, bush } = company

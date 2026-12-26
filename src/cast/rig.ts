@@ -11,7 +11,7 @@ import { PLAIN, SLOTS, type Kind, type Person } from './people'
 type Clip =
   | 'Idle' | 'Idle_Neutral' | 'Run' | 'Walk' | 'Wave' | 'Interact'
   | 'HitRecieve' // spelled this way in the model file
-  | 'Idle_2_HeadLow' // wolf only
+  | 'Idle_2_HeadLow' | 'Gallop' // wolf only
 export type Limb = 'ArmL' | 'ArmR' | 'LegL' | 'LegR'
 
 type Model = { scene: Group; clips: AnimationClip[] }

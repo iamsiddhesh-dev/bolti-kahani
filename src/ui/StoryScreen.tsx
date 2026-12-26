@@ -28,7 +28,7 @@ export function StoryScreen() {
   return (
     <section>
       <TopBar
-        scene={story.number}
+        scene={beat === story.bridge ? story.number - 1 : story.number}
         onHome={() => startScene('home')}
         onGoOn={() => skipLine(story)}
         onHearAgain={beat === 'line' && !said ? () => void hearAgain(line) : undefined}

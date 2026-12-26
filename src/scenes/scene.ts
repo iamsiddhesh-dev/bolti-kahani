@@ -17,6 +17,8 @@ export type Line = Words & {
 export type Story = {
   /** The place in the story, for the garland. */
   number: number
+  /** A beat that tells the part before in one line. It lights that part's flower. */
+  bridge?: string
   line: Line
   /** The words shown in each part of the scene. */
   captions: Record<string, Words>
