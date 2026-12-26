@@ -30,7 +30,7 @@ export const captions = {
     voice: '1-after',
     hindiVoice: '1-after-hi',
     en: 'Here they come! Even the sleepy one.',
-    hi: 'देखो, सब आ गईं! जिसे नींद आ रही थी, वह भी।',
+    hi: 'देखो, सब भेड़ें आ गईं! नींद वाली भी।',
   },
   alone: {
     voice: '1-alone',

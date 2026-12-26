@@ -7,9 +7,9 @@ import { newRun, NOW_YOU, stopCoach, TOGETHER } from './coach'
 import { skipTurn, takeFreeTurn } from './turn'
 
 /** Shorter than for a line, so he answers sooner. */
-const PATIENCE = { quietMs: 1_500, longestMs: 16_000 }
-/** He starts to think this long after a pause, while the mic is still open. Most children who go on have done so by then. */
-const THINK_AFTER_MS = 400
+const PATIENCE = { quietMs: 1_000, longestMs: 16_000 }
+/** "Hmm" takes a second. If his answer comes this soon after the mic shuts, it is better to wait for it. */
+const HMM_AFTER_MS = 500
 const GIVE_UP_MS = 5_000
 const MOST_LETTERS = 300
 
@@ -53,8 +53,7 @@ async function childSpeaks(story: FreeTalk, first: Voice[]): Promise<void> {
   silences = 0
   setTalk({ dadaJi: 'thinking', hint: null })
   useGame.setState({ aside: quoted(story.hmm), mic: 'off' })
-  // His answer is often here before sound is back. Then there is no need for "Hmm".
-  const isEarly = await Promise.race([answering.then(() => true), soundIsBack().then(() => false)])
+  const isEarly = await Promise.race([answering.then(() => true), soundIsBack().then(() => wait(HMM_AFTER_MS)).then(() => false)])
   if (isOver()) return
   if (!isEarly) await say(story.hmm.voice)
   const answer = await answering
@@ -103,9 +102,9 @@ function believe() {
   skipTurn('')
 }
 
-/** Asks for his answer when the child pauses, so it is nearly here when the mic shuts. If they go on, he thinks again. */
+/** Asks for his answer as soon as the child pauses, so it is nearly here when the mic shuts. If they go on, he thinks again. */
 function thinkAhead(asked: string, turn: number) {
-  let timer: ReturnType<typeof setTimeout> | undefined
+  let isAwake = false
   let early: { said: string; answer: Promise<Answer>; stop: AbortController } | undefined
   const ask = (said: string) => {
     const stop = new AbortController()
@@ -113,19 +112,19 @@ function thinkAhead(asked: string, turn: number) {
     return early.answer
   }
   const forget = () => {
-    clearTimeout(timer)
     early?.stop.abort()
     early = undefined
   }
   return {
     hear(words: string, isFinal: boolean) {
+      if (!isAwake) wakeConnection()
+      isAwake = true
       if (early?.said === words) return
       forget()
-      if (isFinal && words) timer = setTimeout(ask, THINK_AFTER_MS, words)
+      if (isFinal && words) ask(words)
     },
     /** The mic is shut. Gives his answer to exactly these words. */
     finish(said = ''): Promise<Answer> {
-      clearTimeout(timer)
       if (early?.said === said) return early.answer
       forget()
       return said ? ask(said) : NEVER
@@ -133,6 +132,10 @@ function thinkAhead(asked: string, turn: number) {
   }
 }
 const NEVER = new Promise<Answer>(() => {})
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+
+/** On a phone the first question was 0.4 s late, most likely from connecting again. So connect while the child still speaks. */
+const wakeConnection = () => void fetch('/', { method: 'HEAD', cache: 'no-store' }).catch(() => {})
 
 /** Asks the server. If that fails he has the same ready-made answer the server would give. */
 async function askDadaJi(said: string, asked: string, turn: number, stopped: AbortSignal): Promise<Answer> {

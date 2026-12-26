@@ -10,10 +10,10 @@ export const T = {
   up: 15.4,
   gone: 16.7, // "The wolf is gone!"
   well: 19.9, // "Well done!"
-  tea: 22.7, // "Can I drink my tea now?"
-  safe: 24.9, // the sheep eat grass again
-  bye: 30.3, // everyone waves
-  end: 35.9,
+  tea: 22.3, // "Can I drink my tea now?"
+  safe: 24.5, // the sheep eat grass again
+  bye: 29.9, // everyone waves
+  end: 35.5,
 }
 
 export function beatAt(t: number) {

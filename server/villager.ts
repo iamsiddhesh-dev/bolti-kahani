@@ -79,12 +79,24 @@ export function createVillager({ getKey, sarvamUrl = SARVAM_URL, timeLimitMs = T
     return audios[0]
   }
 
-  /** About one clip in five drags its words or adds a sound at the end. Then a second one is made. */
+  /**
+   * About one clip in three is slow or drags a word. So two are made at once, and the first good one is used. If both drag,
+   * one more. If that drags too, the shortest will do when it is only a little slow.
+   */
   async function speak(text: string, signal: AbortSignal) {
-    const voice = await makeVoice(text, signal)
-    if (secondsOf(voice) <= 1.5 + text.length / 9) return voice
-    const second = await makeVoice(text, signal).catch(() => voice)
-    return second.length < voice.length ? second : voice
+    const longest = longestFor(text)
+    const made: string[] = []
+    const makeGood = async () => {
+      const voice = await makeVoice(text, signal)
+      if (secondsOf(voice) <= longest) return voice
+      made.push(voice)
+      throw new Error('his voice dragged')
+    }
+    return Promise.any([makeGood(), makeGood()]).catch(makeGood).catch((problem) => {
+      const [shortest] = made.sort((a, b) => a.length - b.length)
+      if (shortest && secondsOf(shortest) <= longest * 1.15) return shortest
+      throw problem
+    })
   }
 
   /** `asked` is what Dada ji said last. Turns count from 1. This never fails. */
@@ -127,17 +139,20 @@ export function withoutSarvam(said: string, turn: number): Answer {
   return turn > 1 ? { believes: true, recorded: ['yourFace'] } : { believes: false, recorded: ['tellMore'] }
 }
 
+/** He is a Hindi voice. As `hi-IN` he drags far less, in English too. */
 const VOICE = {
   model: 'bulbul:v4-flash',
   speaker: 'ashok_hi_character',
-  language_code: 'en-IN',
-  pace: 0.9,
+  language_code: 'hi-IN',
+  temperature: 0.2,
   speech_sample_rate: 24_000,
   output_audio_codec: 'mp3',
 }
 
 /** Bulbul's mp3 is always 128 kbit a second, and base64 writes 3 bytes as 4 letters. */
 const secondsOf = (voice: string) => (voice.length * 3) / 4 / 16_000
+/** Seconds. Clips with a dragged word are longer than this, by 60 real ones. Each sentence ends with a short pause. */
+const longestFor = (text: string) => 1.3 + text.length / 18 + 0.4 * (text.match(/[.!?]+/g)?.length ?? 1)
 
 const WHO_HE_IS = `You are Dada ji, an old man in a children's story in an Indian village. You are a little grumpy, very kind, and you love tea.
 You talk to a child of 5 to 10 who is learning English. The child plays a boy. Last time the boy shouted "Wolf!" as a joke, and you ran up the hill for nothing. Now a real wolf has come near his sheep, and he has run to you.

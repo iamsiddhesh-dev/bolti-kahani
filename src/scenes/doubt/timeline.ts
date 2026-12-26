@@ -7,10 +7,10 @@ export const T = {
   speak: 14, // the clock waits here until Dada ji believes him
   heard: 14.1,
   believe: 14.4, // "I believe you!"
-  go: 17.3, // "Everyone, come to the hill!"
-  run: 19.4,
-  done: 21.1, // "You did it!"
-  end: 25,
+  go: 16.6, // "Everyone, come to the hill!"
+  run: 18.7,
+  done: 20, // "You did it!"
+  end: 23.9,
 }
 
 export function beatAt(t: number) {
