@@ -41,7 +41,8 @@ export function makeVillagers({ villagers, faces, boy }: Company) {
   function drinkTea(aunty: Rig, t: number, now: number) {
     cup.mesh.visible = t > T.tea - 0.6
     if (!cup.mesh.visible) return
-    cup.hold(aunty, 0, t > T.safe ? smooth(0.3, 0.7, Math.sin(now * 1.1)) : 0)
+    const takes = smooth(T.tea - 0.6, T.tea - 0.2, t)
+    cup.hold(aunty, 0, t > T.safe ? smooth(0.3, 0.7, Math.sin(now * 1.1)) : 0, takes)
   }
 
   function update(t: number, now: number, dt: number) {

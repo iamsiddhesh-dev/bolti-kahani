@@ -30,7 +30,8 @@ export function makeVillagers({ villagers, faces, dust }: Company) {
   let thinks = 0
   let talks = 0
 
-  function moveDadaJi(t: number, now: number, dt: number) {
+  /** `still` goes to 0 as he starts to run. */
+  function moveDadaJi(t: number, now: number, dt: number, still: number) {
     const dada = villagers[DADA_JI]
     const { talk } = useGame.getState()
     const dadaJi = t < T.heard ? talk.dadaJi : 'waiting' // the child may have skipped the talk
@@ -45,7 +46,7 @@ export function makeVillagers({ villagers, faces, dust }: Company) {
     const loud = isTalking || dadaJi === 'thinking' ? voiceLoudness() : 0
     faces[DADA_JI].openMouth(loud > 0.04 ? 0.15 + loud * 0.75 : 0)
     // Down to the boy. Up at the sky when he thinks.
-    const looksDown = smooth(T.stop - 0.2, T.stop + 0.3, t)
+    const looksDown = smooth(T.stop - 0.2, T.stop + 0.3, t) * still
     dada.turnHead(-0.16 * thinks + Math.sin(now * 5) * 0.04 * talks, 0.1 * looksDown - 0.3 * thinks)
     dada.bend(0.1 * looksDown * (1 - thinks) + 0.1 * talks)
 
@@ -60,8 +61,8 @@ export function makeVillagers({ villagers, faces, dust }: Company) {
     dada.turnHead(0, Math.sin(now * 7) * 0.09 * nods)
     // "Everyone, come to the hill!" He waves his stick.
     const wave = new Vector3(-0.35 + Math.sin(now * 8) * 0.12, 1.95, 0.15)
-    dada.reach('ArmR', wave, new Vector3(-1.1, 1.5, 0), calls)
-    return Math.max(t < T.stop - 0.6 ? sipping(now, 0.8) : 0, thinks * 0.85)
+    dada.reach('ArmR', wave, new Vector3(-1.1, 1.5, 0), calls * still)
+    return Math.max(sipping(now, 0.8) * (1 - smooth(T.stop - 1, T.stop - 0.5, t)), thinks * 0.85)
   }
 
   function update(t: number, now: number, dt: number) {
@@ -82,12 +83,12 @@ export function makeVillagers({ villagers, faces, dust }: Company) {
 
       // One after the other they run to the path and up to the hill.
       const leaves = T.run + 0.12 + i * 0.09
-      const k = clamp((t - leaves) / 1.3)
+      const k = clamp((t - leaves) / 1.5)
       if (k > 0) {
         pointOnPath(BOY_STOPS + (t - leaves) * 0.075 - i * 0.013, laneOf(i), point, direction)
         root.rotation.y = turnTo(toBoy, angleTo(point.x - root.position.x, point.z - root.position.z), clamp(k * 5))
         if (k > 0.7) root.rotation.y = angleTo(direction.x, direction.z)
-        root.position.lerp(point, k * k * 0.5 + k * 0.5)
+        root.position.lerp(point, smooth(0, 1, k))
       }
       root.position.y = heightAt(root.position.x, root.position.z)
       villager.play(k > 0 ? 'Run' : i % 3 === 2 ? 'Idle' : 'Idle_Neutral', {
@@ -99,7 +100,8 @@ export function makeVillagers({ villagers, faces, dust }: Company) {
       if (k > 0 && Math.floor(t * 7 + i * 0.3) !== Math.floor((t - dt) * 7 + i * 0.3)) dust.add(root.position, 1)
 
       let lift = (1 - listens[i]) * sipping(now, i)
-      if (k <= 0 && isDada) lift = moveDadaJi(t, now, dt)
+      const still = 1 - smooth(0, 0.3, k)
+      if (isDada && still > 0) lift = moveDadaJi(t, now, dt, still)
       const joy = isDada ? 0 : smooth(T.go + 0.9 + i * 0.05, T.go + 1.1 + i * 0.05, t) * (1 - clamp(k * 6))
       if (joy > 0) {
         const height = villager.person.height ?? 1
