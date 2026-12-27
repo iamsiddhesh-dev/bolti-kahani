@@ -221,6 +221,29 @@ test.each([
   expect(calls.map(({ path }) => path)).toEqual(['/v2/systemone'])
 })
 
+test('“you want me to” is explained in a way that can’t be turned around', async () => {
+  const wants = { back: 'You want me to save your sheep!', back_hindi: 'तुम चाहते हो कि मैं तुम्हारी भेड़ें बचाऊँ!' }
+  const { calls, say } = await setup({ chances: { help: 0.9 }, writes: [wants], meanings: ['मला तुझ्या मेंढ्या वाचवायला हव्यात!'] })
+  expect((await say('please save my sheep', 2, 'mr')).made).toMatchObject({ en: wants.back, meaning: 'मला तुझ्या मेंढ्या वाचवायला हव्यात!' })
+  expect(JSON.stringify(calls.map(({ body }) => body))).toContain('I must save your sheep!')
+})
+
+test('a call for help sounds a little like bad news, but it is the story', async () => {
+  const calls = await setup({ chances: { loss: 0.85, help: 0.9 } })
+  expect(await calls.say('please dada ji come fast', 2)).toMatchObject({ fits: true, made: {} })
+  expect(calls.calls[0].body.state.child_said).toBe('please come fast')
+  const real = await setup({ chances: { loss: 0.89, help: 0.97 } })
+  expect(await real.say('my puppy is hurt please come')).toMatchObject({ recorded: ['soundsHard'] })
+  const news = await setup({ chances: { loss: 0.82 } })
+  expect(await news.say('something')).toMatchObject({ recorded: ['soundsHard'] })
+})
+
+test('the English to say is the child’s own, not his “you”', async () => {
+  const his = { back: 'You did not lie?', back_hindi: 'तुमने झूठ नहीं बोला?', say: 'You did not lie!' }
+  const { say } = await setup({ chances: { wolf: 0.9, notEnglish: 0.9 }, writes: [his, { ...his, say: 'I am not lying!' }] })
+  expect((await say('jhooth nahi bola', 2)).made.say).toBe('I am not lying!')
+})
+
 test('real trouble comes before everything else', async () => {
   const { say } = await setup({ chances: { hurt: 0.9, rude: 0.99, private: 0.99 } })
   expect(await say('something', 3)).toEqual({ believes: true, fits: true, recorded: ['soundsHard'] })
