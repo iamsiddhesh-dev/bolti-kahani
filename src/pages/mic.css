@@ -14,6 +14,11 @@
   padding-left: 30px;
   font-size: 21px;
 }
+/* Polite Tamil words are long, and the page must not need scrolling on a small phone. */
+.is-mic .steps [lang='ta'] {
+  font-size: 17px;
+  line-height: 1.25;
+}
 @media (max-height: 460px) and (min-aspect-ratio: 1/1) {
   .is-mic .page-body {
     flex-wrap: nowrap;
