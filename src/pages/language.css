@@ -125,7 +125,7 @@
     align-self: flex-start;
     width: calc(var(--size) * (var(--wide) + 0.5));
     height: calc(var(--size) * 1.62);
-    margin-top: 5vh;
+    margin: 5vh 0 0 calc(var(--size) * 0.08);
   }
   .kite {
     left: calc(var(--size) * var(--wide-x));

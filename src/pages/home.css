@@ -90,14 +90,11 @@
     0 12px 16px rgba(40, 10, 20, 0.3),
     inset 0 0 0 5px rgba(255, 255, 255, 0.4);
   transition: scale 0.15s;
-  will-change: transform;
-  animation: grow 2.6s ease-in-out infinite;
 }
 .big-kite:active .big-go {
   scale: 0.9;
 }
 .big-kite:disabled .big-go {
-  animation: none;
   filter: grayscale(0.7);
 }
 /* The words grow upwards, away from the button. */
@@ -128,7 +125,6 @@
   box-shadow:
     0 5px 0 var(--geru),
     0 12px 16px rgba(40, 10, 20, 0.3);
-  animation: none;
 }
 .is-done .big-name {
   background: var(--leaf-dark);
@@ -143,6 +139,9 @@
   width: 300px;
   margin-left: -190px;
   aspect-ratio: 300 / 110;
+  transform-origin: 63% 0;
+  will-change: transform;
+  animation: swing 4.8s ease-in-out infinite;
 }
 .tail > svg {
   position: absolute;
@@ -158,9 +157,6 @@
   height: var(--flower);
   margin: calc(var(--flower) / -2);
   font-size: var(--flower);
-  will-change: transform;
-  /* Each one swings a little after the one before it. */
-  animation: swing 4.8s calc(var(--i) * 0.26s - 5s) ease-in-out infinite;
 }
 .tail i svg[viewBox^='-16'] {
   font-size: 0.8em;
@@ -186,7 +182,7 @@
   bottom: calc(var(--foot) + 120px);
   z-index: 2;
   width: 168px;
-  padding: 9px 12px 7px;
+  padding: 9px 8px 7px;
   border-radius: 20px;
   background: var(--lime);
   text-align: center;
@@ -200,11 +196,16 @@
 .bubble::after {
   content: '';
   position: absolute;
-  right: -13px;
+  right: -9px;
   top: 16px;
   border: 9px solid transparent;
   border-left-color: var(--lime);
   border-right: 0;
+}
+
+/* Long words */
+.bubble [lang='ta'] {
+  font-size: 0.8em;
 }
 
 /* the other pages */
@@ -351,6 +352,16 @@
     width: 150px;
     font-size: 16px;
   }
+  /* He stands below it, on the left. */
+  .bubble::after {
+    right: auto;
+    left: 14px;
+    top: 100%;
+    border: 11px solid transparent;
+    border-top-color: var(--geru);
+    border-bottom: 0;
+    border-left: 0;
+  }
   .nav {
     left: calc(var(--edge) + 2px);
     top: 106px;
@@ -384,10 +395,10 @@
 @keyframes swing {
   0%,
   100% {
-    transform: rotate(-7deg) translateY(-1px);
+    transform: rotate(-3deg);
   }
   50% {
-    transform: rotate(7deg) translateY(2px);
+    transform: rotate(3deg);
   }
 }
 @keyframes land {

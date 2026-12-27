@@ -522,6 +522,7 @@ section button {
     box-shadow 0.12s;
 }
 .play b {
+  text-wrap: balance;
   font-size: clamp(25px, 3.6vmin, 34px);
   line-height: 1.12;
 }

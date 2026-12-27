@@ -24,24 +24,32 @@
   translate: 0 24%;
 }
 .far {
-  left: 6%;
-  top: 47%;
-  width: 30px;
-  height: 34px;
+  left: 0;
+  right: 0;
+  top: 40%;
+  height: 20%;
   transition: opacity 1.6s;
   animation: far 9s ease-in-out infinite;
 }
-.far + .far {
-  left: 87%;
-  top: 41%;
-  width: 23px;
-  animation-delay: -4s;
+.far span {
+  position: absolute;
+  left: 6%;
+  top: 35%;
+  width: 30px;
+  height: 34px;
+  rotate: -5deg;
 }
-.far + .far + .far {
+.far span + span {
+  left: 87%;
+  top: 5%;
+  width: 23px;
+  rotate: 6deg;
+}
+.far span + span + span {
   left: 16%;
-  top: 56%;
+  top: 80%;
   width: 19px;
-  animation-delay: -6s;
+  rotate: 2deg;
 }
 .is-evening .far {
   opacity: 0;
@@ -51,12 +59,7 @@
   top: 30%;
   width: 130px;
   opacity: 0;
-  animation: blow 13s linear infinite;
-}
-.wind + .wind {
-  top: 52%;
-  width: 90px;
-  animation-delay: -6.5s;
+  animation: blow 11s linear infinite;
 }
 @media (prefers-reduced-motion: reduce) {
   .wind {
@@ -65,7 +68,7 @@
 }
 @keyframes far {
   50% {
-    transform: translate(9px, -12px) rotate(8deg);
+    transform: translate(9px, -12px) rotate(1deg);
   }
 }
 @keyframes blow {

@@ -127,10 +127,12 @@
 /* A sheet of kite paper with coloured corners. It hangs from a bamboo stick on two strings. */
 .panel {
   --corner: 24px;
+  --side: 18px;
+  --under: 16px;
   position: relative;
   border: 3px solid var(--geru-dark);
   border-radius: 8px;
-  padding: 20px 18px 16px;
+  padding: 20px var(--side) var(--under);
   background:
     linear-gradient(135deg, #e2407c 49%, transparent 50%) 0 0 / var(--corner) var(--corner) no-repeat,
     linear-gradient(225deg, #1ba39c 49%, transparent 50%) 100% 0 / var(--corner) var(--corner) no-repeat,
@@ -165,9 +167,6 @@
   height: 26px;
   border: solid #fff4dd;
   border-width: 0 2.5px;
-  background:
-    radial-gradient(circle at 1.2px 100%, #fff4dd 4px, transparent 4.5px),
-    radial-gradient(circle at calc(100% - 1.2px) 100%, #fff4dd 4px, transparent 4.5px);
   pointer-events: none;
 }
 /* They come down one after the other. */
@@ -322,7 +321,9 @@
     padding-top: 20px;
   }
   .panel {
-    padding: 17px 14px 12px;
+    --side: 14px;
+    --under: 12px;
+    padding-top: 17px;
   }
   .play.main {
     min-height: 66px;
@@ -365,7 +366,9 @@
     padding-top: 20px;
   }
   .panel {
-    padding: 14px 14px 10px;
+    --side: 14px;
+    --under: 10px;
+    padding-top: 14px;
   }
   .play.main {
     min-height: 58px;
@@ -429,11 +432,6 @@
   }
   50% {
     transform: rotate(2.2deg) translateY(-7px);
-  }
-}
-@keyframes grow {
-  50% {
-    transform: scale(1.05);
   }
 }
 @keyframes fade {

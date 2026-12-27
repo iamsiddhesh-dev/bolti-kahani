@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react'
 import { BudIcon, FlowerIcon, WEEK } from './Flower'
 
 /** Where the flowers hang, on a drawing 300 wide and 110 high. */
@@ -8,7 +7,7 @@ type Props = { flowers: number; isNextToday: boolean; landing: boolean }
 
 /**
  * The tail of the big kite: a flower for each day of this week. A full tail starts again, the count goes on.
- * Every flower is a small layer of its own, so nothing is painted again when it swings.
+ * It swings as one layer, so nothing in it is painted again.
  */
 export function Tail({ flowers, isNextToday, landing }: Props) {
   const onThis = flowers ? ((flowers - 1) % WEEK) + 1 : 0
@@ -26,7 +25,7 @@ export function Tail({ flowers, isNextToday, landing }: Props) {
           <i
             key={i}
             className={isNew ? 'landing' : isNext ? 'next' : ''}
-            style={{ left: `${x / 3}%`, top: `${y / 1.1}%`, '--i': i } as CSSProperties}
+            style={{ left: `${x / 3}%`, top: `${y / 1.1}%` }}
           >
             {isOpen ? <FlowerIcon /> : <BudIcon isNext={isNext} />}
           </i>

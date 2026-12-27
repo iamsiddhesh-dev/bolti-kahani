@@ -4,6 +4,10 @@
 .is-mic .marigold {
   justify-self: center;
 }
+/* One long word */
+.is-mic .sign [lang='ta'] {
+  font-size: 15px;
+}
 .is-mic .steps {
   gap: 14px;
   margin: 8px 0 4px;

@@ -27,7 +27,7 @@
   position: relative;
   flex: 1;
   min-height: 150px;
-  margin: 0 -15px -13px;
+  margin: 0 calc(var(--side) * -1) calc(var(--under) * -1);
   border-radius: 0 0 5px 5px;
   overflow: hidden;
   background:
