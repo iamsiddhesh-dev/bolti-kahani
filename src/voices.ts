@@ -35,11 +35,15 @@ export const loadVoices = (names: string[]) => Promise.all(names.map(get))
 
 let turn = 0
 let speaking: Promise<void> = Promise.resolve()
+let talking = false
+/** Somebody is talking now, or will in a moment. */
+export const isTalking = () => talking
 
 /** Says these one after the other. A new voice cuts off the last one, so two never talk at once. */
 export function say(...voices: Voice[]) {
   hush()
   const mine = turn
+  talking = true
   speaking = (async () => {
     for (const each of voices) {
       const voice = await (typeof each === 'string' ? get(each) : each)
@@ -48,6 +52,7 @@ export function say(...voices: Voice[]) {
       if (voice) await playVoice(voice)
       if (mine !== turn) return
     }
+    talking = false
   })()
   return speaking
 }
@@ -57,5 +62,6 @@ export const voicesDone = () => speaking
 
 export function hush() {
   turn++
+  talking = false
   stopVoice()
 }

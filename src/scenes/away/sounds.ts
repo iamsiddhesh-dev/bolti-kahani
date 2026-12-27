@@ -1,12 +1,13 @@
 import { bell, dholHigh, dholLow, hiss, note } from '../../sound'
 import { say } from '../../voices'
+import { narrated } from '../scene'
 import { T } from './timeline'
 import { captions } from './words'
 
 const TIMED: { at: number; play: () => void }[] = [
   // A low growl.
   { at: 0.05, play: () => note({ from: 92, to: 74, length: 1.2, volume: 0.25 }) },
-  { at: 0.4, play: () => void say(captions.start.voice) },
+  { at: 0.4, play: () => void say(narrated(captions.start)) },
   { at: T.heard + 0.6, play: () => hiss({ from: 600, to: 2200, length: 0.4, volume: 0.3 }) },
   // He yelps.
   { at: T.hit, play: () => note({ from: 620, to: 1240, length: 0.28, volume: 0.22 }, 'triangle') },
@@ -30,11 +31,11 @@ const TIMED: { at: number; play: () => void }[] = [
     at: T.gone,
     play: () => [523, 659, 784, 1047].forEach((pitch, i) => bell(pitch, 0.16, i * 0.1)),
   },
-  { at: T.gone + 0.15, play: () => void say(captions.gone.voice) },
-  { at: T.well, play: () => void say(captions.well.voice) },
-  { at: T.tea, play: () => void say(captions.tea.voice) },
-  { at: T.safe + 0.3, play: () => void say(captions.safe.voice) },
-  { at: T.bye + 0.2, play: () => void say(captions.bye.voice) },
+  { at: T.gone + 0.15, play: () => void say(narrated(captions.gone)) },
+  { at: T.well, play: () => void say(narrated(captions.well)) },
+  { at: T.tea, play: () => void say(narrated(captions.tea)) },
+  { at: T.safe + 0.3, play: () => void say(narrated(captions.safe)) },
+  { at: T.bye + 0.2, play: () => void say(narrated(captions.bye)) },
   { at: T.end - 0.7, play: () => [659, 784, 1047].forEach((pitch, i) => bell(pitch, 0.15, i * 0.12)) },
 ]
 

@@ -1,12 +1,12 @@
 import { useEffect } from 'react'
-import { FIRST, storyOf } from '../scenes'
-import { skipLine, startScene } from '../scenes/clock'
+import { endStory, openPage } from '../pages/open'
+import { storyOf } from '../scenes'
+import { skipLine } from '../scenes/clock'
 import { coach, hearAgain, stopCoach } from '../speech/coach'
 import { hearDadaJi, talk as startTalk } from '../speech/talk'
 import { useGame } from '../store'
 import { Caption } from './Caption'
 import { Helpline } from './Helpline'
-import { AgainIcon } from './icons'
 import { SpeakPanel } from './SpeakPanel'
 import { TalkPanel } from './TalkPanel'
 import { TopBar } from './TopBar'
@@ -27,6 +27,10 @@ export function StoryScreen() {
     return stopCoach
   }, [beat, story])
 
+  useEffect(() => {
+    if (beat === 'end') void endStory()
+  }, [beat])
+
   if (!story) return null
   const { line, talk } = story
   const childsTurn = beat === 'line' && !said
@@ -39,22 +43,14 @@ export function StoryScreen() {
     <section>
       <TopBar
         scene={story.number}
-        onHome={() => startScene('home')}
+        onHome={() => openPage('home')}
         onGoOn={() => skipLine(story)}
         onHearAgain={childsTurn && dadaJi === 'waiting' ? onHearAgain : undefined}
       />
-      {words && <Caption key={words.voice} en={words.en} hi={words.hi} />}
+      {words && <Caption key={words.voice} {...words} />}
       {helpline && <Helpline />}
       {beat === 'line' && !aside && line && <SpeakPanel line={line} />}
       {childsTurn && !aside && talk && <TalkPanel talk={talk} />}
-      {beat === 'end' && (
-        <div className="ending">
-          <button className="play" onClick={() => startScene(FIRST)}>
-            <AgainIcon />
-            <b>Watch again</b>
-          </button>
-        </div>
-      )}
     </section>
   )
 }

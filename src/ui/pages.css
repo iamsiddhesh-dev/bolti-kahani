@@ -1,0 +1,364 @@
+/* What every page outside the story is made of. Colours, buttons and cards come from styles.css. */
+.game > section {
+  z-index: 1;
+}
+.both,
+.t {
+  display: block;
+}
+.both i {
+  display: block;
+  font-size: 0.78em;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+/* the frame */
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: auto;
+  background: linear-gradient(rgba(58, 20, 38, 0.3), rgba(58, 20, 38, 0.55));
+}
+.page-top {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: calc(max(12px, env(safe-area-inset-top)) + 66px);
+  padding: max(12px, env(safe-area-inset-top)) var(--edge) 12px;
+}
+.page-top .round {
+  position: absolute;
+  left: var(--edge);
+  top: max(12px, env(safe-area-inset-top));
+}
+.page-top .is-close {
+  left: auto;
+  right: var(--edge);
+}
+.sign {
+  max-width: calc(100% - 136px);
+  padding: 9px 24px 6px;
+  border-radius: 20px;
+  background: var(--geru);
+  color: var(--lime);
+  text-align: center;
+  font-size: 22px;
+  line-height: 1.1;
+  box-shadow:
+    0 4px 0 var(--geru-dark),
+    0 9px 16px rgba(40, 10, 20, 0.28);
+}
+.page-body {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow-y: auto;
+  mask: linear-gradient(transparent, #000 12px);
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding: 16px var(--edge) calc(var(--foot) + 18px);
+}
+.page-body > * {
+  flex: none;
+  width: min(460px, 100%);
+}
+
+/* the lime wall */
+.panel {
+  position: relative;
+  background: var(--lime);
+  border-radius: 26px;
+  padding: 18px 18px 16px;
+  box-shadow:
+    0 7px 0 var(--geru),
+    0 20px 36px rgba(40, 10, 20, 0.34);
+  animation: rise 0.4s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.panel::before {
+  content: '';
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  top: -9px;
+  height: 10px;
+  background:
+    linear-gradient(135deg, var(--geru) 50%, transparent 50.5%) 0 0/14px 10px,
+    linear-gradient(225deg, var(--geru) 50%, transparent 50.5%) 0 0/14px 10px;
+  transform: scaleY(-1);
+}
+.panel h2 {
+  margin: 0 0 10px;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--geru);
+}
+.panel .both i {
+  color: var(--soft);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 4px;
+  text-align: left;
+  font-size: 18px;
+  line-height: 1.15;
+}
+.row + .row {
+  border-top: 2px solid var(--lime2);
+}
+.row em {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  color: var(--geru);
+  background: var(--lime2);
+}
+
+/* the main button */
+.play.main {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  min-height: 78px;
+  padding: 10px 26px 8px;
+  border-radius: 30px;
+  font-size: 40px;
+}
+.play.main .t {
+  font-size: 26px;
+  line-height: 1.12;
+  text-align: center;
+}
+
+/* one of a few: the language, the age */
+.choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px 12px;
+}
+.choice {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-height: 94px;
+  border-radius: 22px;
+  background: var(--lime2);
+  color: var(--soft);
+  box-shadow: 0 5px 0 var(--soft);
+  transition:
+    transform 0.25s cubic-bezier(0.2, 1.6, 0.4, 1),
+    background 0.2s;
+}
+.choice strong {
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+.is-voices {
+  grid-template-columns: repeat(2, 1fr);
+}
+.choice span,
+.choice .t {
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.choice[aria-checked='true'] {
+  background: #fffaf0;
+  color: var(--geru);
+  transform: translateY(-3px);
+  box-shadow:
+    inset 0 0 0 4px var(--marigold),
+    0 6px 0 #b8480b;
+}
+.note b {
+  font-weight: 600;
+}
+.is-ages .choice strong {
+  font-size: 34px;
+}
+
+/* a small round step back, and the main button */
+.foot {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.foot .main {
+  flex: 1;
+}
+.is-back svg {
+  rotate: 180deg;
+}
+
+/* the garland of days */
+.toran {
+  position: absolute;
+  top: max(0px, env(safe-area-inset-top));
+  left: 0;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 5px 5px rgba(40, 10, 20, 0.32));
+}
+.next-ring {
+  fill: none;
+  stroke: #fff4dd;
+  stroke-width: 3;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ring 1.7s ease-out infinite;
+}
+.next-bud {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: nod 1.7s ease-in-out infinite;
+}
+/* The new flower flies up from where the mic was. LANDS_AFTER_MS in open.ts is the same time. */
+.landing {
+  animation: land 1.9s cubic-bezier(0.3, 0.1, 0.2, 1) both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.finger {
+  position: absolute;
+  right: 12%;
+  bottom: -32px;
+  z-index: 2;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 5px rgba(40, 10, 20, 0.4));
+  animation: tapping 1.3s ease-in-out infinite;
+}
+.finger .tap {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ring 1.3s ease-out infinite;
+}
+
+/* small tall phones, the size most cheap phones show */
+@media (max-aspect-ratio: 1/1) and (max-height: 740px) {
+  .page-body {
+    gap: 20px;
+    padding-top: 12px;
+  }
+  .panel {
+    padding: 14px 14px 12px;
+  }
+  .play.main {
+    min-height: 66px;
+  }
+  .play.main .t {
+    font-size: 23px;
+  }
+}
+/* wide screens: two columns of panels */
+@media (min-aspect-ratio: 1/1) {
+  .page-body {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+    align-content: flex-start;
+    gap: 26px 24px;
+    max-width: 1000px;
+  }
+  .page-body > * {
+    width: min(460px, calc(50% - 12px));
+  }
+}
+/* phones held sideways */
+@media (max-height: 460px) and (min-aspect-ratio: 1/1) {
+  .page-top {
+    min-height: 58px;
+    padding: 8px var(--edge) 6px;
+  }
+  .page-top .round {
+    top: 8px;
+  }
+  .sign {
+    display: flex;
+    padding: 6px 20px 4px;
+    font-size: 19px;
+  }
+  .page-body {
+    gap: 20px 18px;
+    padding-top: 10px;
+  }
+  .panel {
+    padding: 12px 14px 10px;
+  }
+  .play.main {
+    min-height: 58px;
+    font-size: 32px;
+    padding: 6px 22px 4px;
+  }
+  .play.main .t {
+    font-size: 22px;
+  }
+}
+
+@keyframes ring {
+  from {
+    opacity: 1;
+    transform: scale(0.75);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+@keyframes nod {
+  50% {
+    transform: rotate(9deg) scale(1.14);
+  }
+}
+@keyframes bump {
+  0% {
+    scale: 0.6;
+  }
+  60% {
+    scale: 1.2;
+  }
+}
+@keyframes tapping {
+  50% {
+    transform: translate(-7px, -9px);
+  }
+}
+@keyframes land {
+  0% {
+    transform: translate(var(--from), var(--down, 1290px)) scale(1.6);
+  }
+  30% {
+    transform: translate(var(--from), calc(var(--down, 1290px) * 0.92)) scale(3) rotate(40deg);
+  }
+  84% {
+    transform: translate(0, 0) scale(1.4) rotate(330deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}

@@ -1,5 +1,6 @@
 import { hiss, note } from '../../sound'
 import { say } from '../../voices'
+import { narrated } from '../scene'
 import { T } from './timeline'
 import { captions } from './words'
 
@@ -14,12 +15,12 @@ const TIMED: { at: number; play: () => void }[] = [
       note({ from: 138, to: 110, length: 2.4, volume: 0.1 }, 'triangle')
     },
   },
-  { at: 0.9, play: () => void say(captions.start.voice) },
+  { at: 0.9, play: () => void say(narrated(captions.start)) },
   { at: T.see + 0.35, play: () => note({ from: 420, to: 900, length: 0.22, volume: 0.16 }, 'triangle') },
   { at: T.follow, play: () => hiss({ from: 500, to: 1900, length: 1.1, volume: 0.3 }) },
   { at: T.village + 0.1, play: () => note({ from: 300, to: 360, length: 0.16, volume: 0.13 }, 'triangle') },
-  { at: T.ask, play: () => void say(captions.ask.voice) },
-  { at: T.joke, play: () => void say(captions.joke.voice) },
+  { at: T.ask, play: () => void say(narrated(captions.ask)) },
+  { at: T.joke, play: () => void say(narrated(captions.joke)) },
   // No drums this time. Two sinking notes, then only wind.
   {
     at: T.back + 1.2,
@@ -29,7 +30,7 @@ const TIMED: { at: number; play: () => void }[] = [
     },
   },
   { at: T.quiet, play: () => wind(3.6) },
-  { at: T.quiet + 0.9, play: () => void say(captions.quiet.voice) },
+  { at: T.quiet + 0.9, play: () => void say(narrated(captions.quiet)) },
   { at: T.quiet + 3.4, play: () => wind(3.6) },
 ]
 

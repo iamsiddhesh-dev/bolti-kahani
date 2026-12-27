@@ -1,4 +1,6 @@
 import { create } from 'zustand'
+import type { PageName } from './pages/open'
+import { useProgress } from './progress'
 import type { Screen } from './scenes'
 import type { Words } from './scenes/scene'
 
@@ -21,6 +23,10 @@ type Game = {
   /** The people are loaded and the story can start. */
   ready: boolean
   screen: Screen
+  /** What is shown over the village while no story plays. */
+  page: PageName
+  /** Today's new flower is on its way to the garland. */
+  blooming: boolean
   /** The part of the scene we are in. Every scene has its own, but 'line' and 'end' mean the same in all. */
   beat: string
   /** What the narrator says when the child is stuck. It takes the place of the line for a moment. */
@@ -32,12 +38,13 @@ type Game = {
   said: boolean
   talk: Talk
   help: boolean
-  hindi: boolean
 }
 
 export const useGame = create<Game>(() => ({
   ready: false,
   screen: 'home',
+  page: useProgress.getState().welcomed ? 'home' : 'welcome',
+  blooming: false,
   beat: 'intro',
   aside: null,
   mic: 'off',
@@ -45,5 +52,4 @@ export const useGame = create<Game>(() => ({
   said: false,
   talk: NO_TALK,
   help: false,
-  hindi: true,
 }))

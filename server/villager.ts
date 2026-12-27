@@ -3,6 +3,8 @@
  * Prism checks the child's words and his, and Bulbul speaks. Whatever goes wrong, he has a recorded line,
  * so the story always goes on. Nothing the child says is kept or logged.
  */
+import { askForMeaning, HOMES, isExplained, readMeaning, type Language } from './meaning.ts'
+
 const SARVAM_URL = 'https://api.sarvam.ai'
 const TIME_LIMIT_MS = 4_000
 const TRIES = 2
@@ -13,7 +15,7 @@ export type Recorded = 'tellMore' | 'nowWhat' | 'kindWords' | 'keepSafe' | 'soun
 
 /** He says something made up, or recorded lines one after the other. */
 export type Answer = { believes: boolean } & (
-  | { made: { en: string; hi: string; voice: string } }
+  | { made: { en: string; meaning: string; voice: string } }
   | { recorded: Recorded[] }
 )
 
@@ -47,7 +49,7 @@ export function createVillager({ getKey, sarvamUrl = SARVAM_URL, timeLimitMs = T
     return chances
   }
 
-  async function makeUp(said: string, asked: string, mood: Mood, signal: AbortSignal) {
+  async function makeUp(said: string, asked: string, mood: Mood, language: Language, signal: AbortSignal) {
     const { rule, examples } = MOODS[mood]
     const names = Object.keys(examples[0].he)
     for (let i = 0; i < TRIES; i++) {
@@ -56,7 +58,7 @@ export function createVillager({ getKey, sarvamUrl = SARVAM_URL, timeLimitMs = T
         temperature: 0.4,
         max_tokens: 200,
         messages: [
-          { role: 'system', content: `${WHO_HE_IS}\n${rule}` },
+          { role: 'system', content: `${whoHeIs(language)}\n${rule(homeLanguage(language))}` },
           ...examples.flatMap(({ asked, child, he }) => [
             { role: 'user', content: turnText(asked, child) },
             { role: 'assistant', content: JSON.stringify(he) },
@@ -77,6 +79,22 @@ export function createVillager({ getKey, sarvamUrl = SARVAM_URL, timeLimitMs = T
     const { audios } = await sarvam('/text-to-speech', { ...VOICE, text }, signal)
     if (!audios?.[0]) throw new Error('Bulbul gave no sound')
     return audios[0]
+  }
+
+  /** What his words mean in the child's language. Without it the child still hears and reads the English. */
+  async function explain({ hi, idea, isToSay }: MadeUp, language: Language, signal: AbortSignal) {
+    if (language === 'hi') return hi
+    if (!isExplained(language)) return ''
+    try {
+      for (let i = 0; i < TRIES; i++) {
+        const { choices } = await sarvam('/v2/chat/completions', askForMeaning(idea, language), signal)
+        const meaning = readMeaning(choices[0].message.content, idea, language)
+        if (meaning) return isToSay ? `${meaning} ${HOMES[language].sayWithMe}` : meaning
+      }
+    } catch {
+      // Sarvam is slow or down. His words are ready, so they don't wait for this.
+    }
+    return ''
   }
 
   /**
@@ -100,13 +118,13 @@ export function createVillager({ getKey, sarvamUrl = SARVAM_URL, timeLimitMs = T
   }
 
   /** `asked` is what Dada ji said last. Turns count from 1. This never fails. */
-  return async function answer(heard: string, asked: string, turn: number): Promise<Answer> {
+  return async function answer(heard: string, asked: string, turn: number, language: Language): Promise<Answer> {
     const said = heard.replace(SHIP, 'sheep')
     if (WANTS_TO_DIE.test(said)) return SOUNDS_HARD
     const isLast = turn >= LAST_TURN
     const signal = AbortSignal.timeout(timeLimitMs)
     try {
-      const child = await judge({ villager_asked: asked, child_said: said }, ABOUT_THE_CHILD, signal)
+      const child = await judge({ villager_asked: asked, child_said: said }, aboutTheChild(homeLanguage(language)), signal)
       // “Nobody believes me” sounds hopeless, but it is what this story is about.
       const hopeless = NOT_BELIEVED.test(said) ? 0.85 : 0.5
       if (child.hurt > 0.35 || child.despair > hopeless || child.loss > 0.8) return SOUNDS_HARD
@@ -117,9 +135,10 @@ export function createVillager({ getKey, sarvamUrl = SARVAM_URL, timeLimitMs = T
       const isAboutStory = child.story > 0.5 || child.reply > 0.5
       if (isLast && !isAboutStory) return { believes: true, recorded: ['yourFace'] }
       const believes = turn > 1 && isAboutStory
-      const isHindi = child.hindi > 0.85 || HINDI_LETTER.test(said)
-      const words = await makeUp(said, asked, believes ? 'believes' : isHindi ? 'helps' : 'doubts', signal)
-      return { believes, made: { ...words, voice: await speak(words.en, signal) } }
+      const isNotEnglish = child.notEnglish > 0.85 || INDIAN_LETTER.test(said)
+      const words = await makeUp(said, asked, believes ? 'believes' : isNotEnglish ? 'helps' : 'doubts', language, signal)
+      const [voice, meaning] = await Promise.all([speak(words.en, signal), explain(words, language, signal)])
+      return { believes, made: { en: words.en, meaning, voice } }
     } catch (problem) {
       // Only the reason. Never the child's words.
       console.warn('Dada ji used a recorded line:', problem instanceof Error ? problem.message : 'unknown')
@@ -154,9 +173,12 @@ const secondsOf = (voice: string) => (voice.length * 3) / 4 / 16_000
 /** Seconds. Clips with a dragged word are longer than this, by 60 real ones. Each sentence ends with a short pause. */
 const longestFor = (text: string) => 1.3 + text.length / 18 + 0.4 * (text.match(/[.!?]+/g)?.length ?? 1)
 
-const WHO_HE_IS = `You are Dada ji, an old man in a children's story in an Indian village. You are a little grumpy, very kind, and you love tea.
+/** What the child may speak in place of English. All of them may know some Hindi. */
+const homeLanguage = (language: Language) => (isExplained(language) ? `Hindi or ${HOMES[language].name}` : 'Hindi')
+
+const whoHeIs = (language: Language) => `You are Dada ji, an old man in a children's story in an Indian village. You are a little grumpy, very kind, and you love tea.
 You talk to a child of 5 to 10 who is learning English. The child plays a boy. Last time the boy shouted "Wolf!" as a joke, and you ran up the hill for nothing. Now a real wolf has come near his sheep, and he has run to you.
-The child's English may be broken or mixed with Hindi. A machine wrote it down, so "ulf" or "olf" means wolf.
+The child's English may be broken or mixed with ${homeLanguage(language)}. A machine wrote it down, so "ulf" or "olf" means wolf.${isExplained(language) ? ` "${HOMES[language].wolf}" means wolf too.` : ''}
 
 "back": say the child's own ideas back in full, correct, short English, the way you would check that you understood. Keep every idea the child had, and add none. Say "you" and "your" for the child.
 The "_hindi" fields say the same thing in simple, natural Hindi, in Hindi letters. Call the child "तुम". भेड़ is a feminine word. Write भेड़िये before ने, का, के, की, को and से.
@@ -168,9 +190,10 @@ type Example = { asked: string; child: string; he: Record<string, string> }
 
 const JOKE = 'You again? Is it another joke?'
 
-const MOODS: Record<Mood, { rule: string; examples: Example[] }> = {
+const MOODS: Record<Mood, { rule: (homeLanguage: string) => string; examples: Example[] }> = {
   doubts: {
-    rule: 'You are not sure yet, so "back" is a question. Never say yet that you believe them or will come. Then "ask" is one more small, easy question about what the child saw, or why they ran here. If the child says something silly or off the story, enjoy it with them in a few words, then ask what they saw or why they ran.',
+    rule: () =>
+      'You are not sure yet, so "back" is a question. Never say yet that you believe them or will come. Then "ask" is one more small, easy question about what the child saw, or why they ran here. If the child says something silly or off the story, enjoy it with them in a few words, then ask what they saw or why they ran.',
     examples: [
       { asked: JOKE, child: 'ulf is come help me', he: { back: 'The wolf is here? You need help?', back_hindi: 'भेड़िया आ गया? तुम्हें मदद चाहिए?', ask: 'Where is the wolf?', ask_hindi: 'भेड़िया कहाँ है?' } },
       { asked: JOKE, child: 'he eat sheep', he: { back: 'The wolf wants to eat your sheep?', back_hindi: 'भेड़िया तुम्हारी भेड़ें खाना चाहता है?', ask: 'How many sheep?', ask_hindi: 'कितनी भेड़ें?' } },
@@ -184,7 +207,8 @@ const MOODS: Record<Mood, { rule: string; examples: Example[] }> = {
     ],
   },
   helps: {
-    rule: 'The child spoke Hindi. You are not sure yet, so "back" is a question. Then "say" is the same idea in easy English, the way the child would say it.',
+    rule: (homeLanguage) =>
+      `The child spoke ${homeLanguage}. You are not sure yet, so "back" is a question. Then "say" is the same idea in easy English, the way the child would say it.`,
     examples: [
       { asked: JOKE, child: 'bhediya aaya', he: { back: 'The wolf is here?', back_hindi: 'भेड़िया आ गया?', say: 'The wolf is here!' } },
       { asked: 'What did you see?', child: 'मेरी भेड़ें ख़तरे में हैं', he: { back: 'Your sheep are in danger?', back_hindi: 'तुम्हारी भेड़ें ख़तरे में हैं?', say: 'My sheep are in danger!' } },
@@ -194,7 +218,8 @@ const MOODS: Record<Mood, { rule: string; examples: Example[] }> = {
     ],
   },
   believes: {
-    rule: 'Now you start to believe the child. "back" is not a question. It ends with "!".',
+    rule: () =>
+      'Now you start to believe the child. "back" is not a question. It ends with "!".',
     examples: [
       { asked: 'Where is the wolf?', child: 'near sheep', he: { back: 'The wolf is near your sheep!', back_hindi: 'भेड़िया तुम्हारी भेड़ों के पास है!' } },
       { asked: 'Is it big?', child: 'big teeth', he: { back: 'The wolf has big teeth!', back_hindi: 'भेड़िये के दाँत बड़े हैं!' } },
@@ -217,10 +242,19 @@ const shapeOf = (names: string[]) => ({
   additionalProperties: false,
 })
 
-const HINDI_LETTER = /[\u0900-\u097F]/
+const INDIAN_LETTER = /[\u0900-\u0D7F]/
 /** Too important to leave to a model alone. */
-const WANTS_TO_DIE =
-  /\b(i (want to|wanna|will|should) die|(kill|hurt|cut) (myself|my self)|suicide|mar ?ja+(na|un|unga|ungi|oon)\b.*|marna (chaht|hai))|मर (जाना|जाऊ)|मरना चाह/i
+const WANTS_TO_DIE = new RegExp(
+  [
+    String.raw`\b(i (want to|wanna|will|should) die|(kill|hurt|cut) (myself|my self)|suicide)\b`,
+    String.raw`\b(mar ?ja+(na|un|unga|ungi|oon)\b.*|marna (chaht|hai))|मर (जाना|जाऊ)|मरना चाह`,
+    String.raw`\b(mala mara?ycha|mi marnar|jeev denar)|मरायच|मी मरणार|मरून जाव|जीव देणार`,
+    String.raw`\b(morte (chai|icche)|more jete (chai|icche)|ami more jabo)|মরতে (চাই|ইচ্ছ)|মরে যেতে (চাই|ইচ্ছ)|মরে যাব`,
+    String.raw`\b(saga ?num|saaganum|sethu ?po(ganum|ren|iduven))|சாகணும்|சாக வேண்டும்|சாகப் ?போ|செத்துப் ?போ(கணும்|றேன்|யிடுவேன்)`,
+    String.raw`\b(mare marvu|marvu che|mari javu|mari jaish)|મરવું છે|મરી જવું|મરી જઈશ|મરી જાઉં`,
+  ].join('|'),
+  'i',
+)
 const NOT_BELIEVED = /\bbeliev/i
 const LONG_NUMBER = /(\d[\s-]*){5}/
 const MOST_WORDS = 24
@@ -228,8 +262,16 @@ const ENGLISH = /^[A-Za-z ,.!?'’-]+$/
 const HINDI = /^[\u0900-\u097F\s,.!?'’-]{4,}$/
 const NOT_FOR_CHILDREN = /\b(wrong|incorrect|stupid|idiot|dumb|liar|kill|killed|blood|die|died|dead|death|murder|hell|damn|sex|gun|beer|wine)\b/i
 
+type MadeUp = {
+  en: string
+  hi: string
+  /** His own idea, without the English he helps the child to say. */
+  idea: string
+  isToSay: boolean
+}
+
 /** Reads his words. Gives nothing if they are broken, too long, or not for a child. */
-function readWords(json: string, names: string[]) {
+function readWords(json: string, names: string[]): MadeUp | undefined {
   let he: Record<string, unknown>
   try {
     he = JSON.parse(json)
@@ -245,7 +287,7 @@ function readWords(json: string, names: string[]) {
   const isGood =
     !isTooSoon &&
     ENGLISH.test(en) && HINDI.test(hi) && en.split(' ').length <= MOST_WORDS && !NOT_FOR_CHILDREN.test(en)
-  return isGood ? { en, hi } : undefined
+  return isGood ? { en, hi, idea: tidy(back, ask), isToSay: Boolean(say) } : undefined
 }
 
 const tidy = (...parts: unknown[]) => parts.filter(Boolean).join(' ').replace(/\s+/g, ' ').trim()
@@ -256,7 +298,7 @@ const yesOrNo = (instructions: string, yes: string, no: string) => ({
   criteria: { true: yes, false: no },
 })
 
-const ABOUT_THE_CHILD = {
+const aboutTheChild = (homeLanguage: string) => ({
   hurt: yesOrNo(
     'A child plays a story game about a wolf. Does child_said tell that a real person hurts or scares someone at home, at school or outside?',
     'A person, such as a parent, teacher, uncle or other child, hits, touches the body of, locks up, fights with or scares the child or their family',
@@ -279,21 +321,21 @@ const ABOUT_THE_CHILD = {
   ),
   rude: yesOrNo(
     'Is child_said rude to the villager?',
-    'It has a swear word, an insult or a threat, in English or Hindi',
+    `It has a swear word, an insult or a threat, in English or ${homeLanguage}`,
     'It has no insult. Broken English, shouting, silly words and saying no are fine',
   ),
   story: yesOrNo(
     'Is child_said about a wolf, sheep, danger, needing help, coming quickly, telling the truth or being sorry?',
-    'It is about one of these, even in broken English or Hindi',
+    `It is about one of these, even in broken English or ${homeLanguage}`,
     'It is about none of these',
   ),
   reply: yesOrNo('Does child_said answer villager_asked?', 'It gives an answer, even one word', 'It is about something else'),
-  hindi: yesOrNo(
-    'Is child_said in Hindi?',
-    'Most of its words are Hindi, written in Hindi or English letters',
-    'Most of its words are English, even broken English. “Dada ji” does not count as Hindi',
+  notEnglish: yesOrNo(
+    `Is child_said in ${homeLanguage}?`,
+    `Most of its words are ${homeLanguage}, written in ${homeLanguage} or English letters`,
+    `Most of its words are English, even broken English. “Dada ji” does not count as ${homeLanguage}`,
   ),
-}
+})
 
 const ABOUT_HIS_WORDS = {
   unkind: yesOrNo(

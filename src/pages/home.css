@@ -1,0 +1,417 @@
+.today {
+  overflow: hidden;
+}
+.today-top {
+  position: absolute;
+  top: calc(max(0px, env(safe-area-inset-top)) + 27vw);
+  left: 0;
+  right: 0;
+  display: grid;
+  justify-items: center;
+}
+.logo {
+  font-size: min(52px, 13vw);
+  font-weight: 800;
+  line-height: 1.2;
+  color: #ffc53d;
+  -webkit-text-stroke: 0.14em var(--geru-dark);
+  paint-order: stroke fill;
+  text-shadow:
+    0 0.07em 0 var(--geru-dark),
+    0 0.16em 0.2em rgba(50, 10, 30, 0.45);
+}
+/* Letters with a dark edge, because the sky behind them is light. */
+.motto {
+  text-align: center;
+  color: #fff4dd;
+  font-size: 20px;
+  -webkit-text-stroke: 0.24em var(--geru-dark);
+  paint-order: stroke fill;
+}
+/* The count opens the page with all the flowers. */
+.days {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 6px 22px 3px 18px;
+  border-radius: 99px;
+  background: var(--lime);
+  color: var(--geru);
+  text-align: left;
+  font-size: 21px;
+  line-height: 1.02;
+  box-shadow:
+    0 4px 0 var(--geru),
+    0 9px 16px rgba(40, 10, 20, 0.28);
+}
+.days strong {
+  font-size: 50px;
+  font-weight: 800;
+  line-height: 0.95;
+  color: var(--marigold-deep);
+}
+.days .bump {
+  animation: bump 0.7s cubic-bezier(0.2, 1.8, 0.4, 1);
+}
+.bubble {
+  position: absolute;
+  left: 14px;
+  top: 41%;
+  width: 124px;
+  padding: 9px 12px 7px;
+  border-radius: 20px;
+  background: var(--lime);
+  text-align: center;
+  font-size: 19px;
+  line-height: 1.1;
+  box-shadow:
+    0 5px 0 var(--geru),
+    0 12px 20px rgba(40, 10, 20, 0.3);
+  animation: pop 0.35s 0.3s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.bubble::after {
+  content: '';
+  position: absolute;
+  right: -13px;
+  top: 16px;
+  border: 9px solid transparent;
+  border-left-color: var(--lime);
+  border-right: 0;
+}
+.today-foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  padding: 0 var(--edge) calc(var(--foot) + 6px);
+}
+.is-blooming .today-foot {
+  visibility: hidden;
+}
+.bye {
+  padding: 8px 24px 5px;
+  border-radius: 20px;
+  background: rgba(58, 20, 38, 0.82);
+  color: #fff;
+  text-align: center;
+  font-size: 24px;
+  line-height: 1.1;
+  animation: rise 0.5s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.big-play {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 100px;
+  align-items: center;
+  width: min(430px, 100%);
+  min-height: 160px;
+  padding: 14px 20px 12px 18px;
+  border-radius: 34px;
+  background: var(--marigold);
+  color: var(--geru-dark);
+  text-align: left;
+  box-shadow:
+    0 9px 0 #b8480b,
+    0 22px 34px rgba(50, 10, 20, 0.42);
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s;
+}
+.big-play:enabled {
+  animation: breathe 2.4s ease-in-out infinite;
+}
+.big-play:active {
+  transform: translateY(6px);
+  box-shadow: 0 3px 0 #b8480b;
+}
+.big-play:disabled {
+  filter: grayscale(0.7);
+}
+.big-play img {
+  width: 206px;
+  height: 172px;
+  margin: -74px 0 0 -4px;
+  object-fit: contain;
+  object-position: 50% 100%;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 6px rgba(80, 20, 10, 0.35));
+}
+.big-go {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 62px;
+  color: #fff;
+  background: var(--leaf);
+  box-shadow:
+    0 6px 0 var(--leaf-dark),
+    inset 0 0 0 5px rgba(255, 255, 255, 0.4);
+}
+.big-name {
+  grid-column: 1 / -1;
+  padding-top: 7px;
+  font-size: 24px;
+  line-height: 1.1;
+}
+/* Today's story is done, so playing again is the smaller thing. */
+.big-play.is-again {
+  min-height: 92px;
+  padding: 8px 14px 6px;
+  grid-template-columns: 96px minmax(0, 1fr) 62px;
+  gap: 10px;
+  border-radius: 28px;
+  background: var(--lime);
+  box-shadow:
+    0 7px 0 var(--geru),
+    0 18px 30px rgba(40, 10, 20, 0.34);
+  animation: none;
+}
+.is-again img {
+  width: 96px;
+  height: 86px;
+  margin: -14px 0 0;
+}
+.is-again .big-name {
+  grid-column: 2;
+  grid-row: 1;
+  padding: 0;
+  font-size: 19px;
+}
+.is-again .big-go {
+  width: 58px;
+  height: 58px;
+  font-size: 36px;
+  box-shadow: 0 4px 0 var(--leaf-dark);
+}
+
+.nav {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: min(430px, 100%);
+  padding: 8px 6px 5px;
+  border-radius: 26px;
+  background: var(--lime);
+  box-shadow:
+    0 6px 0 var(--geru),
+    0 16px 28px rgba(40, 10, 20, 0.34);
+}
+.nav button {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding: 2px 4px;
+  border-radius: 18px;
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.1;
+}
+.nav button + button {
+  border-left: 2px solid var(--lime2);
+  border-radius: 0;
+}
+.nav em {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  font-size: 31px;
+  color: var(--geru);
+}
+.nav button:first-child em {
+  font-size: 40px;
+}
+
+/* small tall phones, the size most cheap phones show */
+@media (max-aspect-ratio: 1/1) and (max-height: 740px) {
+  .logo {
+    font-size: 42px;
+  }
+  .days {
+    min-height: 48px;
+    padding: 4px 18px 2px 14px;
+    font-size: 18px;
+  }
+  .days strong {
+    font-size: 40px;
+  }
+  .motto {
+    font-size: 18px;
+  }
+  .bubble {
+    top: 40%;
+    width: 108px;
+    padding: 6px 8px 4px;
+    font-size: 17px;
+  }
+  .today-foot {
+    gap: 14px;
+  }
+  .bye {
+    padding: 5px 20px 3px;
+    font-size: 21px;
+  }
+  .big-play {
+    grid-template-columns: minmax(0, 1fr) 80px;
+    min-height: 122px;
+    padding: 9px 16px 8px 14px;
+  }
+  .big-play img {
+    width: 150px;
+    height: 118px;
+    margin-top: -56px;
+  }
+  .big-go {
+    width: 80px;
+    height: 80px;
+    font-size: 50px;
+  }
+  .big-name {
+    padding-top: 4px;
+    font-size: 21px;
+  }
+  .big-play.is-again {
+    min-height: 76px;
+  }
+  .is-again img {
+    width: 88px;
+    height: 74px;
+    margin-top: -10px;
+  }
+  .nav {
+    padding: 5px 4px 3px;
+  }
+  .nav button {
+    gap: 0;
+    font-size: 14px;
+  }
+  .nav em {
+    width: 36px;
+    height: 36px;
+    font-size: 27px;
+  }
+  .nav button:first-child em {
+    font-size: 34px;
+  }
+}
+/* wide screens: words and buttons on the left, the boy on the right */
+@media (min-aspect-ratio: 1/1) {
+  .today-top,
+  .today-foot {
+    right: 44%;
+  }
+  .today-top {
+    top: 17vh;
+  }
+  .logo {
+    font-size: min(6vw, 11vh);
+  }
+  .motto {
+    font-size: 24px;
+  }
+  .bubble {
+    left: auto;
+    right: 34%;
+    top: 38%;
+  }
+  .is-blooming .caption {
+    width: min(560px, 90vw);
+  }
+  .landing {
+    --down: 640px;
+  }
+}
+/* phones held sideways */
+@media (max-height: 460px) and (min-aspect-ratio: 1/1) {
+  .today-top {
+    top: 74px;
+    grid-auto-flow: column;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+  }
+  .logo {
+    font-size: 36px;
+  }
+  .motto {
+    font-size: 15px;
+    max-width: 215px;
+  }
+  .days {
+    min-height: 48px;
+    padding: 3px 16px 1px 13px;
+    font-size: 16px;
+  }
+  .days strong {
+    font-size: 36px;
+  }
+  .bubble {
+    width: 112px;
+    padding: 6px 8px 4px;
+    font-size: 16px;
+  }
+  .today-foot {
+    gap: 14px;
+    padding-bottom: 12px;
+  }
+  .bye {
+    padding: 4px 18px 2px;
+    font-size: 19px;
+  }
+  .big-play {
+    grid-template-columns: minmax(0, 1fr) 74px;
+    width: min(400px, 100%);
+    min-height: 104px;
+    padding: 8px 14px 6px;
+    border-radius: 28px;
+  }
+  .big-play img {
+    width: 128px;
+    height: 92px;
+    margin-top: -40px;
+  }
+  .big-go {
+    width: 74px;
+    height: 74px;
+    font-size: 46px;
+  }
+  .big-name {
+    padding-top: 2px;
+    font-size: 19px;
+  }
+  .big-play.is-again {
+    min-height: 72px;
+  }
+  .is-again img {
+    width: 88px;
+    height: 70px;
+    margin-top: -8px;
+  }
+  .nav {
+    width: min(400px, 100%);
+    padding: 3px 4px 1px;
+    border-radius: 20px;
+  }
+  .nav button {
+    grid-auto-flow: column;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    min-height: 48px;
+    text-align: left;
+    font-size: 13px;
+  }
+  .nav em {
+    width: 28px;
+    height: 34px;
+    font-size: 25px;
+  }
+  .nav button:first-child em {
+    font-size: 29px;
+  }
+}

@@ -25,7 +25,7 @@ vi.mock('./turn', () => ({
 
 const missed = async () => true
 const heard = async () => false
-const FIRST_TIME = ['start 2-line-hi 2-line now-you', 'quiet', 'mic']
+const FIRST_TIME = ['start hi/calm/2-line hi/calm/english/2-line hi/calm/now-you', 'quiet', 'mic']
 
 beforeEach(() => {
   stopCoach()
@@ -41,13 +41,13 @@ test('the mic opens only after the narrator is quiet', async () => {
 test('stuck once: the narrator helps, and the child tries again', async () => {
   turns.push(missed, heard)
   await coach(line)
-  expect(log).toEqual([...FIRST_TIME, 'start 2-stuck', 'quiet', 'start 2-line now-you', 'quiet', 'mic'])
+  expect(log).toEqual([...FIRST_TIME, 'start hi/calm/2-stuck', 'quiet', 'start hi/calm/english/2-line hi/calm/now-you', 'quiet', 'mic'])
 })
 
 test('stuck twice: they say it together, and the story goes on', async () => {
   turns.push(missed, missed)
   await coach(line)
-  expect(log.slice(-5)).toEqual(['start together', 'quiet', 'start 2-line', 'quiet', 'go on'])
+  expect(log.slice(-5)).toEqual(['start hi/calm/together', 'quiet', 'start hi/calm/english/2-line', 'quiet', 'go on'])
   expect(log.filter((entry) => entry === 'mic')).toHaveLength(2)
   expect(useGame.getState().aside).toBeNull()
 })
@@ -57,7 +57,7 @@ test('hearing the line again is not a miss', async () => {
   void coach(line)
   await vi.waitFor(() => expect(log).toContain('mic'))
   await hearLine(line)
-  expect(log).toContain('start 2-stuck')
+  expect(log).toContain('start hi/calm/2-stuck')
   expect(log).not.toContain('go on')
 })
 

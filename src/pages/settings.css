@@ -1,0 +1,77 @@
+.is-settings .column {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: inherit;
+}
+.is-settings .note {
+  margin-top: 16px;
+  text-align: center;
+  text-wrap: balance;
+}
+.is-settings .answer b,
+.is-settings .steps b {
+  font-weight: 600;
+}
+
+/* the flower */
+.is-settings .mic {
+  width: 100%;
+}
+.is-settings .marigold {
+  width: 144px;
+  height: 144px;
+  margin: -14px 0 -8px;
+}
+.is-settings .steps {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding-left: 24px;
+}
+.is-settings .steps li::marker {
+  font-weight: 800;
+  color: var(--geru);
+}
+@media (min-aspect-ratio: 1/1) {
+  .is-settings .mic {
+    grid-template-columns: 144px auto;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin-top: -9px;
+  }
+  .is-settings .marigold {
+    margin: -17px 0;
+  }
+}
+
+/* the rows */
+.is-settings .row .t {
+  flex: 1;
+}
+.is-settings .row::after {
+  content: '';
+  flex: none;
+  width: 11px;
+  height: 11px;
+  margin: 0 8px;
+  border: solid var(--geru);
+  border-width: 3px 3px 0 0;
+  border-radius: 2px;
+  transform: rotate(45deg);
+  transition: transform 0.2s;
+}
+.is-settings .row[aria-expanded='false']::after {
+  transform: translateY(-3px) rotate(135deg);
+}
+.is-settings .row[aria-expanded='true']::after {
+  transform: translateY(3px) rotate(-45deg);
+}
+.is-settings .answer {
+  display: grid;
+  gap: 10px;
+  padding: 2px 8px 16px 61px; /* under the words of its row */
+}
+.is-settings .answer + .row {
+  border-top: 2px solid var(--lime2);
+}

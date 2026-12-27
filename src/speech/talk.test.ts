@@ -25,7 +25,7 @@ vi.mock('../voices', () => ({
 vi.mock('./turn', () => ({
   endTurn: () => {},
   skipTurn: () => log.push('he believes'),
-  takeFreeTurn: async (_patience: object, onWords: (words: string, isFinal: boolean) => void) => {
+  takeFreeTurn: async (onWords: (words: string, isFinal: boolean) => void) => {
     log.push('mic')
     for (const [words, isFinal, ms] of early.heard.splice(0)) {
       onWords(words, isFinal)
@@ -37,7 +37,7 @@ vi.mock('./turn', () => ({
   },
 }))
 
-const made = (en: string, believes = false): Answer => ({ believes, made: { en, hi: 'हिंदी', voice: `new:${en}` } })
+const made = (en: string, believes = false): Answer => ({ believes, made: { en, meaning: 'हिंदी', voice: `new:${en}` } })
 const asked: { said: string; asked: string; turn: number }[] = []
 
 /** A pretend server that gives these answers in order. */
@@ -49,7 +49,7 @@ function serverSays(...answers: Answer[]) {
   })
 }
 
-const FIRST_TIME = ['5-tell-hi now-you', 'mic']
+const FIRST_TIME = ['hi/calm/now-you', 'mic']
 
 beforeEach(() => {
   stopCoach()
@@ -71,8 +71,8 @@ test('two turns in their own words win him over', async () => {
     '', 'mic', 'new:It is near your sheep!', 'he believes',
   ])
   expect(asked).toEqual([
-    { said: 'wolf come', asked: 'You again? Is it another joke?', turn: 1 },
-    { said: 'he near sheep', asked: 'The wolf is here? Where?', turn: 2 },
+    { said: 'wolf come', asked: 'You again? Is it another joke?', turn: 1, language: 'hi' },
+    { said: 'he near sheep', asked: 'The wolf is here? Where?', turn: 2, language: 'hi' },
   ])
   expect(useGame.getState()).toMatchObject({ aside: null, talk: { answers: 2, helpline: false } })
 })
@@ -91,7 +91,7 @@ test('quiet once: the narrator gives them something to say. It is not a turn', a
   turns.push('', 'the wolf is here')
   serverSays(made('The wolf is here!', true))
   await talk(story)
-  expect(log.slice(2, 5)).toEqual(['5-stuck', '5-line now-you', 'mic'])
+  expect(log.slice(2, 5)).toEqual(['hi/calm/5-stuck', 'hi/calm/english/5-line hi/calm/now-you', 'mic'])
   expect(asked[0].turn).toBe(1)
 })
 
@@ -99,7 +99,7 @@ test('quiet twice: they say it together and he believes, without the server', as
   turns.push('', '')
   serverSays()
   await talk(story)
-  expect(log.slice(-4)).toEqual(['mic', 'together', '5-line', 'he believes'])
+  expect(log.slice(-4)).toEqual(['mic', 'hi/calm/together', 'hi/calm/english/5-line', 'he believes'])
   expect(asked).toEqual([])
 })
 
@@ -114,7 +114,7 @@ test('a child in real trouble hears him in both languages, and the phone numbers
   turns.push('my uncle hits me')
   serverSays({ believes: true, recorded: ['soundsHard'] })
   await talk(story)
-  expect(log.slice(2)).toEqual(['5-hard', '5-hard-hi', 'he believes'])
+  expect(log.slice(2)).toEqual(['5-hard', 'hi/5-hard', 'he believes'])
   expect(useGame.getState().talk.helpline).toBe(true)
 })
 
@@ -144,7 +144,7 @@ test('hearing him again repeats his last words, and is not a new turn', async ()
   await vi.waitFor(() => expect(log.filter((entry) => entry === 'mic')).toHaveLength(2))
   turns.push('here')
   await hearDadaJi(story)
-  expect(log).toContain('new:Where is it? now-you')
+  expect(log).toContain('new:Where is it? hi/calm/now-you')
   expect(asked.map(({ turn }) => turn)).toEqual([1, 2])
 })
 

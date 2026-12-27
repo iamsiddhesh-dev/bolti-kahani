@@ -11,5 +11,5 @@ export const morning: Scene = {
   Screen: StoryScreen,
   stage: stageMorning,
   shoot: shootMorning,
-  story: { number: 1, line, captions, times: T, beatAt, playSounds: playMorningSounds },
+  story: { number: 1, line, captions, hurries: true, times: T, beatAt, playSounds: playMorningSounds },
 }

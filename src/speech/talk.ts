@@ -1,20 +1,19 @@
 import type { Answer, Recorded } from '../../server/villager'
-import type { FreeTalk, Words } from '../scenes/scene'
+import { pickedLanguage } from '../progress'
+import { lineVoice, meaningOf, narrated, type FreeTalk, type Words } from '../scenes/scene'
 import { soundIsBack } from '../sound'
 import { useGame, type Talk } from '../store'
 import { openVoice, say, voicesDone, type Voice } from '../voices'
 import { newRun, NOW_YOU, stopCoach, TOGETHER } from './coach'
 import { skipTurn, takeFreeTurn } from './turn'
 
-/** Shorter than for a line, so he answers sooner. */
-const PATIENCE = { quietMs: 1_000, longestMs: 16_000 }
 /** "Hmm" takes a second. If his answer comes this soon after the mic shuts, it is better to wait for it. */
 const HMM_AFTER_MS = 500
 const GIVE_UP_MS = 5_000
 const MOST_LETTERS = 300
 
 type Spoken = { words: Words; voice: Voice }
-const ready = (words: Words): Spoken => ({ words, voice: words.voice })
+const ready = (words: Words): Spoken => ({ words, voice: narrated(words) })
 
 let turn = 1
 let silences = 0
@@ -30,11 +29,11 @@ export async function talk(story: FreeTalk) {
   last = [ready(story.opening)]
   const isOver = newRun()
   await voicesDone()
-  if (!isOver()) await childSpeaks(story, [story.hindiVoice, NOW_YOU])
+  if (!isOver()) await childSpeaks(story, [narrated(NOW_YOU)])
 }
 
 /** The child wants to hear what Dada ji said last. */
-export const hearDadaJi = (story: FreeTalk) => childSpeaks(story, [...last.map(({ voice }) => voice), NOW_YOU])
+export const hearDadaJi = (story: FreeTalk) => childSpeaks(story, [...last.map(({ voice }) => voice), narrated(NOW_YOU)])
 
 async function childSpeaks(story: FreeTalk, first: Voice[]): Promise<void> {
   stopCoach()
@@ -43,9 +42,9 @@ async function childSpeaks(story: FreeTalk, first: Voice[]): Promise<void> {
   useGame.setState({ mic: 'off', said: false, help: false })
   await say(...first)
   if (isOver()) return
-  const asked = last.map(({ words }) => words.en).join(' ')
+  const asked = last.map(({ words }) => words.en).join(' ').replace(/[“”]/g, '')
   const thought = thinkAhead(asked, turn)
-  const said = await takeFreeTurn(PATIENCE, thought.hear)
+  const said = await takeFreeTurn(thought.hear)
   const answering = thought.finish(isOver() ? undefined : said)
   if (isOver() || said === undefined) return
   if (!said) return helpThem(story, isOver)
@@ -61,7 +60,7 @@ async function childSpeaks(story: FreeTalk, first: Voice[]): Promise<void> {
 
   last =
     'made' in answer
-      ? [{ words: { voice: '', en: answer.made.en, hi: answer.made.hi }, voice: openVoice(answer.made.voice) }]
+      ? [{ words: { voice: '', en: answer.made.en, meaning: answer.made.meaning }, voice: openVoice(answer.made.voice) }]
       : answer.recorded.flatMap((name) => story.recorded[name]).map(ready)
   const { answers, helpline } = useGame.getState().talk
   const inTrouble = 'recorded' in answer && answer.recorded.includes('soundsHard')
@@ -77,7 +76,12 @@ async function childSpeaks(story: FreeTalk, first: Voice[]): Promise<void> {
   return childSpeaks(story, [])
 }
 
-const quoted = ({ voice, en, hi }: Words): Words => ({ voice, en: `“${en}”`, hi: `“${hi}”` })
+const quoted = (words: Words): Words => ({
+  voice: words.voice,
+  told: words.told,
+  en: `“${words.en}”`,
+  meaning: `“${meaningOf(words, pickedLanguage())}”`,
+})
 
 /** Quiet once: something they can say. Quiet twice: they say it together, and he believes them. */
 async function helpThem(story: FreeTalk, isOver: () => boolean) {
@@ -85,14 +89,14 @@ async function helpThem(story: FreeTalk, isOver: () => boolean) {
   const isFirst = silences === 1
   const kind = isFirst ? story.stuck : TOGETHER
   useGame.setState({ aside: kind, mic: 'off' })
-  await say(kind.voice)
+  await say(narrated(kind))
   if (isOver()) return
   setTalk({ hint: story.line })
   useGame.setState({ aside: null })
-  if (isFirst) return childSpeaks(story, [story.line.voice, NOW_YOU])
+  if (isFirst) return childSpeaks(story, [lineVoice(story.line), narrated(NOW_YOU)])
 
   useGame.setState({ mic: 'together' })
-  await say(story.line.voice)
+  await say(lineVoice(story.line))
   if (!isOver()) believe()
 }
 
@@ -143,7 +147,7 @@ async function askDadaJi(said: string, asked: string, turn: number, stopped: Abo
     const response = await fetch('/villager', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ said: said.slice(0, MOST_LETTERS), asked: asked.slice(0, MOST_LETTERS), turn }),
+      body: JSON.stringify({ said: said.slice(0, MOST_LETTERS), asked: asked.slice(0, MOST_LETTERS), turn, language: pickedLanguage() }),
       signal: AbortSignal.any([stopped, AbortSignal.timeout(GIVE_UP_MS)]),
     })
     if (!response.ok) throw new Error(`${response.status}`)

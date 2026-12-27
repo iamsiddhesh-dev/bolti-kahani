@@ -1,18 +1,19 @@
 import { bell, dholHigh, dholLow, hiss, note } from '../../sound'
 import { say } from '../../voices'
+import { narrated } from '../scene'
 import { T } from './timeline'
 import { captions } from './words'
 
 const TIMED: { at: number; play: () => void }[] = [
-  { at: 0.4, play: () => void say(captions.start.voice) },
+  { at: 0.4, play: () => void say(narrated(captions.start)) },
   // He slides to a stop.
   { at: T.stop - 0.25, play: () => hiss({ from: 900, to: 300, length: 0.4, volume: 0.22 }) },
-  { at: T.again, play: () => void say(captions.again.voice) },
-  { at: T.tell, play: () => void say(captions.tell.voice) },
-  { at: T.believe, play: () => void say(captions.believe.voice) },
-  { at: T.go, play: () => void say(captions.go.voice) },
+  { at: T.again, play: () => void say(narrated(captions.again)) },
+  { at: T.tell, play: () => void say(narrated(captions.tell)) },
+  { at: T.believe, play: () => void say(narrated(captions.believe)) },
+  { at: T.go, play: () => void say(narrated(captions.go)) },
   { at: T.go + 1.4, play: () => note({ from: 392, to: 784, length: 0.35, volume: 0.14 }, 'triangle') },
-  { at: T.done, play: () => void say(captions.done.voice) },
+  { at: T.done, play: () => void say(narrated(captions.done)) },
   { at: T.done + 0.1, play: () => [659, 784, 1047].forEach((pitch, i) => bell(pitch, 0.13, i * 0.1)) },
 ]
 

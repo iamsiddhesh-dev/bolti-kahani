@@ -1,5 +1,6 @@
 import { useGame } from '../store'
 import { CloseIcon, HelpIcon, HomeIcon, NextIcon, SpeakerIcon } from './icons'
+import { T } from './kit'
 
 const SCENES = 6
 
@@ -17,7 +18,7 @@ function Garland({ scene }: { scene: number }) {
 type Props = { scene: number; onHome: () => void; onGoOn: () => void; onHearAgain?: () => void }
 
 export function TopBar({ scene, onHome, onGoOn, onHearAgain }: Props) {
-  const { help, hindi } = useGame()
+  const help = useGame((game) => game.help)
   const showHelp = (open: boolean) => useGame.setState({ help: open })
   return (
     <header className="top">
@@ -33,19 +34,9 @@ export function TopBar({ scene, onHome, onGoOn, onHearAgain }: Props) {
           {onHearAgain && (
             <button onClick={onHearAgain}>
               <SpeakerIcon />
-              <span>
-                <b>Hear it again</b>
-                <i lang="hi">फिर से सुनो</i>
-              </span>
+              <T en="Hear it again" />
             </button>
           )}
-          <button onClick={() => useGame.setState({ hindi: !hindi })}>
-            <em lang="hi">अ</em>
-            <span>
-              <b>Hindi help</b>
-              <i lang="hi">हिंदी में देखो</i>
-            </span>
-          </button>
           <button
             onClick={() => {
               showHelp(false)
@@ -53,10 +44,7 @@ export function TopBar({ scene, onHome, onGoOn, onHearAgain }: Props) {
             }}
           >
             <NextIcon />
-            <span>
-              <b>Mic not working? Go on</b>
-              <i lang="hi">माइक नहीं चल रहा? आगे बढ़ो</i>
-            </span>
+            <T en="Mic not working? Go on" />
           </button>
         </div>
       )}

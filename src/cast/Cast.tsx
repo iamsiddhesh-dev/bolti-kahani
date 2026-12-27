@@ -2,8 +2,9 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Group, type Sprite } from 'three'
 import { FIRST, SCENES, storyOf, type Screen } from '../scenes'
-import { voicesIn, voicesOf } from '../scenes/scene'
-import { COACH_VOICES } from '../speech/coach'
+import { narrated, voicesIn } from '../scenes/scene'
+import { coachVoices } from '../speech/coach'
+import { useLanguage, useProgress } from '../progress'
 import { useGame } from '../store'
 import { loadVoices } from '../voices'
 import { gatherCompany, type Actors } from './company'
@@ -20,7 +21,7 @@ function build() {
 }
 
 /** Only the very first words must be here before play. These come next, on the first screen. */
-const loadFirstScene = () => loadVoices([...voicesIn(storyOf(FIRST)), ...COACH_VOICES])
+const loadFirstScene = () => loadVoices([...voicesIn(storyOf(FIRST)), ...coachVoices()])
 
 /** Everyone who moves. The scene on screen decides what they do. */
 export function Cast() {
@@ -28,18 +29,23 @@ export function Cast() {
   const cast = useMemo(() => (loaded ? build() : undefined), [loaded])
   const { gl, scene, camera } = useThree()
   const isPlaying = useGame((game) => game.screen !== 'home')
+  const language = useLanguage()
+  const narrator = useProgress((progress) => progress.narrator)
   const lastScreen = useRef<Screen>(undefined)
 
   useEffect(() => {
     // The flying words are painted in this font, so it must be here first.
     const font = document.fonts.load("800 40px 'Baloo 2'", 'Wolf!')
     const { captions, beatAt } = storyOf(FIRST)!
-    const voices = loadVoices(voicesOf(captions[beatAt(0)]))
+    const voices = loadVoices([narrated(captions[beatAt(0)])])
     void Promise.all([loadModels(), font, voices]).then(() => {
       setLoaded(true)
-      void loadFirstScene()
     })
   }, [])
+
+  useEffect(() => {
+    if (loaded) void loadFirstScene()
+  }, [loaded, language, narrator])
 
   useEffect(() => {
     if (!cast) return

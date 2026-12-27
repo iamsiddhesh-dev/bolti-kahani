@@ -14,6 +14,9 @@
   },
   "dependencies": {
     "@fontsource/baloo-2": "^5.3.1",
+    "@fontsource/baloo-bhai-2": "^6.0.1",
+    "@fontsource/baloo-da-2": "^6.0.1",
+    "@fontsource/baloo-thambi-2": "^6.0.1",
     "@react-three/fiber": "^9.8.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

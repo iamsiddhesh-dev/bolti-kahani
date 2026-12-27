@@ -1,0 +1,249 @@
+/* One big card, so this page has one column and nothing to scroll. */
+.is-howto .page-body {
+  flex-flow: column;
+  align-items: center;
+  justify-content: safe center;
+}
+.is-howto .panel {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 540px;
+  text-align: center;
+}
+.is-howto .panel h2 {
+  margin: 0 50px;
+  font-size: 25px;
+  text-wrap: balance;
+}
+.is-howto .hear {
+  top: 14px;
+  margin: 0;
+}
+.is-howto .garland {
+  width: auto;
+  gap: 16px;
+}
+.howto-show {
+  flex: 1;
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+/* listen: under the story is the big speaker its voice comes from */
+.howto-1 .howto-show {
+  margin-bottom: 128px;
+}
+.howto-1 .howto-show img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.howto-1 .hear {
+  top: auto;
+  right: auto;
+  left: calc(50% - 50px);
+  bottom: 24px;
+  width: 100px;
+  height: 100px;
+  font-size: 58px;
+  box-shadow: 0 5px 0 var(--geru);
+}
+.howto-1 .hear::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 5px solid var(--marigold);
+  border-radius: 50%;
+  animation: ring 1.7s ease-out infinite;
+}
+
+/* the line, as the story shows it */
+.is-howto .line {
+  display: block;
+  font-size: 50px;
+}
+.is-howto .line b {
+  display: flex;
+  justify-content: center;
+  gap: 0.28em;
+}
+.is-howto .line i {
+  margin-top: 6px;
+  font-size: 20px;
+  letter-spacing: 0;
+}
+.howto-turn {
+  display: grid;
+  justify-items: center;
+  gap: 40px;
+}
+
+/* the sheep come when the words are said */
+.howto-hill {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  margin-top: 18px;
+  padding: 0 26px 14px;
+  border-radius: 0 0 50% 50% / 0 0 26px 26px;
+  background: linear-gradient(transparent 68%, var(--leaf) 68.5%);
+}
+.howto-hill img {
+  width: 96px;
+  margin: 0 -6px;
+  opacity: 0;
+  translate: -40px 0;
+  filter: drop-shadow(0 4px 3px rgba(40, 10, 20, 0.3));
+}
+.howto-hill img:nth-child(2) {
+  width: 118px;
+}
+.is-done .howto-hill img {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 0.2s,
+    translate 0.7s ease-out;
+  animation: howto-trot 0.26s ease-out 3;
+}
+.is-done .howto-hill img:nth-child(2) {
+  transition-delay: 0.14s;
+  animation-delay: 0.14s;
+}
+.is-done .howto-hill img:nth-child(1) {
+  transition-delay: 0.28s;
+  animation-delay: 0.28s;
+}
+.howto-daily {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding-top: 10px;
+  border-top: 2px solid var(--lime2);
+  text-align: left;
+  font-size: 17px;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.howto-daily svg {
+  flex: none;
+  font-size: 44px;
+}
+
+
+/* small tall phones, the size most cheap phones show */
+@media (max-aspect-ratio: 1/1) and (max-height: 740px) {
+  .is-howto .panel h2 {
+    font-size: 22px;
+  }
+  .is-howto .page-body {
+    gap: 16px;
+  }
+  .howto-1 .howto-show {
+    margin-bottom: 104px;
+  }
+  .howto-1 .hear {
+    left: calc(50% - 42px);
+    bottom: 18px;
+    width: 84px;
+    height: 84px;
+    font-size: 48px;
+  }
+  .howto-turn {
+    gap: 30px;
+  }
+  .howto-hill {
+    margin-top: 10px;
+  }
+  .howto-hill img {
+    width: 80px;
+  }
+  .howto-hill img:nth-child(2) {
+    width: 98px;
+  }
+}
+/* wide screens */
+@media (min-aspect-ratio: 1/1) {
+  .is-howto .page-body > * {
+    width: min(520px, 100%);
+  }
+  .is-howto .page-body > .garland {
+    width: auto;
+  }
+}
+/* phones held sideways: the card on the left, the buttons on the right */
+@media (max-height: 460px) and (min-aspect-ratio: 1/1) {
+  .is-howto .page-body {
+    display: grid;
+    grid-template: 1fr 1fr / minmax(0, 1fr) 250px;
+    gap: 14px 22px;
+    max-width: 860px;
+  }
+  .is-howto .page-body > .panel {
+    grid-row: 1 / 3;
+    width: 100%;
+    height: 100%;
+  }
+  .is-howto .page-body > .garland {
+    align-self: end;
+    justify-self: center;
+  }
+  .is-howto .page-body > .foot {
+    align-self: start;
+    flex-direction: column-reverse;
+    width: 100%;
+  }
+  .is-howto .foot .main {
+    flex: none;
+    width: 100%;
+  }
+  .howto-1 .howto-show {
+    margin: 0 120px 0 0;
+  }
+  .howto-1 .hear {
+    left: auto;
+    right: 40px;
+    bottom: 60px;
+  }
+  .is-howto .line {
+    font-size: 44px;
+  }
+  .howto-turn,
+  .howto-coming {
+    display: grid;
+    grid-auto-flow: column;
+    align-items: center;
+    gap: 44px;
+  }
+  .howto-coming {
+    gap: 14px;
+  }
+  .howto-hill {
+    margin-top: 0;
+    padding: 0 16px 10px;
+  }
+  .howto-hill img {
+    width: 72px;
+  }
+  .howto-hill img:nth-child(2) {
+    width: 90px;
+  }
+  .howto-daily {
+    padding-top: 4px;
+    font-size: 15px;
+  }
+  .howto-daily svg {
+    font-size: 30px;
+  }
+}
+
+@keyframes howto-trot {
+  50% {
+    transform: translateY(-14px);
+  }
+}

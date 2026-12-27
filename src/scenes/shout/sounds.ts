@@ -1,15 +1,16 @@
 import { bell, dholHigh, dholLow, hiss, note } from '../../sound'
 import { say } from '../../voices'
+import { narrated } from '../scene'
 import { T } from './timeline'
 import { captions, laugh } from './words'
 
 const TIMED: { at: number; play: () => void }[] = [
-  { at: 0.6, play: () => void say(captions.intro.voice) },
+  { at: 0.6, play: () => void say(narrated(captions.intro)) },
   { at: 2.6, play: () => hiss({ from: 700, to: 260, length: 0.9, volume: 0.1 }) }, // he sighs
   { at: T.idea, play: () => [659, 880, 1175].forEach((pitch, i) => bell(pitch, 0.13, i * 0.09)) },
-  { at: T.idea + 0.7, play: () => void say(captions.idea.voice) },
-  { at: T.run + 0.5, play: () => void say(captions.coming.voice) },
-  { at: T.wolf + 0.2, play: () => void say(captions.wolf.voice) },
+  { at: T.idea + 0.7, play: () => void say(narrated(captions.idea)) },
+  { at: T.run + 0.5, play: () => void say(narrated(captions.coming)) },
+  { at: T.wolf + 0.2, play: () => void say(narrated(captions.wolf)) },
   { at: T.follow, play: () => hiss({ from: 500, to: 1900, length: 1.1, volume: 0.3 }) },
   {
     at: T.village + 0.15, // the villagers jump

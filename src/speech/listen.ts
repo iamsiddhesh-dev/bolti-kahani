@@ -1,7 +1,7 @@
 import { micClosed } from '../sound'
+import type { Patience } from './patience'
 
 const SAMPLE_RATE = 16_000
-const MAX_LISTEN_MS = 10_000
 const LAST_WORDS_MS = 6_000 // words once came 5 seconds late
 
 type SarvamEvent = {
@@ -11,15 +11,6 @@ type SarvamEvent = {
   message?: string
   is_fatal?: boolean
 }
-
-/** How long to wait for the child. */
-export type Patience = {
-  /** The mic closes after this much quiet. */
-  quietMs: number
-  /** Someone who is already talking may go on until this. */
-  longestMs: number
-}
-const FOR_A_LINE: Patience = { quietMs: 3_000, longestMs: MAX_LISTEN_MS }
 
 type Handlers = {
   onListening: () => void
@@ -49,7 +40,7 @@ export async function askForMic() {
 }
 
 /** Opens the mic and streams it until the child goes quiet, or stop() is called. */
-export function listen(handlers: Handlers, { quietMs, longestMs } = FOR_A_LINE) {
+export function listen(handlers: Handlers, { startMs, quietMs, longestMs }: Patience) {
   let stopped = false
   let endStream = () => {}
 
@@ -94,7 +85,7 @@ export function listen(handlers: Handlers, { quietMs, longestMs } = FOR_A_LINE) 
           switch (message.event) {
             case 'session.begin':
               source.connect(worklet)
-              timers.push(window.setTimeout(() => hasVoice || endStream(), MAX_LISTEN_MS))
+              timers.push(window.setTimeout(() => hasVoice || endStream(), startMs))
               timers.push(window.setTimeout(endStream, longestMs))
               if (!stopped) handlers.onListening()
               break
