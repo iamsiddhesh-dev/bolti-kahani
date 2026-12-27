@@ -78,29 +78,24 @@ function lookBehindTree(villager: Rig, t: number) {
   villager.turnHead(Math.sin(t * 6) * 0.3, 0)
 }
 
-/** "It was a joke." Jaws drop, and they lean back. Then hands go to hips. */
+/** "It was a joke." Mouths open, and they lean back a little. Then hands go to hips. */
 function beCross(villager: Rig, i: number, t: number, now: number) {
   const late = (i * 0.37) % 0.35
   const gasp = smooth(T.gasp + late * 0.5, T.gasp + 0.15 + late * 0.5, t) * (1 - smooth(T.ran - 0.2, T.ran + 0.2, t))
-  villager.root.position.y += Math.sin(clamp((t - T.gasp - late * 0.5) / 0.28) * Math.PI) * 0.13
-  villager.bend(-0.16 * gasp)
+  villager.bend(-0.1 * gasp)
 
   const cross = smooth(T.ran - 0.1 + late, T.ran + 0.4 + late, t) * (1 - smooth(T.leave, T.leave + 0.5, t))
   if (i === DADA_JI) {
-    // He throws his hands up as he talks.
+    // He opens his free hand as he talks: why?
     const talking = cross * (1 - smooth(T.tea - 0.4, T.tea, t))
-    for (const side of [1, -1]) {
-      const shake = Math.sin(now * 6 + side) * 0.08
-      const up = new Vector3(side * 0.48, 1.42 + shake, 0.32)
-      villager.reach(side > 0 ? 'ArmL' : 'ArmR', up, new Vector3(side * 0.9, 0.7, 0), talking)
-    }
-    villager.bend(0.12 * talking)
-    handsOnHips(villager, cross - talking)
+    const open = new Vector3(0.36, 1.14 + Math.sin(now * 2) * 0.03, 0.34)
+    villager.reach('ArmL', open, new Vector3(0.9, 0.7, 0), talking)
+    villager.bend(0.08 * talking)
   } else if (i % 3 !== 2) {
     handsOnHips(villager, cross)
   }
   const speaking = i === DADA_JI ? t < T.tea : i === AUNTY && t > T.tea
-  villager.turnHead(Math.sin(now * (speaking ? 4.5 : 2.6) + i) * 0.2 * cross, 0.05 * cross)
+  villager.turnHead(Math.sin(now * (speaking ? 2.2 : 1.1) + i) * (speaking ? 0.12 : 0.07) * cross, 0.05 * cross)
   return gasp
 }
 
@@ -116,13 +111,13 @@ export function moveVillagers(company: Company, t: number, now: number, dt: numb
     const gasp = beCross(villager, i, t, now)
 
     const leaving = smooth(T.leave + 0.6, T.leave + 1, t)
-    villager.turnHead(Math.sin(now * 5 + i * 1.7) * 0.32 * leaving, 0.12 * leaving)
+    villager.turnHead(Math.sin(now * 2.2 + i * 1.7) * 0.14 * leaving, 0.12 * leaving)
 
     const talks =
       (i === DADA_JI && (isTalking(T.ask + 0.1, 1.8) || isTalking(T.ran, 4))) ||
       (i === AUNTY && isTalking(T.tea, 1.9))
     const chatter = 0.2 + Math.abs(Math.sin(now * 11) * Math.sin(now * 4.3 + 1)) * 0.6
-    company.faces[i].openMouth(talks ? chatter : gasp * 1.7)
+    company.faces[i].openMouth(talks ? chatter : gasp)
     company.faces[i].shutEyes((now + i * 0.7) % 3.9 < 0.13)
   })
 }

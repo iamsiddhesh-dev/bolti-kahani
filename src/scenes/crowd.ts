@@ -1,5 +1,7 @@
 import { Vector3 } from 'three'
 import type { Rig } from '../cast/rig'
+import { clamp, smooth } from '../math'
+import { SIDES } from './callOut'
 
 /** Where each villager stands on the hill, in a half circle in front of the boy. */
 export const CROWD_SPOTS = [
@@ -24,6 +26,19 @@ export const angleTo = (x: number, z: number) => Math.atan2(x, z)
 /** Keeps the villagers side by side on the path, and out of step. */
 export const laneOf = (i: number) => ((i % 3) - 1) * 0.95 + Math.sin(i * 7) * 0.18
 export const clipOffset = (i: number) => (i * 0.23) % 1
+
+/** One slow nod. `since` is the time since it starts, in seconds. */
+export const nod = (person: Rig, since: number) => person.turnHead(0, Math.sin(clamp(since / 0.7) * Math.PI) * 0.22)
+
+/** The hands meet once in front of the chest, stay together a moment and go down again. */
+export function clapOnce(person: Rig, since: number) {
+  const size = person.person.height ?? 1
+  const raised = smooth(0, 0.35, since) * (1 - smooth(1.5, 2, since))
+  const apart = 0.2 * (1 - smooth(0.35, 0.55, since))
+  for (const { arm, side } of SIDES) {
+    person.reach(arm, new Vector3(side * (0.03 + apart), 1.22 * size, 0.3), new Vector3(side * 1.1, 0.7, 0), raised)
+  }
+}
 
 export function handsOnHips(villager: Rig, amount: number) {
   const height = villager.person.height ?? 1
