@@ -143,6 +143,7 @@ export const te: Translations = {
   // settings
   Language: 'భాష',
   'Listen in your language. Speak in English!': 'మీ భాషలో వినండి. ఇంగ్లీషులో మాట్లాడండి!',
+  'A question about the mic is coming. Please tap “Allow”!': 'ఇప్పుడు మైక్ గురించి ఒక ప్రశ్న వస్తుంది. “Allow” తాకండి!',
   'Try the mic': 'మైక్ పరీక్షించండి',
   'Please tap the flower': 'పువ్వును తాకండి',
   'Say “Hello!”': '“Hello!” అని చెప్పండి',

@@ -4,8 +4,9 @@ import { useProgress } from './progress'
 import type { Screen } from './scenes'
 import type { Words } from './scenes/scene'
 
-/** What the flower mic shows. It must always be true. 'next' is while the narrator says that it's the child's turn next. */
-export type Mic = 'off' | 'next' | 'ready' | 'speak' | 'hearing' | 'missed' | 'together' | 'done'
+/** What the flower mic shows. It must always be true. 'next' is while the narrator says that it's the child's turn next.
+ * 'blocked' is when we may not use the mic, or there is none, so nobody thinks the child was too quiet. */
+export type Mic = 'off' | 'next' | 'ready' | 'speak' | 'hearing' | 'missed' | 'blocked' | 'together' | 'done'
 
 /** The free talk with Dada ji. */
 export type Talk = {
@@ -27,6 +28,8 @@ type Game = {
   page: PageName
   /** Today's new flower is on its way to the tail of the kite. */
   blooming: boolean
+  /** The storyteller explains the browser's question about the mic. */
+  asking: boolean
   /** The big kite flies off, and the story starts. */
   leaving: boolean
   /** The part of the scene we are in. Every scene has its own, but 'line' and 'end' mean the same in all. */
@@ -47,6 +50,7 @@ export const useGame = create<Game>(() => ({
   screen: 'home',
   page: useProgress.getState().welcomed ? 'home' : 'open',
   blooming: false,
+  asking: false,
   leaving: false,
   beat: 'intro',
   aside: null,

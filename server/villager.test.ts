@@ -156,6 +156,25 @@ test.each([
   expect(calls[0].body.state.child_said).toBe(sent)
 })
 
+test.each(['ulf', 'Ulph', 'olff', 'Alfolf', 'wol', 'wulf', 'ulfs', 'volf', 'ulfinder'])('he never says "%s"', async (broken) => {
+  const said = await setup()
+  await said.say(`I saw the ${broken} jungle`)
+  expect(said.calls[0].body.state.child_said).toMatch(/^I saw the wolf( in the)? jungle$/i)
+  const doubts = await setup({ writes: [{ back: `The ${broken} is here?`, back_hindi: 'उल्फ़ आ गया?', ask: `Where is the ${broken}?`, ask_hindi: 'वुल्फ ने क्या किया?' }] })
+  const { made } = await doubts.say('help')
+  expect(made.en).toMatch(/^The wolf( in the)? is here\? Where is the wolf( in the)?\?$/i)
+  expect(made.meaning).toBe('भेड़िया आ गया? भेड़िये ने क्या किया?')
+  expect(doubts.calls.at(-1)?.body.text).toBe(made.en)
+  const helps = await setup({ chances: { wolf: 0.9, notEnglish: 0.9 }, writes: [{ ...HELP, say: `The ${broken} is here!` }] })
+  expect((await helps.say('aa gaya')).made.say).toMatch(/^The wolf( in the)? is here!$/i)
+})
+
+test('whole words that only look like a broken wolf stay', async () => {
+  const { calls, say } = await setup()
+  await say('wolves, golf, old, gulf, two wolfs, volleyball')
+  expect(calls[0].body.state.child_said).toBe('wolves, golf, old, gulf, two wolfs, volleyball')
+})
+
 test('mixed words count when the idea is in English', async () => {
   const { say } = await setup({ chances: { help: 0.9, notEnglish: 0.9 }, writes: [BIG] })
   expect(await say('wolf aaya please help', 2)).toMatchObject({ believes: true })
@@ -221,7 +240,7 @@ test.each([
 test('a sheep written down as a ship is a sheep, and an "ulf" is a wolf', async () => {
   const { say, calls } = await setup()
   await say('Dada ji, Ulf, ulph and olff near the Ships')
-  expect(calls[0].body.state.child_said).toBe('wolf, wolf and wolf near the sheep')
+  expect(calls[0].body.state.child_said).toBe('Wolf, wolf and wolf near the sheep')
 })
 
 test('a wolf that kills is still the story', async () => {

@@ -145,6 +145,7 @@ export const ta: Translations = {
   // settings
   Language: 'மொழி',
   'Listen in your language. Speak in English!': 'உங்கள் மொழியில் கேளுங்கள். ஆங்கிலத்தில் பேசுங்கள்!',
+  'A question about the mic is coming. Please tap “Allow”!': 'இப்போது மைக் பற்றி ஒரு கேள்வி வரும். “Allow” என்பதைத் தொடுங்கள்!',
   'Try the mic': 'மைக்கைச் சோதித்துப் பாருங்கள்',
   'Please tap the flower': 'பூவைத் தொடுங்கள்',
   'Say “Hello!”': '“Hello!” என்று சொல்லுங்கள்',

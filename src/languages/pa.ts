@@ -141,6 +141,7 @@ export const pa: Translations = {
   // settings
   Language: 'ਭਾਸ਼ਾ',
   'Listen in your language. Speak in English!': 'ਆਪਣੀ ਭਾਸ਼ਾ ਵਿੱਚ ਸੁਣੋ। ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਬੋਲੋ!',
+  'A question about the mic is coming. Please tap “Allow”!': 'ਹੁਣ ਮਾਈਕ ਬਾਰੇ ਪੁੱਛਿਆ ਜਾਵੇਗਾ। ਤੁਸੀਂ “Allow” ਦਬਾਓ ਜੀ!',
   'Try the mic': 'ਮਾਈਕ ਜਾਂਚੋ',
   'Please tap the flower': 'ਫੁੱਲ ਨੂੰ ਦਬਾਓ',
   'Say “Hello!”': '“Hello!” ਬੋਲੋ ਜੀ',

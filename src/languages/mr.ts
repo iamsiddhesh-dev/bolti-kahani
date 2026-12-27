@@ -141,6 +141,7 @@ export const mr: Translations = {
   // settings
   Language: 'भाषा',
   'Listen in your language. Speak in English!': 'तुमच्या भाषेत ऐका. इंग्रजीत बोला!',
+  'A question about the mic is coming. Please tap “Allow”!': 'आता माइकबद्दल विचारलं जाईल. तुम्ही “Allow” वर टॅप करा!',
   'Try the mic': 'माइक तपासा',
   'Please tap the flower': 'फुलावर टॅप करा',
   'Say “Hello!”': '“Hello!” म्हणा',

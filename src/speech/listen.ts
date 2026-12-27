@@ -24,10 +24,26 @@ type Handlers = {
 
 const openMic = () => navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1 } })
 
+/** We may not use the mic, or there is none. False if something else went wrong, like the network. */
+export const isMicOff = (problem: unknown) =>
+  problem instanceof DOMException && ['NotAllowedError', 'NotFoundError'].includes(problem.name)
+
 function closeMic(stream: MediaStream) {
   if (!stream.active) return
   stream.getTracks().forEach((track) => track.stop())
   micClosed()
+}
+
+let isAllowed = false
+
+/** False if the browser remembers the answer, yes or no. Some browsers can't tell, and then it will ask. */
+export async function micWillAsk() {
+  if (isAllowed) return false
+  try {
+    return (await navigator.permissions.query({ name: 'microphone' })).state === 'prompt'
+  } catch {
+    return true
+  }
 }
 
 /**
@@ -37,6 +53,7 @@ function closeMic(stream: MediaStream) {
 export async function askForMic() {
   try {
     closeMic(await openMic())
+    isAllowed = true
     return true
   } catch {
     return false
