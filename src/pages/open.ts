@@ -56,8 +56,8 @@ export async function pickLanguage(language: Language) {
 /** The story starts anyway if nobody answers the browser's question. It asks again when it is time to speak. */
 const MIC_ANSWER_MS = 8_000
 
-/** The words stay at least this long, also without sound. */
-const READ_MS = 3000
+/** As long as the storyteller needs to explain the mic question, also when there is no sound. */
+const EXPLAIN_MS = 5_000
 
 /** The big play button. Call it from a tap: browsers only allow sound and the mic after one. */
 export async function play() {
@@ -67,7 +67,7 @@ export async function play() {
   if (await micWillAsk()) {
     if (mine !== visit) return
     useGame.setState({ asking: true })
-    await Promise.all([say(narrated(MIC_QUESTION)), wait(READ_MS)])
+    await Promise.all([say(narrated(MIC_QUESTION)), wait(EXPLAIN_MS)])
     if (mine !== visit) return
   }
   const canHear = await Promise.race([askForMic(), wait(MIC_ANSWER_MS).then(() => true)])
@@ -90,6 +90,9 @@ export async function startStory() {
   useGame.setState({ page: 'home', blooming: false, leaving: false })
   startScene(FIRST)
 }
+
+/** The words stay at least this long, also without sound. */
+const READ_MS = 3000
 
 /** The story is over. The first one of a day opens a new flower. */
 export async function endStory() {

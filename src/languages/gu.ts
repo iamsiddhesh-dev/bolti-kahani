@@ -140,8 +140,7 @@ export const gu: Translations = {
   // settings
   Language: 'ભાષા',
   'Listen in your language. Speak in English!': 'તમારી ભાષામાં સાંભળો. અંગ્રેજીમાં બોલો!',
-  'The mic lets the story hear you. When it asks, please tap “Allow”!':
-    'માઇકથી વાર્તા તમને સાંભળી શકશે. પૂછે ત્યારે “Allow” દબાવો!',
+  'A question about the mic is coming. Please tap “Allow”!': 'હવે માઇક વિશે પૂછવામાં આવશે. તમે “Allow” દબાવો!',
   'Try the mic': 'માઇક તપાસો',
   'Please tap the flower': 'ફૂલ પર દબાવો',
   'Say “Hello!”': '“Hello!” બોલો',

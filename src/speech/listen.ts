@@ -30,8 +30,11 @@ function closeMic(stream: MediaStream) {
   micClosed()
 }
 
+let isAllowed = false
+
 /** False if the browser remembers the answer, yes or no. Some browsers can't tell, and then it will ask. */
 export async function micWillAsk() {
+  if (isAllowed) return false
   try {
     return (await navigator.permissions.query({ name: 'microphone' })).state === 'prompt'
   } catch {
@@ -46,6 +49,7 @@ export async function micWillAsk() {
 export async function askForMic() {
   try {
     closeMic(await openMic())
+    isAllowed = true
     return true
   } catch {
     return false
