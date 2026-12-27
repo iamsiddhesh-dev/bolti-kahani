@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from 'react'
 import type { English } from '../languages'
+import { monthName, weekLetters } from '../languages/months'
 import { dayName, garlandOf, garlandToday, longestGarland, useLanguage, useProgress } from '../progress'
 import { SCENES, storyOf, type Screen } from '../scenes'
 import { lineVoice, type Line } from '../scenes/scene'
@@ -96,16 +97,6 @@ function FirstFlower() {
     </>
   )
 }
-
-/** With our own digits everywhere, because the days below have them too. */
-const monthName = (language: string, month: Date) =>
-  new Intl.DateTimeFormat(`${language}-IN-u-nu-latn`, { month: 'long', year: 'numeric' }).format(month)
-
-const MONDAY = Date.UTC(2026, 11, 28)
-const weekLetters = (language: string) =>
-  Array.from({ length: 7 }, (_, i) =>
-    new Intl.DateTimeFormat(`${language}-IN`, { weekday: 'narrow', timeZone: 'UTC' }).format(MONDAY + i * 86_400_000),
-  )
 
 function Month() {
   const language = useLanguage()
