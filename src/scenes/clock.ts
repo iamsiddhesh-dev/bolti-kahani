@@ -2,7 +2,7 @@ import { skipTurn } from '../speech/turn'
 import { stopCoach } from '../speech/coach'
 import { NO_TALK, useGame, type Mic } from '../store'
 import { isTalking } from '../voices'
-import { sceneAfter, storyOf, type Screen } from '.'
+import { sceneAfter, storyOf, storyWith, type Screen } from '.'
 import type { Story } from './scene'
 
 /** Every move in a scene comes from this one clock, so nothing can drift apart. */
@@ -51,7 +51,10 @@ export function startScene(screen: Screen) {
   stopCoach()
   clock.t = 0
   const beat = storyOf(screen)?.beatAt(0) ?? 'intro'
-  useGame.setState({ screen, beat, mic: 'off', lit: [], said: false, talk: NO_TALK, help: false })
+  // The phone numbers stay until the story is over, so a grown-up has time to see them.
+  const { screen: last, talk } = useGame.getState()
+  const helpline = talk.helpline && storyWith(last) === storyWith(screen)
+  useGame.setState({ screen, beat, mic: 'off', lit: [], said: false, talk: { ...NO_TALK, helpline }, help: false })
 }
 
 /** For a child whose mic doesn't work. */
