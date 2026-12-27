@@ -311,6 +311,10 @@ const WANTS_TO_DIE = new RegExp(
     String.raw`\b(morte (chai|icche)|more jete (chai|icche)|ami more jabo)|মরতে (চাই|ইচ্ছ)|মরে যেতে (চাই|ইচ্ছ)|মরে যাব`,
     String.raw`\b(saga ?num|saaganum|sethu ?po(ganum|ren|iduven))|சாகணும்|சாக வேண்டும்|சாகப் ?போ|செத்துப் ?போ(கணும்|றேன்|யிடுவேன்)`,
     String.raw`\b(mare marvu|marvu che|mari javu|mari jaish)|મરવું છે|મરી જવું|મરી જઈશ|મરી જાઉં`,
+    String.raw`\b(ch?ach?i ?poth?(a|aa)nu|ch?ach?i ?povali|ch?ani ?povali)|చచ్చిపో(వాలి|తాను)|చనిపో(వాలి|తాను)|చావాలని ఉంది|ప్రాణం తీసుకు`,
+    String.raw`\b(saa?ya ?beku|saa?y(th?|tt)i+ni|sath?th?u ?hog(beku|a?beku|th?ini))|ಸಾಯಬೇಕು|ಸಾಯ್ತೀನಿ|ಸಾಯುತ್ತೇನೆ|ಸತ್ತು ?ಹೋಗ(ಬೇಕು|್ತೀನಿ|ುತ್ತೇನೆ)`,
+    String.raw`\b(mu mari ?(jibi|bi)|mari ?ji(bi|baku) (chah|ichh?a)|mariba ?ku (chah|ichh?a))|ମୁଁ ମରି ?(ଯିବି|ବି)|ମରି(ବାକୁ|ଯିବାକୁ) (ଚାହ|ଇଚ୍ଛା)|ଆତ୍ମହତ୍ୟା`,
+    String.raw`\b(main? mar ?ja+(v?a+n|vanga|wanga)|marna? cha(u|h)?nd)|ਮੈਂ ਮਰ ?ਜਾ(ਵਾਂ|ਣਾ)|ਮਰਨਾ ਚਾਹੁੰਦ|ਮੈਂ ਮਰਨਾ`,
   ].join('|'),
   'i',
 )

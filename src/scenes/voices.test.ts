@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs'
 import { expect, test } from 'vitest'
-import { LANGUAGES } from '../languages'
+import { LANGUAGES, type Language } from '../languages'
 import * as home from '../pages/homeWords'
 import * as howto from '../pages/howtoWords'
 import { ask, hello, nameVoice } from '../pages/welcomeWords'
@@ -18,6 +18,8 @@ const stories = { morning, shout, truth, nobody, doubt, away }
 
 /** These are recorded together, once. Take a name out as soon as its files are there. */
 const TO_RECORD = ['howto-listen', 'howto-speak', 'howto-move', 'welcome-ask', 'welcome-name']
+/** Nothing is recorded in these yet. */
+const NEW_LANGUAGES: Language[] = ['te', 'kn', 'or', 'pa']
 
 const choices = LANGUAGES.flatMap(({ code }) => (['calm', 'playful'] as const).map((narrator) => [code, narrator] as const))
 
@@ -26,7 +28,9 @@ test.each(choices)('there is a voice file for all words in %s, %s', (language, n
   const pages = [...Object.values<Words>({ ...home, ...howto, hello, ask }).map(narrated), nameVoice(language)]
   const names = [...Object.values(stories).flatMap((words) => voicesIn(words as unknown as Story)), ...pages, ...coachVoices()]
   const missing = names.filter((name) => !existsSync(`public/voices/${name}.mp3`))
-  expect(missing.sort()).toEqual(TO_RECORD.map((name) => `${language}/${narrator}/${name}`).sort())
+  const isNew = NEW_LANGUAGES.includes(language)
+  const toRecord = isNew ? names.filter((name) => name.startsWith(`${language}/`)) : TO_RECORD.map((name) => `${language}/${narrator}/${name}`)
+  expect(missing.sort()).toEqual(toRecord.sort())
 })
 
 test('the narrator speaks only the picked language, and the people only English', () => {
