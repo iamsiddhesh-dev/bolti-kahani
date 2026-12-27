@@ -5,7 +5,7 @@ import { voice } from '../../speech/voice'
 import { useGame } from '../../store'
 import { pointOnPath } from '../../world/ground'
 import { SIDES } from '../callOut'
-import { angleTo, turnTo } from '../crowd'
+import { angleTo, nod, turnTo } from '../crowd'
 import { BOY_STOPS, TO_BOY } from './spots'
 import { T } from './timeline'
 
@@ -59,9 +59,8 @@ export function makeBoy({ boy, face, dust }: Company) {
     hopes += ((isHoping ? 1 : 0) - hopes) * (1 - Math.exp(-dt * 6))
     boy.turnHead(Math.sin(now * 2.3) * 0.1 * talks, -0.3 + 0.12 * puffed)
     if (talks > 0.05) face.openMouth(talks * (0.12 + voice.level * 0.75))
-    root.position.y += talks * voice.level * 0.05
     for (const { arm, side } of SIDES) {
-      const swing = Math.sin(now * 6 + side) * (0.05 + voice.level * 0.1)
+      const swing = Math.sin(now * 3 + side) * (0.03 + voice.level * 0.06)
       const open = new Vector3(side * (0.3 + swing), (1.05 + voice.level * 0.35) * size + swing, 0.24)
       boy.reach(arm, open, new Vector3(side * 1.2, 0.5, -0.1), talks)
       const knee = new Vector3(side * 0.13, 0.62 * size, 0.24)
@@ -74,8 +73,9 @@ export function makeBoy({ boy, face, dust }: Company) {
 
     const joy = smooth(T.believe, T.believe + 0.15, t) * here
     if (joy <= 0) return
-    root.position.y += Math.abs(Math.sin(now * 7)) * 0.26 * joy
-    face.openMouth(0.6 * joy, 0.7)
-    for (const { arm, side } of SIDES) boy.reach(arm, new Vector3(side * 0.3, 1.5, 0.1), new Vector3(side, 1, 0), joy)
+    // They believe him! A big smile, a hand on his heart, and a nod.
+    face.openMouth(0.35 * joy, 0.9)
+    boy.reach('ArmR', new Vector3(0.02, 1.16 * size, 0.19), new Vector3(-1.1, 0.7, 0), joy)
+    nod(boy, t - T.believe - 0.9)
   }
 }

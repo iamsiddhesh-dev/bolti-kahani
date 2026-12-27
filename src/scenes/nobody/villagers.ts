@@ -51,8 +51,8 @@ export function makeVillagers({ villagers, faces }: Company) {
 
       // "No, no": Aunty looks at Uncle, shakes her head and waves it away.
       const no = i === AUNTY ? smooth(T.joke, T.joke + 0.2, t) * (1 - smooth(T.back - 0.1, T.back + 0.3, t)) : 0
-      villager.turnHead(no * (0.35 + Math.sin(now * 7) * 0.22), listens * -0.12)
-      const wave = new Vector3(-0.42 + Math.sin(now * 9) * 0.13, 1.42 * height, 0.38)
+      villager.turnHead(no * (0.35 + Math.sin(now * 4) * 0.16), listens * -0.12)
+      const wave = new Vector3(-0.42 + Math.sin(now * 4) * 0.08, 1.25 * height, 0.38)
       villager.reach('ArmR', wave, new Vector3(-0.8, 0.8, 0.1), no)
 
       cups.hold(villager, i, (1 - listens) * sipping(now, i))

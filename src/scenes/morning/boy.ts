@@ -58,11 +58,10 @@ export function moveBoy({ boy, face }: Company, t: number, now: number, dt: numb
     boy.reach('ArmR', new Vector3(-0.1, 1.3 * size, 0.6), new Vector3(-0.9, 0.4, 0.1), you)
     for (const { arm, side } of SIDES) {
       boy.reach(arm, new Vector3(side * 0.13, 0.85, 0.2), new Vector3(side * 1.3, 0.5, 0), speak)
-      const wide = new Vector3(side * 0.5, 1.45 * size + Math.sin(now * 5) * 0.03, 0.15)
+      const wide = new Vector3(side * 0.5, 1.45 * size + Math.sin(now * 2.5) * 0.03, 0.15)
       boy.reach(arm, wide, new Vector3(side, 0.2, -0.3), moves)
     }
     if (speak > 0.3) face.openMouth(0.4 + Math.abs(Math.sin(now * 9)) * 0.4)
-    root.position.y += moves * Math.abs(Math.sin(now * 5)) * 0.06
   }
 
   function callSheep() {
@@ -71,7 +70,7 @@ export function moveBoy({ boy, face }: Company, t: number, now: number, dt: numb
     const toLamb = angleTo(LAMB_BY_BOY.x - BOY_SPOT.x, LAMB_BY_BOY.z - BOY_SPOT.z)
     root.rotation.y = t > T.wake + 2.3 ? toLamb : TO_VILLAGE - (facesUs ? 0.42 : 0)
     const isGlad = t > T.after
-    boy.play(isGlad && t < T.wake + 2.5 ? 'Wave' : 'Idle', { fade: 0.3, speed: 1.3 })
+    boy.play(isGlad && t < T.wake + 2.5 ? 'Wave' : 'Idle', { fade: 0.3, speed: 1 })
     boy.update(dt)
 
     // A hand over his eyes: where did they go? Then he looks back at the child.
@@ -85,10 +84,9 @@ export function moveBoy({ boy, face }: Company, t: number, now: number, dt: numb
     // He is happy, and when the little one is there he pats its head.
     const pats = smooth(T.wake + 2.7, T.wake + 3.2, t)
     face.openMouth(0.5 - pats * 0.2, 0.9)
-    root.position.y += Math.abs(Math.sin(now * 6)) * 0.14 * (1 - pats)
     boy.bend(0.35 * pats)
     boy.turnHead(0, 0.15 * pats)
-    const head = new Vector3(-0.02, 0.58 + Math.sin(now * 7) * 0.035, 0.42)
+    const head = new Vector3(-0.02, 0.58 + Math.sin(now * 4) * 0.03, 0.42)
     boy.reach('ArmR', head, new Vector3(-0.8, 0.7, -0.1), pats)
   }
 

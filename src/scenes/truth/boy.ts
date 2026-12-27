@@ -27,9 +27,9 @@ export function moveBoy({ boy, face }: Company, t: number, now: number, dt: numb
   function laugh() {
     const laughing = 1 - smooth(T.stare + 0.4, T.stare + 0.9, t)
     if (laughing <= 0) return
-    const shake = Math.abs(Math.sin(now * 8.5)) * laughing
-    root.position.y += shake * 0.06
-    boy.turnHead(0, -0.2 * laughing + shake * 0.1)
+    const shake = Math.abs(Math.sin(now * 6)) * laughing
+    root.position.y += shake * 0.02
+    boy.turnHead(0, -0.2 * laughing + shake * 0.05)
     for (const { arm, side } of SIDES) {
       const belly = new Vector3(side * 0.08 * size, 1.1 * size, 0.17 * size)
       boy.reach(arm, belly, new Vector3(side * 1.1, 0.7, -0.2), laughing)
