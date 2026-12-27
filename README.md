@@ -1,71 +1,103 @@
 # Talking Tales
 
-A 3D story game that helps children speak English. The story only moves when they do.
+**A 3D story game where children in India learn to speak English by talking inside the story.** The story only moves when they speak.
 
-The child plays the boy in The Boy Who Cried Wolf. First a narrator tells them who the boy is and what to do. His sheep have gone too far, so the child calls "Come here!", and they all trot back, even the sleepy one. But the boy is bored, and he plans a trick. The narrator says the line, and then the child has to shout it: "Wolf! Wolf!" Each word lights up as it is heard, the boy takes a breath as soon as their voice starts, and the whole village comes running. Then the boy has to admit "It was a joke." When a real wolf walks out and the child calls "Help! Help!", nobody believes them. So the boy runs to the village, and now there is no line to say. Old Dada ji asks "Is it another joke?", and the child has to win him over in their own words. He listens, says their idea back in full, correct English, and asks one small question. He only believes words that give him a reason to come: a wolf, danger, the sheep, a call for help. Broken English is fine. If they say something else, or speak their home language, he answers that and gives them an English sentence to try. When he believes them, the whole village runs to the hill, and "Go away, wolf!" sends the wolf running until he trips over his own feet. If they get stuck, the narrator helps, and after a second miss they say it together and the story goes on.
+**[Play it](https://talking-tales.onrender.com)** on a phone or a computer, with the sound on. Allow the mic when the browser asks.
 
-Every day with a finished story opens a marigold on the tail of a kite. After two missed days in a row the flowers fall, and a new tail starts. The page "My flowers" shows how many there are, the longest row so far, a calendar, and the lines the child has said.
+![Picking a language on a kite, the home screen, the boy listening, and Dada ji answering](docs/game.jpg)
 
-It is for children of about 5 to 12 in India. It takes three taps to get into the story. The first one opens the game, the second one picks a language, each on its own kite, and the third one starts the story. There is no form to fill in, and we don't ask for an age. The languages are Hindi, Marathi, Bengali, Tamil, Gujarati and English. The storyteller and all the text on the screen are in that language. What the child says, and what the people in the story say, is always English. In the settings they can pick another voice for the storyteller, calm or playful.
+## Why
 
-**Status:** early build, started on 25 December 2026 for the Sarvam Year-End Hackathon. The whole story plays, from start to end, with real speech and a narrator. On 27 December a child played it for the first time, in Hindi on a phone, and got to the end. A grown-up had to allow the mic, and the phone screen kept going dark while they listened. The screen now stays on during a story. Next: a voice for the first pages, polite words everywhere, and more languages.
+English at school is often something to read and copy, with few chances to speak. And even reading is hard: only 1 in 4 rural Class 5 children in India can read a simple English sentence ([ASER 2022](https://asercentre.org/wp-content/uploads/2022/12/All-India-ASER-2022-17_01_2023-final.pdf)). Speaking needs someone who listens, answers and never laughs at a mistake.
 
-**Play it:** https://talking-tales.onrender.com
+Talking Tales gives them that in about five minutes a day. It is for children of about 5 to 12.
 
-## Plan
+## How it plays
 
-- [x] Hear a spoken line live and move the story
-- [x] Scene 1: meet the boy, and call the sheep with "Come here!"
-- [x] Scene 2: shout "Wolf! Wolf!" and the village runs
-- [x] Scene 3: "It was a joke.", and scene 4: "Help! Help!" and nobody comes
-- [x] Scene 5: win Dada ji over in your own words
-- [x] Scene 6: "Go away, wolf!", and the ending
-- [x] A narrator who says the line, and helps when the child is stuck
-- [x] The whole story, start to end
-- [x] The first steps, how to play, settings, and a flower for every day
-- [x] A child plays it for the first time
-- [ ] A voice for the first pages, and polite words in every language
-- [ ] More Indian languages
-- [ ] A second story
-- [ ] Play again with less help
+The child is the boy in *The Boy Who Cried Wolf*.
+
+1. **They call, and things happen.** "Come here!" brings the sheep back. "Wolf! Wolf!" makes the whole village run. Each word lights up as it is heard.
+2. **They get help when they are stuck.** The storyteller says the line first. After one miss she helps, after two they say it together, and the story goes on. Nobody is told they are wrong.
+3. **They win someone over in their own words.** When the wolf is real, nobody believes the boy. Old Dada ji asks "Is it another joke?", and there is no line to read. The child says anything they can. He says their idea back in full, correct English and asks one small question. If they answer in their home language, he understands and gives them an English sentence to try.
+4. **They come back.** Every day with a finished story opens a marigold on the tail of a kite.
+
+The storyteller and the screen are in **Hindi, Marathi, Bengali, Tamil, Gujarati or English**, with a calm or a playful voice. What the child says is always English. Three taps lead into the story, with no login and no form.
+
+A child has played it from start to finish on a phone, and it runs on an iPhone 15 and a Poco X3 Pro.
+
+## How Sarvam is used
+
+Speech is the only way to move the story, so Sarvam is in every step of it.
+
+| Model | What it does here |
+|---|---|
+| `saaras:v4` | Hears the child live, word by word, over a websocket |
+| `sarvam-prism` | Decides if the words are safe, if they are English, and if they give Dada ji a reason to come. Checks his answer too |
+| `sarvam-105b-conversations` | Writes Dada ji's answer, and its meaning in the child's language |
+| `bulbul:v4-flash` | Speaks for Dada ji live. Also made the voices of the two storytellers in every language |
+
+```mermaid
+flowchart LR
+  Child([Child speaks]) --> Saaras[Saaras v4<br>live words]
+  Saaras -->|a line of the story| Story[The story moves]
+  Saaras -->|their own words| Safe[Prism<br>safe? English? a reason?]
+  Safe -->|safe| Answer[Sarvam 105B<br>writes the answer]
+  Safe -->|not safe| Kind[A kind, ready-made line]
+  Answer --> Check[Our rules and Prism<br>check the answer]
+  Check -->|fine| Voice[Bulbul v4<br>says it]
+  Check -->|not fine, or over 4 s| Kind
+  Voice --> Story
+  Kind --> Story
+```
+
+He starts to answer about 2 to 3 seconds after the child stops.
+
+## Safe for children
+
+- **Nothing about the child is kept.** No login, no name, no age. We don't save or log their voice or their words. The flowers and the lines they said stay in the browser.
+- **The mic is only open when it is the child's turn.** The sound goes to Sarvam to be understood, and in the talk with Dada ji the words go there as text.
+- **Every live answer is checked twice**, by our own rules and by Prism: short, kind, no names, no numbers. If a check fails or takes too long, he says a line we wrote.
+- **If a child says something that sounds like real trouble**, he tells them to talk to a grown-up they trust, and the screen shows India's help numbers, 112 and 1098.
+- **The API key stays on the server**, other websites can't use it, and there is a daily limit.
 
 ## Run it
 
-You need Node 22.18 or newer, Chrome, a mic, and a [Sarvam](https://dashboard.sarvam.ai) API key.
+You need [Node](https://nodejs.org) 22.18 or newer, Chrome, a mic, and a key from [Sarvam](https://dashboard.sarvam.ai).
 
-1. `npm install`
-2. Copy `.env.example` to `.env` and put your key after `SARVAM_API_KEY=`
-3. `npm run dev`, then open http://localhost:5173
+```bash
+git clone https://github.com/iamsiddhesh-dev/talking-tales.git
+cd talking-tales
+npm install
+cp .env.example .env
+```
 
-`npm test` runs the checks. They don't need a key.
+Put your key in `.env`, after `SARVAM_API_KEY=`. Then:
 
-To run it the way the public link does: `npm run build`, then `npm start`, then open http://localhost:8787. Phones only allow the mic on https, so a phone needs a public link.
+```bash
+npm run dev
+```
 
-## How it works
+Open http://localhost:5173, tap the kite and allow the mic.
 
-- `src/speech/` opens the mic, streams the sound and lights up the words. `turn.ts` is one turn of the child speaking. `coach.ts` is the narrator around it, and it keeps the mic shut while a voice plays. `talk.ts` is the free talk with Dada ji.
-- `src/scenes/` has one folder for each scene: its words, times, camera, actors and sounds. `index.ts` lists them in the order of the story. Every move follows one clock in `clock.ts`, and the clock stops until the child speaks.
-- `src/pages/` has everything around the story, one file for each page. They all use the same parts from `src/ui/kit.tsx`.
-- `src/languages/` has every text in each language, one file for each. A missing text stops the build.
-- `src/stayAwake.ts` keeps the phone screen on while a story is open.
-- `src/progress.ts` remembers the language, the voice, the days, the stories and the lines that were heard right. It stays in the browser. There is no login.
-- `src/world/` and `src/cast/` build the village and the people.
-- `server/` passes the sound to Sarvam and the words back. `villager.ts` makes up what Dada ji says.
+| Command | What it does |
+|---|---|
+| `npm test` | Runs the tests. No key needed |
+| `npm run typecheck` | Checks the types |
+| `npm run build`, then `npm start` | Runs it like the public link, on http://localhost:8787 |
 
-In scene 5 the child can say anything, so his answers are made live. Every answer goes through these steps:
+Phones only allow the mic on https, so a phone needs a public link. `SPEECH_MINUTES_PER_DAY` (60) and `ANSWERS_PER_DAY` (300) set the daily limits for all visitors together.
 
-1. Prism checks the child's words. If they are rude, tell a name or a place, or sound like real trouble at home, he says a ready-made kind line, never a made-up one. For real trouble the screen also shows India's help numbers, 112 and 1098. In the same step Prism says whether the words give him a reason to come, and whether they are English.
-2. Sarvam 105B writes his answer, in English and in Hindi. For Marathi, Bengali, Tamil and Gujarati it writes the meaning in a second step (`meaning.ts`), and our code drops a meaning with extra sentences.
-3. Our code and Prism check that answer: short, kind, and no names or numbers.
-4. Bulbul says it. If any step fails or takes more than 4 seconds, he says a ready-made line and the story goes on.
+## Code
 
-The API key stays on the server. Sound is only sent while the mic is open. In scene 5 the child's words are also sent to Sarvam as text. We don't save or log the sound or the words. All visitors share 60 minutes of speech and 300 answers from Dada ji a day. `SPEECH_MINUTES_PER_DAY` and `ANSWERS_PER_DAY` change that. After the last answer he uses his ready-made lines.
+| Folder | What is in it |
+|---|---|
+| `server/` | Passes the sound to Sarvam and the words back. `villager.ts` is Dada ji: the checks, the answer and the voice |
+| `src/speech/` | The mic, one turn of speaking, the storyteller's help, and the free talk |
+| `src/scenes/` | One folder for each scene. All of them follow one clock, which stops until the child speaks |
+| `src/pages/`, `src/ui/` | The pages around the story, and the parts they share |
+| `src/languages/` | Every text in every language. A missing text stops the build |
+| `src/world/`, `src/cast/` | The village, the sheep and the people |
 
-## Built with
+Built with TypeScript, React, Three.js and React Three Fiber. The people and the wolf are adapted from [Quaternius](https://quaternius.com) (CC0). The village, the sheep and the sounds are made in code.
 
-- [Sarvam](https://docs.sarvam.ai) `saaras:v4` for live speech to text, and `bulbul:v4-flash` for the voices. Most voices are ready-made files in `public/voices/`, with two storytellers in each language. The calm one is a speaker made for that language. Only Dada ji's answers in scene 5 are made while you play.
-- Sarvam `sarvam-105b-conversations` for what Dada ji says, and `sarvam-prism` for the checks before and after it
-- React, Three.js and React Three Fiber
-- People and wolf adapted from [Quaternius](https://quaternius.com) models (CC0). The village, sheep and sounds are made in code.
-
-Made by Siddhesh Kasat.
+Made by Siddhesh Kasat for the Sarvam Year-End Hackathon.
