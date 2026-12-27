@@ -10,7 +10,7 @@ It is for children of about 5 to 12 in India. It takes three taps to get into th
 
 **Status:** early build, started on 25 December 2026 for the Sarvam Year-End Hackathon. The whole story plays, from start to end, with real speech and a narrator. On 27 December a child played it for the first time, in Hindi on a phone, and got to the end. A grown-up had to allow the mic, and the phone screen kept going dark while they listened. The screen now stays on during a story. Next: a voice for the first pages, polite words everywhere, and more languages.
 
-**Play it:** https://bolti-kahani.onrender.com
+**Play it:** https://talking-tales.onrender.com
 
 ## Plan
 
