@@ -1,3 +1,60 @@
+/* Only the letters of the names on the kites, cut out of the Baloo fonts. The whole font of a language comes after the pick. */
+@font-face {
+  font-family: 'Kite Names';
+  font-weight: 800;
+  font-display: swap;
+  src: url('./names/devanagari.woff2?no-inline') format('woff2');
+  unicode-range: U+0902, U+0905, U+0920, U+0926, U+092E, U+0930, U+0939, U+093E, U+093F, U+0940;
+}
+@font-face {
+  font-family: 'Kite Names';
+  font-weight: 800;
+  font-display: swap;
+  src: url('./names/bengali.woff2?no-inline') format('woff2');
+  unicode-range: U+0982, U+0985, U+09AC, U+09B2, U+09BE;
+}
+@font-face {
+  font-family: 'Kite Names';
+  font-weight: 800;
+  font-display: swap;
+  src: url('./names/tamil.woff2?no-inline') format('woff2');
+  unicode-range: U+0B85, U+0BA4, U+0BAE, U+0BB4, U+0BBF, U+0BCD;
+}
+@font-face {
+  font-family: 'Kite Names';
+  font-weight: 800;
+  font-display: swap;
+  src: url('./names/gujarati.woff2?no-inline') format('woff2');
+  unicode-range: U+0A85, U+0A97, U+0A9C, U+0AA4, U+0AB0, U+0ABE, U+0AC0, U+0AC1;
+}
+@font-face {
+  font-family: 'Kite Names';
+  font-weight: 800;
+  font-display: swap;
+  src: url('./names/telugu.woff2?no-inline') format('woff2');
+  unicode-range: U+0C05, U+0C17, U+0C24, U+0C32, U+0C41, U+0C46;
+}
+@font-face {
+  font-family: 'Kite Names';
+  font-weight: 800;
+  font-display: swap;
+  src: url('./names/kannada.woff2?no-inline') format('woff2');
+  unicode-range: U+0C85, U+0C95, U+0CA1, U+0CA8, U+0CCD;
+}
+@font-face {
+  font-family: 'Kite Names';
+  font-weight: 800;
+  font-display: swap;
+  src: url('./names/oriya.woff2?no-inline') format('woff2');
+  unicode-range: U+0B05, U+0B06, U+0B13, U+0B21, U+0B3C, U+0B3F;
+}
+@font-face {
+  font-family: 'Kite Names';
+  font-weight: 800;
+  font-display: swap;
+  src: url('./names/gurmukhi.woff2?no-inline') format('woff2');
+  unicode-range: U+0A1C, U+0A2A, U+0A2C, U+0A3E, U+0A40, U+0A70, U+0A73;
+}
 .language {
   display: flex;
   flex-direction: column;
@@ -49,6 +106,7 @@
 .kite strong,
 .kite span {
   position: relative;
+  font-family: 'Kite Names', 'Baloo 2', sans-serif;
   font-weight: 800;
 }
 .kite strong {
