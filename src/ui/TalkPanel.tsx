@@ -5,6 +5,9 @@ import { useGame } from '../store'
 import { SpeakerIcon } from './icons'
 import { MicFlower } from './MicFlower'
 
+/** A longer sentence gets smaller letters and two lines, or a small phone cuts it off. */
+const MOST_LETTERS = 17
+
 /** Only the flower. A card always means "say this", so there is one only when the child needs help. */
 export function TalkPanel({ talk }: { talk: FreeTalk }) {
   const { mic, talk: { hint } } = useGame()
@@ -17,7 +20,7 @@ export function TalkPanel({ talk }: { talk: FreeTalk }) {
       {hint && (
         <div className="card">
           {meaning && <p className="meaning" lang={language}>{meaning}</p>}
-          <p className="line">{hint.en}</p>
+          <p className={`line ${hint.en.length > MOST_LETTERS ? 'is-long' : ''}`}>{hint.en}</p>
         </div>
       )}
       <MicFlower mic={mic} speak={hint ? undefined : 'Speak! Use your own words'} onTryAgain={hear} />

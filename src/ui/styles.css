@@ -315,6 +315,14 @@ section button {
   flex-wrap: wrap;
   gap: 0 0.28em;
 }
+/* a whole sentence of the child's own */
+.line.is-long {
+  display: block;
+  font-size: clamp(28px, 4.4vw, 46px);
+  line-height: 1.06;
+  white-space: normal;
+  text-wrap: balance;
+}
 .line span {
   transition:
     color 0.12s,
