@@ -15,7 +15,8 @@ const TIMED: { at: number; play: () => void }[] = [
   { at: 1.05, play: () => plink(620) }, // the sheep is surprised
   { at: T.tree + 0.15, play: () => plink(380) },
   { at: T.tree + 0.85, play: () => plink(480) },
-  { at: T.ask + 0.1, play: () => void say(narrated(captions.ask), narrated(captions.truth)) },
+  { at: T.ask + 0.1, play: () => void say(narrated(captions.ask)) },
+  { at: T.truth + 0.1, play: () => void say(narrated(captions.truth)) },
   {
     at: T.gasp + 0.05,
     play() {

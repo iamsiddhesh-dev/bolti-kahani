@@ -5,6 +5,7 @@ import { Marigold } from './Marigold'
 
 const MIC_TEXT: Record<Mic, English> = {
   off: 'Listen first',
+  next: 'Now you!',
   ready: 'Get ready…',
   speak: 'Speak now!',
   hearing: 'I can hear you',
