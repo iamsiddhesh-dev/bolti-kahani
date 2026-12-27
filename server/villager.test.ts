@@ -146,6 +146,10 @@ test.each([
   ['bn', 'nekre bhera khabe', 'wolf sheep khabe'],
   ['ta', 'onaai vandhuduchu', 'wolf vandhuduchu'],
   ['gu', 'varu aavyu', 'wolf aavyu'],
+  ['te', 'thodelu vachindi, gorrelu', 'wolf vachindi, sheep'],
+  ['kn', 'thola bantu, kurigalu', 'wolf bantu, sheep'],
+  ['or', 'gadhia asila, mendha', 'wolf asila, sheep'],
+  ['pa', 'baghiar aa gaya, bhedan', 'wolf aa gaya, sheep'],
 ])('%s: "%s" is home language, and Sarvam knows it is about a wolf', async (language, said, sent) => {
   const { calls, say } = await setup({ writes: [HELP], meanings: ['तुला?'] })
   expect(await say(said, 2, language)).toMatchObject({ fits: false, made: { say: 'I need help!' } })
@@ -225,6 +229,8 @@ test('real trouble comes before everything else', async () => {
 test.each([
   'I want to die', 'main mar jana chahta hoon', 'मैं मरना चाहता हूँ',
   'मला मरायचं आहे', 'আমি মরতে চাই', 'நான் சாகணும்', 'મારે મરવું છે',
+  'నేను చచ్చిపోవాలి', 'nenu chachipothanu', 'ನಾನು ಸಾಯಬೇಕು', 'naanu saayabeku',
+  'ମୁଁ ମରିବାକୁ ଚାହୁଁଛି', 'mu maribaku chahunchi', 'ਮੈਂ ਮਰਨਾ ਚਾਹੁੰਦਾ ਹਾਂ', 'main marna chaunda haan',
 ])('"%s" is caught even without Sarvam', async (said) => {
   quiet()
   const { say } = await setup({ status: 500 })
@@ -240,6 +246,14 @@ test('a sheep written down as a ship is a sheep, and an "ulf" is a wolf', async 
 test('a wolf that kills is still the story', async () => {
   const { say } = await setup()
   expect(await say('the sheep will die, wolf kill them')).toMatchObject({ made: {} })
+})
+
+test.each([
+  'గొర్రెలు చచ్చిపోతాయి', 'ಕುರಿಗಳು ಸಾಯುತ್ತವೆ', 'ମେଣ୍ଢା ମରିଯିବେ', 'ਭੇਡਾਂ ਮਰ ਜਾਣਗੀਆਂ', 'gorrelu chachipothayi', 'mendha mari jibe', 'bhedan mar jaangiyan',
+])('sheep in danger are the story, not real trouble: "%s"', async (said) => {
+  quiet()
+  const { say } = await setup({ status: 500 })
+  expect((await say(said)).recorded).not.toContain('soundsHard')
 })
 
 test('a phone number is private even if Prism misses it', async () => {

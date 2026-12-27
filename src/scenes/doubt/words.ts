@@ -8,7 +8,7 @@ export const captions = {
   tell: {
     voice: '5-tell',
     told: true,
-    en: 'He does not believe you. Tell him what you saw! Use your own words.',
+    en: 'He does not believe you. Please tell him what you saw! Use your own words.',
   },
   believe: { voice: '5-believe', en: '“I believe you!”' },
   go: { voice: '5-go', en: '“Everyone, come to the hill!”' },

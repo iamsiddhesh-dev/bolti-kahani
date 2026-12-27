@@ -203,6 +203,43 @@
   border-right: 0;
 }
 
+/* the storyteller explains the mic question, in the place of the buttons */
+.mic-ask {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 3;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 14px 18px 12px 14px;
+  display: grid;
+  grid-template-columns: 54px 1fr;
+  align-items: center;
+  gap: 14px;
+  border-radius: 24px;
+  background: var(--lime);
+  font-size: 20px;
+  line-height: 1.25;
+  box-shadow:
+    0 5px 0 var(--geru),
+    0 12px 20px rgba(40, 10, 20, 0.3);
+  animation: pop 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.mic-ask em {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  font-size: 30px;
+  color: var(--lime);
+  background: var(--geru);
+}
+.nav[hidden] {
+  display: none;
+}
+
 /* Long words */
 .bubble [lang='ta'] {
   font-size: 0.77em;

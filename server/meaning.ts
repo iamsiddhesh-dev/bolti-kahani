@@ -1,5 +1,5 @@
 /** What the child listens in. Dada ji speaks English, and the meaning under his words is in this. */
-export const LANGUAGES = ['en', 'hi', 'mr', 'bn', 'ta', 'gu'] as const
+export const LANGUAGES = ['en', 'hi', 'mr', 'bn', 'ta', 'gu', 'te', 'kn', 'or', 'pa'] as const
 export type Language = (typeof LANGUAGES)[number]
 
 /** Hindi is not here, because Dada ji writes that himself. */
@@ -75,6 +75,58 @@ export const HOMES: Record<Explained, Home> = {
       'આ મજાક નથી? તેં શું જોયું?',
       'તું ઇચ્છે છે કે હું ટેકરી પર આવું!',
       'તને કેરી ગમે છે? મને ચા ગમે છે!',
+    ],
+  },
+  te: {
+    name: 'Telugu',
+    wolf: /\bth?o+[dr][ae]l\w*/gi,
+    sheep: /\bgorr?el?u?\w*/gi,
+    letters: /^[\u0C00-\u0C7F\u200C\s,.!?'’-]+$/,
+    sayInEnglish: 'ఇంగ్లీషులో ఇలా చెప్పు:',
+    examples: [
+      'తోడేలు నీ గొర్రెలను తినాలనుకుంటోంది!',
+      'ఇది తమాషా కాదా? నువ్వు ఏం చూశావు?',
+      'నేను కొండ మీదికి రావాలని నువ్వు అనుకుంటున్నావు!',
+      'నీకు మామిడిపండ్లు ఇష్టమా? నాకు టీ ఇష్టం!',
+    ],
+  },
+  kn: {
+    name: 'Kannada',
+    wolf: /\bth?ola\w*/gi,
+    sheep: /\bkuri\w*/gi,
+    letters: /^[\u0C80-\u0CFF\u200C\s,.!?'’-]+$/,
+    sayInEnglish: 'ಇಂಗ್ಲಿಷಿನಲ್ಲಿ ಹೀಗೆ ಹೇಳು:',
+    examples: [
+      'ತೋಳ ನಿನ್ನ ಕುರಿಗಳನ್ನು ತಿನ್ನಲು ನೋಡುತ್ತಿದೆ!',
+      'ಇದು ತಮಾಷೆ ಅಲ್ಲವಾ? ನೀನು ಏನು ನೋಡಿದೆ?',
+      'ನಾನು ಬೆಟ್ಟಕ್ಕೆ ಬರಬೇಕು ಅಂತ ನಿನಗೆ ಆಸೆ!',
+      'ನಿನಗೆ ಮಾವಿನಹಣ್ಣು ಇಷ್ಟವಾ? ನನಗೆ ಟೀ ಇಷ್ಟ!',
+    ],
+  },
+  or: {
+    name: 'Odia',
+    wolf: /\bgadhi[ay]\w*/gi,
+    sheep: /\bmendh?a\w*/gi,
+    letters: /^[\u0B00-\u0B7F\u0964\s,.!?'’-]+$/,
+    sayInEnglish: 'ଇଂରାଜୀରେ ଏମିତି କହ:',
+    examples: [
+      'ଗଧିଆ ତୋ ମେଣ୍ଢାଙ୍କୁ ଖାଇବାକୁ ଚାହୁଁଛି!',
+      'ଏହା ମଜା ନୁହେଁ? ତୁ କ’ଣ ଦେଖିଲୁ?',
+      'ତୁ ଚାହୁଁଛୁ, ମୁଁ ପାହାଡ଼କୁ ଆସେ!',
+      'ତୋତେ ଆମ୍ବ ଭଲ ଲାଗେ? ମୋତେ ଚା ଭଲ ଲାଗେ!',
+    ],
+  },
+  pa: {
+    name: 'Punjabi',
+    wolf: /\bbh?agh?[iy]\w*/gi,
+    sheep: /\bbhe[dr]a\w*/gi,
+    letters: /^[\u0A00-\u0A7F\u0964\s,.!?'’-]+$/,
+    sayInEnglish: 'ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਇਉਂ ਬੋਲ:',
+    examples: [
+      'ਬਘਿਆੜ ਤੇਰੀਆਂ ਭੇਡਾਂ ਖਾਣਾ ਚਾਹੁੰਦਾ ਹੈ!',
+      'ਇਹ ਮਜ਼ਾਕ ਨਹੀਂ? ਤੂੰ ਕੀ ਦੇਖਿਆ?',
+      'ਤੂੰ ਚਾਹੁੰਦਾ ਹੈਂ, ਮੈਂ ਪਹਾੜੀ ’ਤੇ ਆਵਾਂ!',
+      'ਤੈਨੂੰ ਅੰਬ ਪਸੰਦ ਹਨ? ਮੈਨੂੰ ਚਾਹ ਪਸੰਦ ਹੈ!',
     ],
   },
 }

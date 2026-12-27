@@ -1,7 +1,7 @@
 import { rememberSaid } from '../progress'
 import { useGame } from '../store'
 import { hush } from '../voices'
-import { listen } from './listen'
+import { isMicOff, listen } from './listen'
 import { FOR_A_LINE, FOR_OWN_WORDS, type Patience } from './patience'
 import { setLoudness } from './voice'
 import { isSaid, lightUp, wordsIn } from './words'
@@ -30,18 +30,18 @@ async function openMic(onHeard: (text: string, isFinal: boolean) => void, patien
   )
   turn = thisTurn
 
-  let micWorks = true
+  let failed: 'missed' | 'blocked' | undefined
   try {
     await thisTurn.done
   } catch (problem) {
     console.warn('speech stopped:', problem)
-    micWorks = false
+    failed = isMicOff(problem) ? 'blocked' : 'missed'
   }
   if (turn !== thisTurn) return 'stopped'
   endTurn()
-  if (micWorks) return 'worked'
-  // Trying again won't help. The help menu has a way on.
-  useGame.setState({ mic: 'missed', help: true })
+  if (!failed) return 'worked'
+  // Trying again may not help. The help menu has a way on.
+  useGame.setState({ mic: failed, help: true })
   return 'broken'
 }
 
