@@ -10,6 +10,7 @@ export const colors = {
   trunk: '#6d4b35', bark: '#8a6a4c', leaf: '#7da24a', leafWarm: '#c4b04e', leafDeep: '#4f8a58', palm: '#8fae52',
   marigold: '#ff9d1c', mustard: '#f7cf2e',
   pinkCloth: '#e2407c', tealCloth: '#1ba39c', redCloth: '#d93a2b', whiteCloth: '#fff3df',
+  lotus: '#ef6f9f', cutWood: '#ecc48a', oldIron: '#6f6a68', rust: '#9a5a38',
   clay: '#b8583a', hay: '#e0b54a', stone: '#b9ab98', iron: '#4c6f74',
   hillNear: '#b98a72', hillMiddle: '#d3a184', hillFar: '#edbd97', cloud: '#fff0da',
 }

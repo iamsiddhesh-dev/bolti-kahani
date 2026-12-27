@@ -1,6 +1,6 @@
 import { InstancedMesh, Matrix4, MeshBasicMaterial, PlaneGeometry, Quaternion, Vector3 } from 'three'
 import { light } from '../look'
-import { heightAt } from '../world/ground'
+import { heightAt as hillHeightAt } from '../world/ground'
 import { softDot } from '../world/softDot'
 
 const [sunX, sunY, sunZ] = light.sun.direction
@@ -16,7 +16,11 @@ export class Shadows {
   private count = 0
   private fixed = 0
 
-  constructor(max: number) {
+  /** `heightAt` tells how high the ground is. */
+  constructor(
+    max: number,
+    private heightAt = hillHeightAt,
+  ) {
     const material = new MeshBasicMaterial({
       color: light.shadow,
       map: softDot(),
@@ -34,6 +38,7 @@ export class Shadows {
 
   /** `lift` is how far the feet are off the ground. */
   add(x: number, z: number, radius: number, lift = 0) {
+    const { heightAt } = this
     const gap = 0.3
     const slope = new Vector3(
       heightAt(x - gap, z) - heightAt(x + gap, z),

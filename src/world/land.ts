@@ -170,7 +170,8 @@ function plantField(land: Builder, { x, z, width, depth, turn, crop, height }: F
   }
 }
 
-export function pond(land: Builder, solid: Builder) {
+/** The water, and its lily pads in their own mesh: a story that plays right here has better ones. */
+export function pond(land: Builder, lilies: Builder) {
   const y = heightAt(POND.x, POND.z) + 0.5
   const parts = 18
   const shore = (part: number): Point => {
@@ -185,7 +186,7 @@ export function pond(land: Builder, solid: Builder) {
     const out = between(2.5, 5)
     const x = POND.x + Math.cos(angle) * out
     const z = POND.z + Math.sin(angle) * out
-    solid.cylinder([x, y + 0.03, z], 0.4, 0.4, 0.04, 'leafDeep', { sides: 7 })
-    if (i % 2) solid.blob([x, y + 0.16, z], [0.18, 0.16, 0.18], 'pinkCloth', { detail: 0, shade: [0.9, 1.25] })
+    lilies.cylinder([x, y + 0.03, z], 0.4, 0.4, 0.04, 'leafDeep', { sides: 7 })
+    if (i % 2) lilies.blob([x, y + 0.16, z], [0.18, 0.16, 0.18], 'pinkCloth', { detail: 0, shade: [0.9, 1.25] })
   }
 }

@@ -26,8 +26,10 @@ export class Face {
   private mouthWidth: number
   private eyelids: Group[] = []
 
-  constructor(rig: Rig) {
-    const { smile, leftEye, rightEye } = findFeatures(rig)
+  /** A man whose moustache hides his smile has none in the model, so tell where his mouth is. */
+  constructor(rig: Rig, mouthAt?: Box3) {
+    const { smile: drawn, leftEye, rightEye } = findFeatures(rig)
+    const smile = mouthAt ?? drawn
     this.mouthWidth = (smile.max.x - smile.min.x) / 2
     this.mouth.add(...mouthParts())
     this.mouth.position.set(
