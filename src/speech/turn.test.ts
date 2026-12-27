@@ -16,7 +16,7 @@ const refuse = (name: string) => () => Promise.reject(new DOMException('no', nam
 
 test.each(['NotAllowedError', 'NotFoundError'])('with no mic (%s) the flower says so, and doesn’t blame the child', async (name) => {
   openMic = refuse(name)
-  expect(await takeTurn('Come here!')).toBe(false)
+  expect(await takeTurn('Come here!')).toBeUndefined()
   expect(useGame.getState()).toMatchObject({ mic: 'blocked', help: true, said: false })
   expect(await takeFreeTurn(() => {})).toBeUndefined()
   expect(useGame.getState().mic).toBe('blocked')
@@ -28,7 +28,7 @@ test('when something else fails, like the network, it doesn’t say that the mic
     audioWorklet = { addModule: () => Promise.reject(new Error('the speech connection closed')) }
     close = async () => {}
   })
-  expect(await takeTurn('Come here!')).toBe(false)
+  expect(await takeTurn('Come here!')).toBeUndefined()
   expect(useGame.getState()).toMatchObject({ mic: 'missed', help: true })
 })
 

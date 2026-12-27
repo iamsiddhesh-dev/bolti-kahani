@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react'
 import { translate, type English, type Language } from '../languages'
 import { pickedLanguage, useProgress } from '../progress'
-import type { Recorded } from '../../server/villager'
+import type { Answer } from '../../server/character'
 import type { Actors, Company } from '../cast/company'
 import type { Shot } from '../stage/shot'
 
@@ -10,13 +10,13 @@ export type Words = {
   voice: string
   /**
    * Said in the picked language. Only the narrator does this, the people in the story speak English.
-   * 'always' is for words of Dada ji so important that he says them in the child's language too, and
+   * 'always' is for words of Dada ji or the fairy so important that they say them in the child's language too, and
    * in Hindi to a child who picked English.
    */
   told?: true | 'always'
 } & ({ en: English; meaning?: undefined } | MadeUp)
 
-/** Something Dada ji made up for this child. The meaning comes with it. */
+/** Something made up for this child. The meaning comes with it. */
 type MadeUp = { en: string; meaning: string }
 
 export const meaningOf = (words: Words, language: Language) =>
@@ -51,22 +51,38 @@ export type Line = {
   before: Words[]
   /** What the narrator says the first time the child is stuck. */
   stuck: Words
+  /** What someone in the story says instead, when the child said “yes” and it is not true. */
+  afterYes?: Words
+  /** The child said the same line a moment ago, so the narrator doesn't say it first. */
+  isKnown?: true
 }
 
-/** Dada ji asks, and the child answers in their own words. */
-export type FreeTalk = {
-  /** What he says before the child's first turn. */
-  opening: Words
-  hmm: Words
-  /** What he says when an answer gives him no reason to come: something they can say. */
+/** One thing the child tells in a free talk, and the help for it. */
+export type Part = {
+  /** The question that opens it. The first part opens with the talk. */
+  ask?: Words
+  /** What they say when an answer doesn't fit: something the child can say. */
   idea: Words
   /** The same for the child's card. It has no voice of its own. */
   ideaLine: Words
-  /** What the narrator says when that didn't help, or the child is quiet: a kind word, then something shorter to say. */
-  stuck: Words
+  /** Something shorter, for when that didn't help or the child is quiet. */
   line: Words
-  /** His ready-made answers. */
-  recorded: Record<Recorded, Words[]>
+}
+
+/** Someone asks, and the child answers in their own words. */
+export type FreeTalk = {
+  /** Who answers on our server. */
+  path: '/villager' | '/fairy'
+  /** What they say before the child's first turn. */
+  opening: Words
+  hmm: Words
+  parts: Part[]
+  /** A kind word from the narrator, before the shorter line. */
+  stuck: Words
+  /** The ready-made answers. */
+  recorded: Record<string, Words[]>
+  /** The answer when our server can't be reached. It is the one the server would give without Sarvam. */
+  offline: (question: { part: number; turn: number; tries: number }) => Answer
 }
 
 export type Story = {
@@ -110,11 +126,12 @@ export function voicesIn(story?: Story) {
   const names: string[] = laugh ? [laugh] : []
   if (line) {
     names.push(...promptOf(line))
-    words.push(line.stuck)
+    words.push(line.stuck, ...(line.afterYes ? [line.afterYes] : []))
   }
   if (talk) {
-    names.push(lineVoice(talk.line))
-    words.push(talk.opening, talk.hmm, talk.idea, talk.stuck, ...Object.values(talk.recorded).flat())
+    names.push(...talk.parts.map(({ line }) => lineVoice(line)))
+    words.push(talk.opening, talk.hmm, talk.stuck, ...talk.parts.flatMap(({ ask, idea }) => (ask ? [ask, idea] : [idea])))
+    words.push(...Object.values(talk.recorded).flat())
   }
   return [...names, ...words.map(narrated)]
 }

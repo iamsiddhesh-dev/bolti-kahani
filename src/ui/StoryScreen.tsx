@@ -3,7 +3,7 @@ import { endStory, openPage } from '../pages/open'
 import { storyOf } from '../scenes'
 import { skipLine } from '../scenes/clock'
 import { coach, hearAgain, stopCoach } from '../speech/coach'
-import { hearDadaJi, talk as startTalk } from '../speech/talk'
+import { hearPartner, talk as startTalk } from '../speech/talk'
 import { useGame } from '../store'
 import { Caption } from './Caption'
 import { Helpline } from './Helpline'
@@ -17,7 +17,7 @@ export function StoryScreen() {
   const beat = useGame((game) => game.beat)
   const aside = useGame((game) => game.aside)
   const said = useGame((game) => game.said)
-  const { helpline, dadaJi } = useGame((game) => game.talk)
+  const { helpline, partner } = useGame((game) => game.talk)
   const story = storyOf(screen)
 
   useEffect(() => {
@@ -36,7 +36,7 @@ export function StoryScreen() {
   const childsTurn = beat === 'line' && !said
   function onHearAgain() {
     if (line) void hearAgain(line)
-    if (talk) void hearDadaJi(talk)
+    if (talk) void hearPartner(talk)
   }
   const words = aside ?? story.captions[beat]
   return (
@@ -45,7 +45,7 @@ export function StoryScreen() {
         scene={story.number}
         onHome={() => openPage('home')}
         onGoOn={() => skipLine(story)}
-        onHearAgain={childsTurn && dadaJi === 'waiting' ? onHearAgain : undefined}
+        onHearAgain={childsTurn && partner === 'waiting' ? onHearAgain : undefined}
       />
       {words && <Caption key={words.voice} {...words} />}
       {helpline && <Helpline />}

@@ -3,7 +3,7 @@ import type { English } from '../languages'
 import { line } from '../scenes/morning/words'
 import { lineVoice, narrated } from '../scenes/scene'
 import { wakeSound } from '../sound'
-import { STORY } from '../story'
+import { STORIES } from '../story'
 import { FlowerIcon } from '../ui/Flower'
 import { NextIcon } from '../ui/icons'
 import { Both, Finger, MainButton, Page, Panel, T } from '../ui/kit'
@@ -17,7 +17,7 @@ import sheep from './pictures/howto-sheep.webp'
 /** The boy cut out of the story's picture, saying the first line of the story. */
 const Boy = ({ children }: { children?: ReactNode }) => (
   <div className="howto-boy">
-    <i style={{ backgroundImage: `url(${STORY.picture})` }} />
+    <i style={{ backgroundImage: `url(${STORIES.wolf.picture})` }} />
     {children}
   </div>
 )
@@ -46,7 +46,7 @@ const STEPS: Step[] = [
     moments: [],
     Show: () => (
       <div className="howto-story">
-        <img src={STORY.picture} alt="" />
+        <img src={STORIES.wolf.picture} alt="" />
         <em /><em /><em />
       </div>
     ),

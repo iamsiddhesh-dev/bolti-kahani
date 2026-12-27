@@ -38,6 +38,7 @@ function headClothShape() {
 
 const Y_AXIS = new Vector3(0, 1, 0)
 const alongHand = new Quaternion().setFromUnitVectors(Y_AXIS, new Vector3(1, 0, 0))
+const alongBack = new Quaternion().setFromAxisAngle(Y_AXIS, Math.PI)
 const turn = new Quaternion()
 const place = new Vector3()
 
@@ -56,11 +57,11 @@ export function makeWoodcutter() {
   return {
     rig,
     face,
-    stand(x: number, z: number, facing: number, now: number, dt: number) {
+    stand(x: number, z: number, facing: number, now: number, dt: number, doing: 'Idle' | 'Walk' = 'Idle') {
       rig.root.visible = true
       rig.root.position.set(x, shoreAt(x, z), z)
       rig.root.rotation.y = facing
-      rig.play('Idle')
+      rig.play(doing)
       rig.update(dt)
       face.openMouth(0)
       face.shutEyes(now % 3.7 < 0.13)
@@ -79,6 +80,31 @@ export function makeWoodcutter() {
       axe.group.quaternion.copy(turn)
       axe.group.position.sub(place.set(0, AXE.grip, 0).applyQuaternion(turn))
       axe.group.visible = true
+    },
+    /** One more axe across his back. `side` 1 has its head at his left shoulder, and -1 at his right one. */
+    strap(axe: Axe, side: 1 | -1) {
+      rig.root.updateWorldMatrix(true, true)
+      rig.bones.Chest.getWorldPosition(axe.group.position)
+      const lean = side * 0.62
+      turn.setFromAxisAngle(new Vector3(0, 0, 1), -lean)
+      // The first one looks out to the left, and the other is turned round.
+      if (side < 0) turn.multiply(alongBack)
+      axe.group.quaternion.copy(rig.root.quaternion).multiply(turn)
+      const back = place.set(-Math.sin(lean) * 0.42, 0.06 - Math.cos(lean) * 0.42, side > 0 ? -0.2 : -0.25)
+      axe.group.position.add(back.applyQuaternion(rig.root.quaternion))
+      axe.group.visible = true
+    },
+    /** One flat hand in front of him: no, thank you. */
+    refuse(amount: number, now: number) {
+      rig.reach('ArmR', new Vector3(-0.2 + Math.sin(now * 9) * 0.05, 1.28, 0.36), new Vector3(-0.85, 0.8, 0), amount)
+      rig.turnHand('ArmR', new Vector3(-0.1, 1, 0.1).normalize(), new Vector3(0, -0.1, 1).normalize(), amount)
+    },
+    /** Both arms up: hurrah! */
+    cheer(amount: number, now: number) {
+      for (const { arm, side } of SIDES) {
+        rig.reach(arm, new Vector3(side * 0.5, 1.95 + Math.sin(now * 11 + side) * 0.03, 0.12), new Vector3(side * 1.2, 1.4, -0.1), amount)
+      }
+      face.openMouth(0.5 * amount, 0.8)
     },
     /** Hands beside his mouth. */
     call(amount: number, now: number, voice = 1) {

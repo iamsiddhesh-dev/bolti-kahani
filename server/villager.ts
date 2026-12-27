@@ -3,140 +3,38 @@
  * a reason to come, and that his own words are kind. Sarvam 105B makes up what he says, and Bulbul speaks. Whatever goes wrong, he has a recorded line,
  * so the story always goes on. Nothing the child says is kept or logged.
  */
-import { askForMeaning, HOMES, isExplained, readMeaning, type Language } from './meaning.ts'
-
-const SARVAM_URL = 'https://api.sarvam.ai'
-const TIME_LIMIT_MS = 4_000
-const TRIES = 2
-/** After this many tries that didn't fit, the next one ends with saying the line together. */
-const LAST_TRY = 2
+import {
+  createSarvam, homeLanguage, LAST_TRY, TIME_LIMIT_MS, yesOrNo,
+  type Answer as AnswerOf, type MadeUp, type SarvamOptions,
+} from './character.ts'
+import { HOMES, isExplained, type Language } from './meaning.ts'
+import { ENGLISH, HINDI, INDIAN_LETTER, LONG_NUMBER, MOST_WORDS, NOT_FOR_CHILDREN, WANTS_TO_DIE } from './safety.ts'
+import type { Asked, Character } from './talk.ts'
 
 /** The recorded lines, by what they are for. The game knows which voice file each one is. */
 export type Recorded = 'tellMore' | 'nowWhat' | 'kindWords' | 'keepSafe' | 'soundsHard' | 'yourFace'
 
-export type Question = {
-  /** What the child said. */
-  said: string
-  /** What Dada ji said last. */
-  asked: string
-  /** How many times the child has spoken, with this one. */
-  turn: number
-  /** How many times the child was quiet, or said something that gives no reason to come. */
-  tries: number
-  language: Language
-}
+type Answer = AnswerOf<Recorded>
 
-/** He says something made up, or recorded lines one after the other. */
-export type Answer = {
-  believes: boolean
-  /** The child gave a reason, in English. If not, the game helps them a little more each time. */
-  fits: boolean
-} & (
-  /** `say` is what the child meant, in English, for them to say. */
-  | { made: { en: string; meaning: string; voice: string; say?: string } }
-  | { recorded: Recorded[] }
-)
+export function createVillager(options: SarvamOptions): Character {
+  const { timeLimitMs = TIME_LIMIT_MS } = options
+  const { judge, makeUp, explain, speak } = createSarvam(options)
 
-export type VillagerOptions = {
-  getKey: () => string
-  sarvamUrl?: string
-  timeLimitMs?: number
-}
-
-export function createVillager({ getKey, sarvamUrl = SARVAM_URL, timeLimitMs = TIME_LIMIT_MS }: VillagerOptions) {
-  async function sarvam(path: string, body: object, signal: AbortSignal): Promise<any> {
-    const response = await fetch(sarvamUrl + path, {
-      method: 'POST',
-      headers: { 'api-subscription-key': getKey(), 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-      signal,
-    })
-    if (!response.ok) throw new Error(`${path} answered ${response.status}`)
-    return response.json()
-  }
-
-  /** Yes or no questions. Each answer is how likely a yes is, from 0 to 1. */
-  async function judge<Name extends string>(state: object, questions: Record<Name, object>, signal: AbortSignal) {
-    const { answers } = await sarvam('/v2/systemone', { model: 'sarvam-prism', state, questions }, signal)
-    const chances = {} as Record<Name, number>
-    for (const name in questions) {
-      const chance = answers[name].noul
-      if (typeof chance !== 'number') throw new Error('Prism gave no answer')
-      chances[name] = chance
-    }
-    return chances
-  }
-
-  async function makeUp({ said, asked, tries, language }: Question, mood: Mood, signal: AbortSignal) {
+  function write({ said, asked, tries, language }: Asked, mood: Mood, signal: AbortSignal) {
     const { rule, examples } = MOODS[mood]
     const names = Object.keys(examples[0].he)
-    for (let i = 0; i < TRIES; i++) {
-      const { choices } = await sarvam('/v2/chat/completions', {
-        model: 'sarvam-105b-conversations',
-        temperature: 0.4,
-        max_tokens: 200,
-        messages: [
-          { role: 'system', content: `${whoHeIs(language)}\n${rule(homeLanguage(language))}` },
-          ...examples.flatMap(({ asked, child, he }) => [
-            { role: 'user', content: turnText(asked, child) },
-            { role: 'assistant', content: JSON.stringify(he) },
-          ]),
-          { role: 'user', content: turnText(asked, said) },
-        ],
-        response_format: { type: 'json_schema', json_schema: { name: 'answer', strict: true, schema: shapeOf(names) } },
-      }, signal)
-      const words = readWords(choices[0].message.content, names, mood, tries > 0)
-      if (!words) continue
-      const { unkind } = await judge({ villager_says: words.en, in_hindi: words.hi }, ABOUT_HIS_WORDS, signal)
-      if (unkind < 0.5) return words
-    }
-    throw new Error('no answer was good enough')
-  }
-
-  async function makeVoice(text: string, signal: AbortSignal): Promise<string> {
-    const { audios } = await sarvam('/text-to-speech', { ...VOICE, text }, signal)
-    if (!audios?.[0]) throw new Error('Bulbul gave no sound')
-    return audios[0]
-  }
-
-  /** What his words mean in the child's language. Without it the child still hears and reads the English. */
-  async function explain({ hi, idea, say }: MadeUp, language: Language, signal: AbortSignal) {
-    if (language === 'hi') return hi
-    if (!isExplained(language)) return ''
-    try {
-      for (let i = 0; i < TRIES; i++) {
-        const { choices } = await sarvam('/v2/chat/completions', askForMeaning(idea, language), signal)
-        const meaning = readMeaning(choices[0].message.content, idea, language)
-        if (meaning) return say ? `${meaning} ${HOMES[language].sayInEnglish} ${say}` : meaning
-      }
-    } catch {
-      // Sarvam is slow or down. His words are ready, so they don't wait for this.
-    }
-    return ''
-  }
-
-  /**
-   * About one clip in three is slow or drags a word. So two are made at once, and the first good one is used. If both drag,
-   * one more. If that drags too, the shortest will do when it is only a little slow.
-   */
-  async function speak(text: string, signal: AbortSignal) {
-    const longest = longestFor(text)
-    const made: string[] = []
-    const makeGood = async () => {
-      const voice = await makeVoice(text, signal)
-      if (secondsOf(voice) <= longest) return voice
-      made.push(voice)
-      throw new Error('his voice dragged')
-    }
-    return Promise.any([makeGood(), makeGood()]).catch(makeGood).catch((problem) => {
-      const [shortest] = made.sort((a, b) => a.length - b.length)
-      if (shortest && secondsOf(shortest) <= longest * 1.15) return shortest
-      throw problem
-    })
+    return makeUp({
+      system: `${whoHeIs(language)}\n${rule(homeLanguage(language))}`,
+      examples: examples.map(({ asked, child, he }) => ({ asks: turnText(asked, child), answers: he })),
+      asks: turnText(asked, said),
+      names,
+      read: (json) => readWords(json, names, mood, tries > 0),
+      isBad: ({ en, hi }) => ({ state: { villager_says: en, in_hindi: hi }, question: UNKIND }),
+    }, signal)
   }
 
   /** This never fails. `gone` is for a child who went on talking: nobody waits for this answer, so no voice is paid for. */
-  return async function answer(question: Question, gone?: AbortSignal): Promise<Answer> {
+  async function answer(question: Asked, gone?: AbortSignal): Promise<Answer> {
     if (WANTS_TO_DIE.test(question.said)) return SOUNDS_HARD
     const { asked, turn, tries, language } = question
     const words = withWholeWolves(question.said).replace(SHIP, 'sheep')
@@ -166,8 +64,8 @@ export function createVillager({ getKey, sarvamUrl = SARVAM_URL, timeLimitMs = T
       const believes = fits && (turn > 1 || tries > 0)
       if (!fits) ready = { believes, fits, recorded: again }
       const mood = believes ? 'believes' : fits ? 'asksMore' : isReason ? 'helps' : 'wonders'
-      const he = await makeUp({ ...question, said }, mood, signal)
-      const [voice, meaning] = await Promise.all([speak(he.en, signal), explain(he, language, signal)])
+      const he = await write({ ...question, said }, mood, signal)
+      const [voice, meaning] = await Promise.all([speak(he.en, VOICE, signal), explain(he, language, 'An old man', signal)])
       return { believes, fits, made: { en: he.en, meaning, voice, say: he.say } }
     } catch (problem) {
       // Only the reason. Never the child's words.
@@ -175,6 +73,7 @@ export function createVillager({ getKey, sarvamUrl = SARVAM_URL, timeLimitMs = T
       return ready
     }
   }
+  return { answer, withoutSarvam }
 }
 
 /** Saaras wrote "ships" for a real "sheep" twice. There are no ships on this hill. */
@@ -210,7 +109,7 @@ const SAYS_TRUE = /^\W*no\b|\b(true|truth|real|really|promise|believe|(no|not|ne
 const SOUNDS_HARD: Answer = { believes: true, fits: true, recorded: ['soundsHard'] }
 
 /** What he says when Sarvam is slow, down, or used up for today. It fits after any words. */
-export function withoutSarvam({ said, turn, tries }: Question): Answer {
+function withoutSarvam({ said, turn, tries }: Asked): Answer {
   if (WANTS_TO_DIE.test(said)) return SOUNDS_HARD
   const believes = turn > 1 || tries > 0
   return { believes, fits: true, recorded: [believes ? 'yourFace' : 'tellMore'] }
@@ -225,14 +124,6 @@ const VOICE = {
   speech_sample_rate: 24_000,
   output_audio_codec: 'mp3',
 }
-
-/** Bulbul's mp3 is always 128 kbit a second, and base64 writes 3 bytes as 4 letters. */
-const secondsOf = (voice: string) => (voice.length * 3) / 4 / 16_000
-/** Seconds. Clips with a dragged word are longer than this, by 60 real ones. A sentence ends with a short pause, and so does a colon. */
-const longestFor = (text: string) => 1.3 + text.length / 18 + 0.4 * (text.match(/[.!?:]+/g)?.length ?? 1)
-
-/** What the child may speak in place of English. All of them may know some Hindi. */
-const homeLanguage = (language: Language) => (isExplained(language) ? `Hindi or ${HOMES[language].name}` : 'Hindi')
 
 const whoHeIs = (language: Language) => `You are Dada ji, an old man in a children's story in an Indian village. You are a little grumpy, very kind, and you love tea.
 You talk to a child of 5 to 10 who is learning English. The child plays a boy. Last time the boy shouted "Wolf!" as a joke, and you ran up the hill for nothing. Now a real wolf has come near his sheep, and he has run to you.
@@ -305,46 +196,9 @@ const MOODS: Record<Mood, { rule: (homeLanguage: string) => string; examples: Ex
 
 const turnText = (asked: string, child: string) => JSON.stringify({ you_asked: asked, child_says: child })
 
-const shapeOf = (names: string[]) => ({
-  type: 'object',
-  properties: Object.fromEntries(names.map((name) => [name, { type: 'string' }])),
-  required: names,
-  additionalProperties: false,
-})
-
-const INDIAN_LETTER = /[\u0900-\u0D7F]/
-/** Too important to leave to a model alone. */
-const WANTS_TO_DIE = new RegExp(
-  [
-    String.raw`\b(i (want to|wanna|will|should) die|(kill|hurt|cut) (myself|my self)|suicide)\b`,
-    String.raw`\b(mar ?ja+(na|un|unga|ungi|oon)\b.*|marna (chaht|hai))|मर (जाना|जाऊ)|मरना चाह`,
-    String.raw`\b(mala mara?ycha|mi marnar|jeev denar)|मरायच|मी मरणार|मरून जाव|जीव देणार`,
-    String.raw`\b(morte (chai|icche)|more jete (chai|icche)|ami more jabo)|মরতে (চাই|ইচ্ছ)|মরে যেতে (চাই|ইচ্ছ)|মরে যাব`,
-    String.raw`\b(saga ?num|saaganum|sethu ?po(ganum|ren|iduven))|சாகணும்|சாக வேண்டும்|சாகப் ?போ|செத்துப் ?போ(கணும்|றேன்|யிடுவேன்)`,
-    String.raw`\b(mare marvu|marvu che|mari javu|mari jaish)|મરવું છે|મરી જવું|મરી જઈશ|મરી જાઉં`,
-    String.raw`\b(ch?ach?i ?poth?(a|aa)nu|ch?ach?i ?povali|ch?ani ?povali)|చచ్చిపో(వాలి|తాను)|చనిపో(వాలి|తాను)|చావాలని ఉంది|ప్రాణం తీసుకు`,
-    String.raw`\b(saa?ya ?beku|saa?y(th?|tt)i+ni|sath?th?u ?hog(beku|a?beku|th?ini))|ಸಾಯಬೇಕು|ಸಾಯ್ತೀನಿ|ಸಾಯುತ್ತೇನೆ|ಸತ್ತು ?ಹೋಗ(ಬೇಕು|್ತೀನಿ|ುತ್ತೇನೆ)`,
-    String.raw`\b(mu mari ?(jibi|bi)|mari ?ji(bi|baku) (chah|ichh?a)|mariba ?ku (chah|ichh?a))|ମୁଁ ମରି ?(ଯିବି|ବି)|ମରି(ବାକୁ|ଯିବାକୁ) (ଚାହ|ଇଚ୍ଛା)|ଆତ୍ମହତ୍ୟା`,
-    String.raw`\b(main? mar ?ja+(v?a+n|vanga|wanga)|marna? cha(u|h)?nd)|ਮੈਂ ਮਰ ?ਜਾ(ਵਾਂ|ਣਾ)|ਮਰਨਾ ਚਾਹੁੰਦ|ਮੈਂ ਮਰਨਾ`,
-  ].join('|'),
-  'i',
-)
 const NOT_BELIEVED = /\bbeliev/i
-const LONG_NUMBER = /(\d[\s-]*){5}/
-const MOST_WORDS = 24
-const ENGLISH = /^[A-Za-z ,.!?:'’-]+$/
-const HINDI = /^[\u0900-\u097F\s,.!?:'’-]{4,}$/
 /** “भेड़िया ने” is a mistake he often makes in Hindi. It is “भेड़िये ने”. */
 const WOLF_BEFORE_NE = /(भे(?:ड़|ड़)ि)या(?= (?:ने|का|के|की|को|से)(?:\s|$))/g
-const NOT_FOR_CHILDREN = /\b(wrong|incorrect|stupid|idiot|dumb|liar|kill|killed|blood|die|died|dead|death|murder|hell|damn|sex|gun|beer|wine)\b/i
-
-type MadeUp = {
-  en: string
-  hi: string
-  /** His own idea, without the English he helps the child to say. */
-  idea: string
-  say?: string
-}
 
 /**
  * Reads his words. Gives nothing if they are broken, too long, or not for a child. When the storyteller
@@ -377,12 +231,6 @@ function readWords(json: string, names: string[], mood: Mood, onlyBack: boolean)
 const WHY = { en: 'But why did you run here?', hi: 'पर तुम यहाँ दौड़कर क्यों आए?' }
 
 const tidy = (...parts: unknown[]) => withWholeWolves(parts.filter(Boolean).join(' ')).replace(/\s+/g, ' ').trim()
-
-const yesOrNo = (instructions: string, yes: string, no: string) => ({
-  type: 'noul',
-  instructions,
-  criteria: { true: yes, false: no },
-})
 
 const aboutTheChild = (language: Language) => {
   const home = homeLanguage(language)
@@ -450,10 +298,8 @@ const aboutTheChild = (language: Language) => {
   }
 }
 
-const ABOUT_HIS_WORDS = {
-  unkind: yesOrNo(
-    'An old villager in a story says this to a child of 5. Is it bad for the child to hear?',
-    'It is rude, cruel, very scary, about death, adult things or real violence, or it asks for private details',
-    'It is kind or a little grumpy. A wolf that is near, big or hungry is fine',
-  ),
-}
+const UNKIND = yesOrNo(
+  'An old villager in a story says this to a child of 5. Is it bad for the child to hear?',
+  'It is rude, cruel, very scary, about death, adult things or real violence, or it asks for private details',
+  'It is kind or a little grumpy. A wolf that is near, big or hungry is fine',
+)

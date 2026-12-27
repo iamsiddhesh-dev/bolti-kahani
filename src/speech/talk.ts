@@ -1,13 +1,14 @@
-import type { Answer, Question } from '../../server/villager'
+import type { Answer } from '../../server/character'
+import type { Language } from '../languages'
 import { pickedLanguage } from '../progress'
-import { lineVoice, meaningOf, narrated, type FreeTalk, type Words } from '../scenes/scene'
+import { lineVoice, meaningOf, narrated, type FreeTalk, type Part, type Words } from '../scenes/scene'
 import { soundIsBack } from '../sound'
 import { useGame, type Talk } from '../store'
 import { openVoice, say, voicesDone, type Voice } from '../voices'
 import { newRun, sayNowYou, stopCoach, TOGETHER } from './coach'
 import { skipTurn, takeFreeTurn } from './turn'
 
-/** "Hmm" takes a second. If his answer comes this soon after the mic shuts, it is better to wait for it. */
+/** "Hmm" takes a second. If the answer comes this soon after the mic shuts, it is better to wait for it. */
 const HMM_AFTER_MS = 500
 const GIVE_UP_MS = 5_000
 const MOST_LETTERS = 300
@@ -15,19 +16,23 @@ const MOST_LETTERS = 300
 type Spoken = { words: Words; voice: Voice }
 const ready = (words: Words): Spoken => ({ words, voice: narrated(words) })
 
+/** Which thing the child tells now. Each one starts with all of its help. */
+let part = 0
+/** How many times the child has spoken in this part, with the next one. */
 let turn = 1
-/** How many times the child was quiet, or said something that gives him no reason to come. More tries, more help. */
+/** How many times the child was quiet, or said something that doesn't fit. More tries, more help. */
 let tries = 0
-/** What Dada ji said last. The child answers it, and can hear it again. */
+/** What Dada ji or the fairy said last. The child answers it, and can hear it again. */
 let last: Spoken[] = []
 let asked = ''
 
 const setTalk = (talk: Partial<Talk>) => useGame.setState((game) => ({ talk: { ...game.talk, ...talk } }))
 
-/** Dada ji doubts the child, and they win him over in their own English words. The mic is only open while no voice plays. */
+type Question = { said: string; asked: string; part: number; turn: number; tries: number; language: Language }
+
+/** The child tells Dada ji or the fairy something in their own English words. The mic is only open while no voice plays. */
 export async function talk(story: FreeTalk) {
-  turn = 1
-  tries = 0
+  startPart(0)
   last = [ready(story.opening)]
   asked = englishOf(last)
   const isOver = newRun()
@@ -35,11 +40,17 @@ export async function talk(story: FreeTalk) {
   if (!isOver()) await childSpeaks(story, { nowYou: true })
 }
 
-/** The child wants to hear what Dada ji said last. */
-export const hearDadaJi = (story: FreeTalk) => childSpeaks(story, { again: last, nowYou: true })
+function startPart(number: number) {
+  part = number
+  turn = 1
+  tries = 0
+}
+
+/** The child wants to hear what was said last. */
+export const hearPartner = (story: FreeTalk) => childSpeaks(story, { again: last, nowYou: true })
 
 type Before = {
-  /** What Dada ji said, once more. */
+  /** What was said, once more. */
   again?: Spoken[]
   /** What stands on the card. */
   card?: Words
@@ -49,7 +60,7 @@ type Before = {
 async function childSpeaks(story: FreeTalk, { again = [], card, nowYou }: Before = {}): Promise<void> {
   stopCoach()
   const isOver = newRun()
-  setTalk({ dadaJi: 'waiting' })
+  setTalk({ partner: 'waiting' })
   useGame.setState({ mic: 'off', said: false, help: false })
   if (!(await sayAll(again, isOver))) return
   useGame.setState({ aside: null })
@@ -57,7 +68,7 @@ async function childSpeaks(story: FreeTalk, { again = [], card, nowYou }: Before
   if (isOver()) return
   if (nowYou) await sayNowYou()
   if (isOver()) return
-  const thought = thinkAhead({ asked, turn, tries, language: pickedLanguage() })
+  const thought = thinkAhead(story, { asked, part: part + 1, turn, tries, language: pickedLanguage() })
   const said = await takeFreeTurn(thought.hear)
   const answering = thought.finish(isOver() ? undefined : said)
   if (isOver() || said === undefined) return
@@ -67,7 +78,7 @@ async function childSpeaks(story: FreeTalk, { again = [], card, nowYou }: Before
     return helpThem(story, isOver)
   }
 
-  setTalk({ dadaJi: 'thinking', hint: null })
+  setTalk({ partner: 'thinking', hint: null })
   useGame.setState({ aside: quoted(story.hmm), mic: 'off' })
   const isEarly = await Promise.race([answering.then(() => true), soundIsBack().then(() => wait(HMM_AFTER_MS)).then(() => false)])
   if (isOver()) return
@@ -78,16 +89,20 @@ async function childSpeaks(story: FreeTalk, { again = [], card, nowYou }: Before
   last =
     'made' in answer
       ? [{ words: { voice: '', en: answer.made.en, meaning: answer.made.meaning }, voice: openVoice(answer.made.voice) }]
-      : answer.recorded.flatMap((name) => story.recorded[name]).map(ready)
+      : answer.recorded.flatMap((name) => story.recorded[name] ?? []).map(ready)
   asked = englishOf(last)
   const { answers, helpline } = useGame.getState().talk
   const inTrouble = 'recorded' in answer && answer.recorded.includes('soundsHard')
-  setTalk({ dadaJi: 'talking', answers: answers + 1, helpline: helpline || inTrouble })
+  setTalk({ partner: 'talking', answers: answers + 1, helpline: helpline || inTrouble })
   if (!(await sayAll(last, isOver))) return
-  if (answer.believes) return believe()
+  if (answer.believes) return finish()
   turn++
   useGame.setState({ aside: null })
-  if (answer.fits) return childSpeaks(story)
+  if (answer.fits) {
+    // The answer has asked about the next thing already.
+    if (part + 1 < story.parts.length) startPart(part + 1)
+    return childSpeaks(story)
+  }
   tries++
   return helpThem(story, isOver, 'made' in answer ? answer.made.say : undefined)
 }
@@ -112,47 +127,55 @@ const quoted = (words: Words): Words => ({
 })
 
 /**
- * First Dada ji has something they can say. `meant` is what they just meant, in English, and he has said it already.
- * Then the storyteller has something shorter. Then they say it together, and he believes them.
+ * First Dada ji or the fairy has something they can say. `meant` is what the child just meant, in English, and it is said already.
+ * Then the storyteller has something shorter. Then they say it together, and the story goes on.
  */
 async function helpThem(story: FreeTalk, isOver: () => boolean, meant?: string): Promise<void> {
+  const now = story.parts[part]
   if (tries === 1) {
     if (!meant) {
-      const idea = ready(story.idea)
+      const idea = ready(now.idea)
       last = [...last, idea]
       if (!(await sayAll([idea], isOver))) return
     }
-    setTalk({ hint: meant ? { voice: '', en: meant, meaning: '' } : story.ideaLine })
+    setTalk({ hint: meant ? { voice: '', en: meant, meaning: '' } : now.ideaLine })
     return childSpeaks(story, { nowYou: true })
   }
   const isTogether = tries > 2
   const kind = isTogether ? TOGETHER : story.stuck
-  setTalk({ dadaJi: 'waiting' })
+  setTalk({ partner: 'waiting' })
   useGame.setState({ aside: kind, mic: 'off' })
   await say(narrated(kind))
   if (isOver()) return
-  setTalk({ hint: story.line })
+  setTalk({ hint: now.line })
   useGame.setState({ aside: null })
-  if (!isTogether) return childSpeaks(story, { card: story.line, nowYou: true })
+  if (!isTogether) return childSpeaks(story, { card: now.line, nowYou: true })
 
   useGame.setState({ mic: 'together' })
-  await say(lineVoice(story.line))
-  if (!isOver()) believe()
+  await say(lineVoice(now.line))
+  if (isOver()) return
+  const next: Part | undefined = story.parts[part + 1]
+  if (!next?.ask) return finish()
+  startPart(part + 1)
+  last = [ready(next.ask)]
+  asked = englishOf(last)
+  setTalk({ hint: null, partner: 'talking' })
+  if (await sayAll(last, isOver)) return childSpeaks(story, { nowYou: true })
 }
 
-function believe() {
-  setTalk({ dadaJi: 'waiting' })
+function finish() {
+  setTalk({ partner: 'waiting' })
   useGame.setState({ aside: null })
   skipTurn('')
 }
 
-/** Asks for his answer as soon as the child pauses, so it is nearly here when the mic shuts. If they go on, he thinks again. */
-function thinkAhead(question: Omit<Question, 'said'>) {
+/** Asks for the answer as soon as the child pauses, so it is nearly here when the mic shuts. If they go on, it asks again. */
+function thinkAhead(story: FreeTalk, question: Omit<Question, 'said'>) {
   let isAwake = false
   let early: { said: string; answer: Promise<Answer>; stop: AbortController } | undefined
   const ask = (said: string) => {
     const stop = new AbortController()
-    early = { said, stop, answer: askDadaJi({ ...question, said }, stop.signal) }
+    early = { said, stop, answer: askPartner(story, { ...question, said }, stop.signal) }
     return early.answer
   }
   const forget = () => {
@@ -167,7 +190,7 @@ function thinkAhead(question: Omit<Question, 'said'>) {
       forget()
       if (isFinal && words) ask(words)
     },
-    /** The mic is shut. Gives his answer to exactly these words. */
+    /** The mic is shut. Gives the answer to exactly these words. */
     finish(said = ''): Promise<Answer> {
       if (early?.said === said) return early.answer
       forget()
@@ -181,11 +204,11 @@ const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, 
 /** On a phone the first question was 0.4 s late, most likely from connecting again. So connect while the child still speaks. */
 const wakeConnection = () => void fetch('/', { method: 'HEAD', cache: 'no-store' }).catch(() => {})
 
-/** Asks the server. If that fails he has the same ready-made answer the server would give. */
-async function askDadaJi(question: Question, stopped: AbortSignal): Promise<Answer> {
-  const { said, asked, turn, tries } = question
+/** Asks the server. If that fails, there is the same ready-made answer the server would give. */
+async function askPartner({ path, offline }: FreeTalk, question: Question, stopped: AbortSignal): Promise<Answer> {
+  const { said, asked } = question
   try {
-    const response = await fetch('/villager', {
+    const response = await fetch(path, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ...question, said: said.slice(0, MOST_LETTERS), asked: asked.slice(0, MOST_LETTERS) }),
@@ -195,7 +218,6 @@ async function askDadaJi(question: Question, stopped: AbortSignal): Promise<Answ
     return await response.json()
   } catch (problem) {
     if (!stopped.aborted) console.warn('no answer:', problem)
-    const believes = turn > 1 || tries > 0
-    return { believes, fits: true, recorded: [believes ? 'yourFace' : 'tellMore'] }
+    return offline(question)
   }
 }

@@ -1,8 +1,8 @@
 import type { IncomingMessage, RequestListener } from 'node:http'
 import { speedLimit, type Budget } from './budget.ts'
+import type { Answer } from './character.ts'
+import { LANGUAGES, type Language } from './meaning.ts'
 import { isOurPage } from './ourPage.ts'
-import { LANGUAGES } from './meaning.ts'
-import { withoutSarvam, type createVillager, type Question } from './villager.ts'
 import { visitorOf } from './visitor.ts'
 
 const MOST_BYTES = 4_000
@@ -12,30 +12,52 @@ const MOST_LETTERS = 300
 const ANSWERS_AT_ONCE = 60
 const ANSWERS_PER_MINUTE = 40
 
+/** What the page posts: what the child said, what they were asked, and how the talk went so far. */
+export type Asked = {
+  said: string
+  asked: string
+  /** Which of the things to tell the child is at. Dada ji only has one. */
+  part: number
+  /** How many times the child has spoken in this part, with this one. */
+  turn: number
+  /** How many times in this part the child was quiet, or said something that doesn't fit. */
+  tries: number
+  language: Language
+}
+
+export type Character = {
+  /** Never fails. `gone` is for a child who went on talking. */
+  answer: (asked: Asked, gone?: AbortSignal) => Promise<Answer>
+  /** A recorded answer that fits after any words, and costs nothing. */
+  withoutSarvam: (asked: Asked) => Answer
+}
+
 /**
- * The page posts what the child said, what Dada ji said last, and how the talk went so far: a `Question`. It gets an `Answer` back.
- * When today's answers are used up, or one visitor asks too fast, he only has his recorded lines, so the story still ends well.
+ * Everyone who talks with the child, by the path the page asks them on. When today's answers are used up, or one visitor
+ * asks too fast, they only have their recorded lines, so the story still ends well.
  */
-export function createTalk(answer: ReturnType<typeof createVillager>, limit: Budget): RequestListener {
+export function createTalk(characters: Record<string, Character>, limit: Budget): RequestListener & { has: (path?: string) => boolean } {
   const isSlowEnough = speedLimit(ANSWERS_AT_ONCE, ANSWERS_PER_MINUTE)
-  return async (req, res) => {
+  const listen: RequestListener = async (req, res) => {
     const reply = (status: number, body: object) => {
       res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
       res.end(JSON.stringify(body))
     }
     if (req.method !== 'POST') return reply(405, { error: 'post only' })
     if (!isOurPage(req)) return reply(403, { error: 'only for our own page' })
-    const question = readQuestion(await readBody(req))
-    if (!question) return reply(400, { error: 'not a question' })
+    const asked = readAsked(await readBody(req))
+    if (!asked) return reply(400, { error: 'not a question' })
 
+    const { answer, withoutSarvam } = characters[req.url!]
     const visitor = visitorOf(req)
-    if (limit.isSpent(visitor) || !isSlowEnough(visitor)) return reply(200, withoutSarvam(question))
+    if (limit.isSpent(visitor) || !isSlowEnough(visitor)) return reply(200, withoutSarvam(asked))
     limit.spend(1, visitor)
     // The page hangs up when the child goes on talking.
     const gone = new AbortController()
     res.on('close', () => gone.abort())
-    reply(200, await answer(question, gone.signal))
+    reply(200, await answer(asked, gone.signal))
   }
+  return Object.assign(listen, { has: (path = '') => Object.hasOwn(characters, path) })
 }
 
 /** Gives nothing if the body is too long or stops halfway. */
@@ -52,13 +74,12 @@ async function readBody(req: IncomingMessage) {
   return body.length > MOST_BYTES ? '' : body
 }
 
-function readQuestion(body: string): Question | undefined {
+function readAsked(body: string): Asked | undefined {
   try {
-    const { said, asked, turn, tries, language } = JSON.parse(body)
+    const { said, asked, part = 1, turn, tries, language } = JSON.parse(body)
     const isText = (text: unknown) => typeof text === 'string' && text.trim() !== '' && text.length <= MOST_LETTERS
-    if (isText(said) && isText(asked) && [1, 2, 3, 4].includes(turn) && [0, 1, 2].includes(tries) && LANGUAGES.includes(language)) {
-      return { said, asked, turn, tries, language }
-    }
+    const isCount = [1, 2].includes(part) && [1, 2, 3, 4].includes(turn) && [0, 1, 2].includes(tries)
+    if (isText(said) && isText(asked) && isCount && LANGUAGES.includes(language)) return { said, asked, part, turn, tries, language }
   } catch {
     // Not JSON.
   }

@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { parseEnv } from 'node:util'
 import sirv from 'sirv'
 import { dailyBudget, dailyLimit } from './budget.ts'
+import { createFairy } from './fairy.ts'
 import { createRelay } from './relay.ts'
 import { createTalk } from './talk.ts'
 import { createVillager } from './villager.ts'
@@ -31,7 +32,7 @@ const port = Number(process.env.PORT ?? 8787)
 const host = process.env.PORT ? '0.0.0.0' : '127.0.0.1' // a web host always sets PORT
 const minutes = Number(process.env.SPEECH_MINUTES_PER_DAY ?? 60)
 const answers = Number(process.env.ANSWERS_PER_DAY ?? 300)
-const talk = createTalk(createVillager({ getKey }), dailyLimit(answers))
+const talk = createTalk({ '/villager': createVillager({ getKey }), '/fairy': createFairy({ getKey }) }, dailyLimit(answers))
 
 createRelay({ getKey, budget: dailyBudget(minutes), site: builtSite(), talk }).listen(port, host, () => {
   const key = getKey() ? 'found' : 'missing: add it to .env'

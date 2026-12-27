@@ -60,7 +60,7 @@ async function setup({ chances = { wolf: 0.9 }, writes = [GOOD], status = 200, w
   await new Promise<void>((ready) => sarvam.listen(0, '127.0.0.1', ready))
   const sarvamUrl = `http://127.0.0.1:${(sarvam.address() as AddressInfo).port}`
   const getKey = () => 'test-key'
-  const talk = createTalk(createVillager({ getKey, sarvamUrl, timeLimitMs: 1_000 }), dailyLimit(perDay))
+  const talk = createTalk({ '/villager': createVillager({ getKey, sarvamUrl, timeLimitMs: 1_000 }) }, dailyLimit(perDay))
   const server = createRelay({ getKey, budget: dailyBudget(1), talk })
   await new Promise<void>((ready) => server.listen(0, '127.0.0.1', ready))
   closers.push(() => sarvam.close(), () => server.close())

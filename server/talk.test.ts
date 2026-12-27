@@ -8,10 +8,11 @@ const closers: (() => void)[] = []
 afterEach(() => closers.splice(0).forEach((close) => close()))
 
 const HIS = { believes: true, fits: true, made: { en: 'I believe you!', meaning: '', voice: '' } }
+const READY = { believes: true, fits: true, recorded: ['yourFace'] }
 
 async function setup({ perDay = 1000 } = {}) {
   let asked = 0
-  const talk = createTalk(async () => (asked++, HIS), dailyLimit(perDay))
+  const talk = createTalk({ '/villager': { answer: async () => (asked++, HIS), withoutSarvam: () => READY } }, dailyLimit(perDay))
   const server = createRelay({ getKey: () => 'key', budget: dailyBudget(1), talk })
   await new Promise<void>((ready) => server.listen(0, '127.0.0.1', ready))
   closers.push(() => server.close())

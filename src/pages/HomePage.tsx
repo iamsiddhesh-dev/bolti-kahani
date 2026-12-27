@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { LANGUAGES, type English } from '../languages'
 import { garlandOf, garlandToday, useProgress } from '../progress'
 import { useGame } from '../store'
-import { STORY } from '../story'
+import { STORIES, storyFor } from '../story'
 import { FlowerIcon } from '../ui/Flower'
 import { HelpIcon, MicIcon, PlayIcon, SettingsIcon } from '../ui/icons'
 import { Kite, KiteString, MARIGOLD_KITE } from '../ui/Kite'
@@ -28,7 +28,9 @@ const NEWS: Partial<Record<ReturnType<typeof garlandToday>, English>> = {
 /** Today: the boy flies the story as a kite, with a flower on its tail for every day. */
 export function HomePage() {
   const { ready, blooming, asking, leaving } = useGame()
-  const { days, language } = useProgress()
+  const progress = useProgress()
+  const { days, language } = progress
+  const story = STORIES[storyFor(progress)]
   const [starting, setStarting] = useState(false)
   const flowers = garlandOf(days).length
   const today = garlandToday(days)
@@ -52,7 +54,7 @@ export function HomePage() {
     void play()
   }
 
-  const name = !ready ? 'Opening…' : !isDone ? STORY.en : blooming ? FLOWER_OPENED.en : TOMORROW.en
+  const name = !ready ? 'Opening…' : !isDone ? story.en : blooming ? FLOWER_OPENED.en : TOMORROW.en
   return (
     <>
       {!leaving && <KiteString to=".big-kite" />}
@@ -72,7 +74,7 @@ export function HomePage() {
         <Tail flowers={flowers} isNextToday={!isDone} landing={blooming} />
         <button className="big-kite" disabled={!ready || starting || blooming} onClick={start}>
           <Kite colors={MARIGOLD_KITE} pattern="sun" />
-          <img src={STORY.picture} alt="" />
+          <img src={story.picture} alt="" />
           <span className="big-go"><PlayIcon /></span>
           <span className="big-name"><T en={landed ? name : TOMORROW.en} /></span>
           {ready && !isDone && !starting && <Finger after={1500} />}

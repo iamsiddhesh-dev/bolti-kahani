@@ -5,7 +5,7 @@ import { dayName, garlandOf, garlandToday, longestGarland, useLanguage, useProgr
 import { SCENES, storyOf, type Screen } from '../scenes'
 import { lineVoice, type Line } from '../scenes/scene'
 import { wakeSound } from '../sound'
-import { STORY } from '../story'
+import { STORIES } from '../story'
 import { NextIcon, PlayIcon, ShareIcon, SpeakerIcon } from '../ui/icons'
 import { Both, Finger, MainButton, Page, Panel, RowButton, T } from '../ui/kit'
 import { BudIcon, Flower, FlowerIcon } from '../ui/Flower'
@@ -70,7 +70,7 @@ function Numbers() {
           <T en="longest" />
         </li>
         <li>
-          <img src={STORY.picture} alt="" />
+          <img src={STORIES.wolf.picture} alt="" />
           <strong>{finished}</strong>
           <T en={finished === 1 ? 'story' : 'stories'} />
         </li>
@@ -146,8 +146,11 @@ function Month() {
   )
 }
 
-/** The lines of all scenes. A function, because the scenes and the pages import each other. */
-const allLines = () => (Object.keys(SCENES) as Screen[]).flatMap((name) => storyOf(name)?.line ?? [])
+/** The lines of all scenes, each one once. A function, because the scenes and the pages import each other. */
+function allLines() {
+  const lines = (Object.keys(SCENES) as Screen[]).flatMap((name) => storyOf(name)?.line ?? [])
+  return [...new Map(lines.map((line) => [line.en, line])).values()]
+}
 
 function Said() {
   const said = useProgress((progress) => progress.said)

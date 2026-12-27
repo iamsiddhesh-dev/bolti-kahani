@@ -1,12 +1,12 @@
 import type { Language } from '../languages'
 import { finishStory, useProgress } from '../progress'
-import { FIRST } from '../scenes'
+import { firstScene, storyWith } from '../scenes'
 import { startScene } from '../scenes/clock'
 import { narrated } from '../scenes/scene'
 import { bell, soundIsBack, wakeSound } from '../sound'
 import { askForMic, micWillAsk } from '../speech/listen'
 import { useGame } from '../store'
-import { STORY } from '../story'
+import { todaysStory } from '../story'
 import { hush, say } from '../voices'
 import { FLOWER_OPENED, MIC_QUESTION, TOMORROW } from './homeWords'
 import type { PageName } from './names'
@@ -88,12 +88,12 @@ export async function startStory() {
   await soundIsBack() // usually over by now. The first voice comes right away
   if (mine !== visit) return
   useGame.setState({ page: 'home', blooming: false, leaving: false })
-  startScene(FIRST)
+  startScene(firstScene(todaysStory()))
 }
 
 /** The story is over. The first one of a day opens a new flower. */
 export async function endStory() {
-  const isNew = finishStory(STORY.id)
+  const isNew = finishStory(storyWith(useGame.getState().screen) ?? todaysStory())
   openPage('home')
   if (isNew) {
     const isOver = () => !useGame.getState().blooming

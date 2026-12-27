@@ -1,17 +1,19 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Group, type Sprite } from 'three'
-import { FIRST, SCENES, storyOf, type Screen } from '../scenes'
+import { firstScene, SCENES, scenesOf, storyOf, storyWith, type Screen } from '../scenes'
 import { narrated, voicesIn } from '../scenes/scene'
 import { coachVoices } from '../speech/coach'
 import { useLanguage, useProgress } from '../progress'
 import { useGame } from '../store'
+import { todaysStory, type StoryId } from '../story'
 import { loadVoices } from '../voices'
 import { gatherCompany, type Actors } from './company'
 import { loadModels } from './rig'
 
 function build() {
   const company = gatherCompany()
+  if (todaysStory() === 'woodcutter') company.atPond()
   const scenes = Object.fromEntries(
     Object.entries(SCENES).map(([name, scene]) => [name, scene.stage(company)]),
   ) as Record<Screen, Actors>
@@ -21,14 +23,14 @@ function build() {
 }
 
 /** Only the very first words must be here before play. These come next, on the first screen. */
-const loadFirstScene = () => loadVoices([...voicesIn(storyOf(FIRST)), ...coachVoices()])
+const loadFirstScene = (story: StoryId) => loadVoices([...voicesIn(storyOf(firstScene(story))), ...coachVoices()])
 
 /** Everyone who moves. The scene on screen decides what they do. */
 export function Cast() {
   const [loaded, setLoaded] = useState(false)
   const cast = useMemo(() => (loaded ? build() : undefined), [loaded])
   const { gl, scene, camera } = useThree()
-  const isPlaying = useGame((game) => game.screen !== 'home')
+  const playing = useGame((game) => storyWith(game.screen))
   const language = useLanguage()
   const narrator = useProgress((progress) => progress.narrator)
   const lastScreen = useRef<Screen>(undefined)
@@ -36,7 +38,7 @@ export function Cast() {
   useEffect(() => {
     // The flying words are painted in this font, so it must be here first.
     const font = document.fonts.load("800 40px 'Baloo 2'", 'Wolf!')
-    const { captions, beatAt } = storyOf(FIRST)!
+    const { captions, beatAt } = storyOf(firstScene(todaysStory()))!
     const voices = loadVoices([narrated(captions[beatAt(0)])])
     void Promise.all([loadModels(), font, voices]).then(() => {
       setLoaded(true)
@@ -44,7 +46,7 @@ export function Cast() {
   }, [])
 
   useEffect(() => {
-    if (loaded) void loadFirstScene()
+    if (loaded) void loadFirstScene(todaysStory())
   }, [loaded, language, narrator])
 
   useEffect(() => {
@@ -60,10 +62,10 @@ export function Cast() {
 
   useEffect(() => {
     // The rest come while the first scene plays, so nobody waits for them.
-    if (!isPlaying) return
-    const all = Object.keys(SCENES).flatMap((name) => voicesIn(storyOf(name as Screen)))
-    void loadFirstScene().then(() => loadVoices(all))
-  }, [isPlaying])
+    if (!playing) return
+    const all = scenesOf(playing).flatMap((name) => voicesIn(storyOf(name)))
+    void loadFirstScene(playing).then(() => loadVoices(all))
+  }, [playing])
 
   useFrame(({ clock, camera }, dt) => {
     if (!cast) return

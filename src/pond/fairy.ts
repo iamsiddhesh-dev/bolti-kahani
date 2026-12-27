@@ -202,6 +202,25 @@ export function makeFairy() {
         sprite.scale.setScalar(0.13 * Math.max(0, Math.sin(now * 1.6 + i * 1.9)) ** 3 * up * Math.sin(high * Math.PI))
       })
     },
+    /** One hand up, and it waves. */
+    greet(amount: number, now: number) {
+      const wave = Math.sin(now * 6.5)
+      rig.reach('ArmR', new Vector3(-0.35 + wave * 0.06, 1.62, 0.2), new Vector3(-0.95, 0.95, 0), amount)
+      rig.turnHand('ArmR', new Vector3(wave * 0.25 - 0.1, 1, 0.05).normalize(), new Vector3(0, -0.05, 1).normalize(), amount)
+    },
+    /** A finger to her chin, and she looks up. */
+    wonder(amount: number) {
+      rig.turnHead(0.14 * amount, -0.2 * amount)
+      rig.reach('ArmR', new Vector3(-0.07, 1.36, 0.22), new Vector3(-0.7, 0.75, 0.1), amount)
+      rig.turnHand('ArmR', new Vector3(0.45, 0.85, -0.1).normalize(), new Vector3(0.55, -0.2, -0.8).normalize(), amount)
+    },
+    /** Open hands: tell me. */
+    invite(amount: number, now: number) {
+      for (const [arm, side] of [['ArmL', 1], ['ArmR', -1]] as const) {
+        rig.reach(arm, new Vector3(side * 0.24, 1.22 + Math.sin(now * 2.1 + side) * 0.02, 0.34), new Vector3(side * 0.9, 0.85, -0.05), amount)
+        rig.turnHand(arm, new Vector3(side * 0.45, 0.25, 0.85).normalize(), new Vector3(side * -0.1, 0.97, -0.2).normalize(), amount)
+      }
+    },
     /** She holds an axe out in front of her, with its head up. `amount` 0 lets it go under the water. */
     offer(axe: Axe, amount: number, now: number) {
       axe.group.visible = amount > 0.01

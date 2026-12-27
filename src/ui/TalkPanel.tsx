@@ -1,6 +1,6 @@
 import { useLanguage } from '../progress'
 import { meaningOf, type FreeTalk } from '../scenes/scene'
-import { hearDadaJi } from '../speech/talk'
+import { hearPartner } from '../speech/talk'
 import { useGame } from '../store'
 import { SpeakerIcon } from './icons'
 import { MicFlower } from './MicFlower'
@@ -14,7 +14,7 @@ export function TalkPanel({ talk }: { talk: FreeTalk }) {
   const language = useLanguage()
   // What the child just said in their own language needs no meaning.
   const meaning = hint && language !== 'en' && meaningOf(hint, language)
-  const hear = () => void hearDadaJi(talk)
+  const hear = () => void hearPartner(talk)
   return (
     <div className={`say is-${mic} ${hint ? '' : 'is-free'}`}>
       {hint && (
@@ -25,7 +25,7 @@ export function TalkPanel({ talk }: { talk: FreeTalk }) {
       )}
       <MicFlower mic={mic} speak={hint ? undefined : 'Please speak! Use your own words'} onTryAgain={hear} />
       {!hint && (
-        <button className="hear" aria-label="Hear Dada ji again" onClick={hear}>
+        <button className="hear" aria-label="Hear it again" onClick={hear}>
           <SpeakerIcon />
         </button>
       )}

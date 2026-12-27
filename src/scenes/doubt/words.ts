@@ -1,3 +1,4 @@
+import type { Recorded } from '../../../server/villager'
 import type { FreeTalk, Words } from '../scene'
 
 const hard = 'That sounds hard, beta. Please tell a grown-up you trust.'
@@ -16,12 +17,17 @@ export const captions = {
 } satisfies Record<string, Words>
 
 export const talk: FreeTalk = {
+  path: '/villager',
   opening: captions.again,
   hmm: { voice: '5-hmm', en: 'Hmm…' },
-  idea: { voice: '5-idea', en: 'You can say: The wolf is near my sheep!' },
-  ideaLine: { voice: '', en: 'The wolf is near my sheep!' },
+  parts: [
+    {
+      idea: { voice: '5-idea', en: 'You can say: The wolf is near my sheep!' },
+      ideaLine: { voice: '', en: 'The wolf is near my sheep!' },
+      line: { voice: '5-line', en: 'The wolf is here!' },
+    },
+  ],
   stuck: { voice: '5-stuck', told: true, en: 'Take your time. You can say:' },
-  line: { voice: '5-line', en: 'The wolf is here!' },
   recorded: {
     tellMore: [{ voice: '5-tell-more', en: 'Hmm! Tell me more. What did you see?' }],
     nowWhat: [{ voice: '5-now-what', en: 'Now, what did you see?' }],
@@ -33,5 +39,9 @@ export const talk: FreeTalk = {
       { voice: '5-hard', en: hard, told: 'always' },
     ],
     yourFace: [{ voice: '5-face', en: 'Your face says it is true.' }],
+  } satisfies Record<Recorded, Words[]>,
+  offline({ turn, tries }) {
+    const believes = turn > 1 || tries > 0
+    return { believes, fits: true, recorded: [believes ? 'yourFace' : 'tellMore'] }
   },
 }

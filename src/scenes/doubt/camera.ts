@@ -58,7 +58,7 @@ export function shootDoubt(shot: Shot, t: number, dt: number) {
   followMoves(shot, MOVES, t)
   if (t >= T.line && t < T.heard) {
     const { talk, aside } = useGame.getState()
-    const dadaTalks = talk.dadaJi !== 'waiting'
+    const dadaTalks = talk.partner !== 'waiting'
     const goal = dadaTalks ? DADA_CLOSE : talk.answers || aside ? BOTH : BOY
     // The boy and Dada ji face each other. A turn from one to the other would pass an empty house, so it cuts.
     const isAcross = goal !== lastGoal && (goal === BOY || lastGoal === BOY)
