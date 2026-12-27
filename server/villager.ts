@@ -139,7 +139,7 @@ export function createVillager({ getKey, sarvamUrl = SARVAM_URL, timeLimitMs = T
   return async function answer(question: Question, gone?: AbortSignal): Promise<Answer> {
     if (WANTS_TO_DIE.test(question.said)) return SOUNDS_HARD
     const { asked, turn, tries, language } = question
-    const words = question.said.replace(SHIP, 'sheep').replace(ULF, 'wolf')
+    const words = withWholeWolves(question.said).replace(SHIP, 'sheep')
     const english = toEnglishAnimals(words, language)
     const said = english.replace(HIS_NAME, '').trim() || words
     const timeUp = AbortSignal.timeout(timeLimitMs)
@@ -180,7 +180,18 @@ export function createVillager({ getKey, sarvamUrl = SARVAM_URL, timeLimitMs = T
 /** Saaras wrote "ships" for a real "sheep" twice. There are no ships on this hill. */
 const SHIP = /\bships?\b/gi
 /** How Saaras often writes a well said "wolf". */
-const ULF = /\b[uo]l(f+|ph)\b/gi
+const BROKEN_WOLF = /\b(?:(?:alf?)?[uo]l(?:f+|ph|v)|w(?:ol|ulf+|oolf|olff+|olph|olfe)|v[uo]lf+)(?:e?s)?\b/gi
+/** Once “wolf in the jungle” came as “ulfinder jungle”. */
+const WOLF_IN_THE = /\bulfind\w*/gi
+const BROKEN_HINDI_WOLF = /(?<!\p{L}|\p{M})(?:[उऊओऑ]|व[ुॉ]?)ल्फ़?(?!\p{L}|\p{M})/gu
+
+/** For what the child said, and for his own words, so he never says “the ulf”. */
+const withWholeWolves = (text: string) =>
+  text
+    .replace(WOLF_IN_THE, (heard) => `${asIn(heard)} in the`)
+    .replace(BROKEN_WOLF, asIn)
+    .replace(BROKEN_HINDI_WOLF, 'भेड़िया')
+const asIn = (heard: string) => (/^[A-Z]/.test(heard) ? 'Wolf' : 'wolf')
 
 /** Prism takes “landga” for an insult. It knows what a wolf is. */
 function toEnglishAnimals(words: string, language: Language) {
@@ -346,7 +357,7 @@ function readWords(json: string, names: string[], mood: Mood, onlyBack: boolean)
   if (!texts.every((text) => typeof text === 'string' && text.trim())) return undefined
   const { back, back_hindi, ask, ask_hindi } = onlyBack ? { back: he.back, back_hindi: he.back_hindi } : he
   // The child says it, so it is their sheep.
-  const say = onlyBack ? undefined : (he.say as string | undefined)?.replace(/\b(y)our sheep/gi, (_, y) => (y === 'Y' ? 'My sheep' : 'my sheep'))
+  const say = onlyBack || !he.say ? undefined : tidy(he.say).replace(/\b(y)our sheep/gi, (_, y) => (y === 'Y' ? 'My sheep' : 'my sheep'))
   // “I am hungry” made him ask about food. His question has to lead back to the hill.
   const isOffStory = mood === 'wonders' && Boolean(ask) && !/\b(why|see|saw|hill|happened|run|ran)\b/i.test(String(ask))
   const question = isOffStory ? WHY : { en: ask, hi: ask_hindi }
@@ -361,7 +372,7 @@ function readWords(json: string, names: string[], mood: Mood, onlyBack: boolean)
 
 const WHY = { en: 'But why did you run here?', hi: 'पर तुम यहाँ दौड़कर क्यों आए?' }
 
-const tidy = (...parts: unknown[]) => parts.filter(Boolean).join(' ').replace(/\s+/g, ' ').trim()
+const tidy = (...parts: unknown[]) => withWholeWolves(parts.filter(Boolean).join(' ')).replace(/\s+/g, ' ').trim()
 
 const yesOrNo = (instructions: string, yes: string, no: string) => ({
   type: 'noul',
