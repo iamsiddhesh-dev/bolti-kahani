@@ -4,13 +4,13 @@ import { T } from './kit'
 import { Marigold } from './Marigold'
 
 const MIC_TEXT: Record<Mic, English> = {
-  off: 'Listen first',
+  off: 'Please listen first',
   next: 'Now you!',
   ready: 'Get ready…',
-  speak: 'Speak now!',
+  speak: 'Please speak now!',
   hearing: 'I can hear you',
-  missed: 'I didn’t hear you. Try again',
-  together: 'Say it with me',
+  missed: 'I didn’t hear you. Please try again',
+  together: 'Please say it with me',
   done: 'Well said!',
 }
 
