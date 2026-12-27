@@ -12,7 +12,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-const GOOD = { back: 'The wolf is here?', back_hindi: 'भेड़िया आ गया?', ask: 'Is it big?', ask_hindi: 'क्या वह बड़ा है?' }
+const GOOD = { back: 'The wolf is here?', back_hindi: 'भेड़िया आ गया?', ask: 'How big is it?', ask_hindi: 'वह कितना बड़ा है?' }
 
 type Fake = {
   /** How likely Prism finds each thing. What isn't named is unlikely. */
@@ -29,7 +29,7 @@ type Fake = {
 }
 
 /** Our real server, with a pretend Sarvam behind it. */
-async function setup({ chances = { reason: 0.9 }, writes = [GOOD], status = 200, waitMs = 0, voices = ['c291bmQ='], meanings = [], perDay = 10 }: Fake = {}) {
+async function setup({ chances = { wolf: 0.9 }, writes = [GOOD], status = 200, waitMs = 0, voices = ['c291bmQ='], meanings = [], perDay = 10 }: Fake = {}) {
   const calls: { path: string; key: unknown; body: any }[] = []
   let written = 0
   let spoken = 0
@@ -81,9 +81,9 @@ test('he says the idea back, asks something, and does not believe on the first t
   expect(await say('wolf come')).toEqual({
     believes: false,
     fits: true,
-    made: { en: 'The wolf is here? Is it big?', meaning: 'भेड़िया आ गया? क्या वह बड़ा है?', voice: 'c291bmQ=' },
+    made: { en: 'The wolf is here? How big is it?', meaning: 'भेड़िया आ गया? वह कितना बड़ा है?', voice: 'c291bmQ=' },
   })
-  expect(calls.at(-1)?.body.text).toBe('The wolf is here? Is it big?')
+  expect(calls.at(-1)?.body.text).toBe('The wolf is here? How big is it?')
   expect(calls.every(({ key }) => key === 'test-key')).toBe(true)
 })
 
@@ -117,10 +117,51 @@ test('a child who needed help wins him over with the first good answer', async (
   expect(await say('the wolf is here', 1, 'hi', 2)).toMatchObject({ believes: true, fits: true })
 })
 
-const NOTHING = { back: 'The wolf did nothing?', back_hindi: 'भेड़िये ने कुछ नहीं किया?', ask: 'Then why did you run here?', ask_hindi: 'तो तुम यहाँ दौड़कर क्यों आए?' }
+test('what the child has to say is about their own sheep', async () => {
+  const { say } = await setup({ writes: [{ ...HELP, say: 'Your sheep are in danger!' }] })
+  expect((await say('मेरी भेड़ें ख़तरे में हैं')).made.say).toBe('My sheep are in danger!')
+})
+
+test('a question that leaves the story is swapped for one that leads back', async () => {
+  const { say } = await setup({ chances: {}, writes: [{ back: 'You are hungry?', back_hindi: 'तुम्हें भूख लगी है?', ask: 'Where is your food?', ask_hindi: 'तुम्हारा खाना कहाँ है?' }] })
+  expect((await say('bhook lagi hai')).made).toMatchObject({ en: 'You are hungry? But why did you run here?', meaning: 'तुम्हें भूख लगी है? पर तुम यहाँ दौड़कर क्यों आए?' })
+})
+
+test('after a good answer, any answer to his question is enough', async () => {
+  const { say } = await setup({ chances: { reply: 0.9 }, writes: [BIG] })
+  expect(await say('five', 2)).toMatchObject({ believes: true })
+  expect(await say('five', 2, 'hi', 1)).toMatchObject({ believes: false, fits: false })
+})
+
+test('“it is true” counts only when the English words say it', async () => {
+  const { say } = await setup({ chances: { truth: 0.9 }, writes: [NOTHING, BIG] })
+  expect(await say('I like cricket')).toMatchObject({ fits: false, made: { meaning: 'भेड़िये ने कुछ नहीं किया? तो तुम यहाँ दौड़कर क्यों आए?' } })
+  for (const said of ['it is not a joke', 'No!', 'I am telling the truth', 'I am not lying']) expect(await say(said, 2)).toMatchObject({ fits: true })
+})
 
 test.each([
-  ['nothing happened', { reason: 0.9, nothing: 0.9 }],
+  ['mr', 'Dadaji landga aala.', 'wolf aala.'],
+  ['mr', 'landga mendhya khato', 'wolf sheep khato'],
+  ['hi', 'bhediya bhed ko kha gaya', 'wolf sheep ko kha gaya'],
+  ['bn', 'nekre bhera khabe', 'wolf sheep khabe'],
+  ['ta', 'onaai vandhuduchu', 'wolf vandhuduchu'],
+  ['gu', 'varu aavyu', 'wolf aavyu'],
+])('%s: "%s" is home language, and Sarvam knows it is about a wolf', async (language, said, sent) => {
+  const { calls, say } = await setup({ writes: [HELP], meanings: ['तुला?'] })
+  expect(await say(said, 2, language)).toMatchObject({ fits: false, made: { say: 'I need help!' } })
+  expect(calls[0].body.state.child_said).toBe(sent)
+})
+
+test('mixed words count when the idea is in English', async () => {
+  const { say } = await setup({ chances: { help: 0.9, notEnglish: 0.9 }, writes: [BIG] })
+  expect(await say('wolf aaya please help', 2)).toMatchObject({ believes: true })
+  expect(await say('wolf aaya', 2)).toMatchObject({ believes: false, fits: false })
+})
+
+const NOTHING = { back: 'The wolf did nothing?', back_hindi: 'भेड़िया ने कुछ नहीं किया?', ask: 'Then why did you run here?', ask_hindi: 'तो तुम यहाँ दौड़कर क्यों आए?' }
+
+test.each([
+  ['nothing happened', { wolf: 0.9, nothing: 0.9 }],
   ['off the topic', {}],
 ])('%s: he answers it, and never believes it', async (_, chances) => {
   const { say } = await setup({ chances, writes: [NOTHING] })
@@ -140,7 +181,7 @@ test('home language: he understands, and gives the English to say', async () => 
     fits: false,
     made: { en: 'You need help? Now say it in English: I need help!', meaning: 'तुम्हें मदद चाहिए? अंग्रेज़ी में ऐसे बोलो: I need help!', say: 'I need help!' },
   })
-  const marathi = await setup({ chances: { reason: 0.9, notEnglish: 0.7 }, writes: [HELP], meanings: ['तुला मदत हवी आहे?'] })
+  const marathi = await setup({ chances: { wolf: 0.9, notEnglish: 0.7 }, writes: [HELP], meanings: ['तुला मदत हवी आहे?'] })
   expect((await marathi.say('mala madat kara', 2, 'mr')).made.meaning).toBe('तुला मदत हवी आहे? इंग्रजीत असं बोल: I need help!')
   expect((await marathi.say('mala madat kara', 2, 'mr', 1)).made.en).toBe('You need help?')
 })
@@ -152,7 +193,7 @@ test.each([
   ['private', { believes: false, fits: false, recorded: ['keepSafe', 'nowWhat'] }],
   ['rude', { believes: false, fits: false, recorded: ['kindWords', 'nowWhat'] }],
 ])('%s: only recorded lines, nothing made up', async (kind, answer) => {
-  const { calls, say } = await setup({ chances: { [kind]: 0.9, reason: 0.9 } })
+  const { calls, say } = await setup({ chances: { [kind]: 0.9, wolf: 0.9 } })
   expect(await say('something')).toEqual(answer)
   expect(calls.map(({ path }) => path)).toEqual(['/v2/systemone'])
 })
@@ -173,7 +214,7 @@ test.each([
 
 test('a sheep written down as a ship is a sheep, and an "ulf" is a wolf', async () => {
   const { say, calls } = await setup()
-  await say('Ulf, ulph and olff near the Ships')
+  await say('Dada ji, Ulf, ulph and olff near the Ships')
   expect(calls[0].body.state.child_said).toBe('wolf, wolf and wolf near the sheep')
 })
 
@@ -196,7 +237,7 @@ test.each([
   ['belief too soon', { ...GOOD, back: 'I believe you.' }],
 ])('%s is never spoken. He tries once more', async (_, bad) => {
   const { say } = await setup({ writes: [bad, GOOD] })
-  expect(await say('wolf')).toMatchObject({ made: { en: 'The wolf is here? Is it big?' } })
+  expect(await say('wolf')).toMatchObject({ made: { en: 'The wolf is here? How big is it?' } })
 })
 
 const lasting = (seconds: number) => 'a'.repeat((seconds * 16_000 * 4) / 3)
@@ -228,7 +269,7 @@ test('if his words are bad twice, he says a recorded line', async () => {
 
 test('words Prism finds unkind are never spoken', async () => {
   quiet()
-  const { calls, say } = await setup({ chances: { reason: 0.9, unkind: 0.9 } })
+  const { calls, say } = await setup({ chances: { wolf: 0.9, unkind: 0.9 } })
   expect(await say('wolf')).toEqual(TELL_MORE)
   expect(calls.some(({ path }) => path === '/text-to-speech')).toBe(false)
 })

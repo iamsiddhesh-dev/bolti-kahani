@@ -14,8 +14,9 @@ const EXAMPLES = [
 
 type Home = {
   name: string
-  /** The wolf, as a speech machine writes it in English letters. */
-  wolf: string
+  /** The wolf and the sheep, as a speech machine writes them in English letters. */
+  wolf: RegExp
+  sheep: RegExp
   letters: RegExp
   /** What comes before the English that the child can say. */
   sayInEnglish: string
@@ -26,7 +27,8 @@ type Home = {
 export const HOMES: Record<Explained, Home> = {
   mr: {
     name: 'Marathi',
-    wolf: 'landga',
+    wolf: /\bl[au]a?ndg\w*/gi,
+    sheep: /\bme[nm]?dh[iy]\w*/gi,
     letters: /^[\u0900-\u097F\s,.!?'’-]+$/,
     sayInEnglish: 'इंग्रजीत असं बोल:',
     examples: [
@@ -38,7 +40,8 @@ export const HOMES: Record<Explained, Home> = {
   },
   bn: {
     name: 'Bengali',
-    wolf: 'nekre',
+    wolf: /\bnek[dr]\w*/gi,
+    sheep: /\bbh[ae]r[ae]\w*/gi,
     letters: /^[\u0980-\u09FF\u0964\s,.!?'’-]+$/,
     sayInEnglish: 'ইংরেজিতে এভাবে বলো:',
     examples: [
@@ -50,7 +53,8 @@ export const HOMES: Record<Explained, Home> = {
   },
   ta: {
     name: 'Tamil',
-    wolf: 'onaai',
+    wolf: /\boo?naa?[iy]\w*/gi,
+    sheep: /\baadu\w*/gi,
     letters: /^[\u0B80-\u0BFF\s,.!?'’-]+$/,
     sayInEnglish: 'ஆங்கிலத்தில் இப்படிச் சொல்:',
     examples: [
@@ -62,7 +66,8 @@ export const HOMES: Record<Explained, Home> = {
   },
   gu: {
     name: 'Gujarati',
-    wolf: 'varu',
+    wolf: /\bvaru\w*/gi,
+    sheep: /\bghet[au]\w*/gi,
     letters: /^[\u0A80-\u0AFF\s,.!?'’-]+$/,
     sayInEnglish: 'અંગ્રેજીમાં આમ બોલ:',
     examples: [
