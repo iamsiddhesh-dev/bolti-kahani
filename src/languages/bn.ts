@@ -51,11 +51,12 @@ export const bn: Translations = {
   'Hmm…': 'হুম…',
   'Take your time. You can say:': 'ধীরেসুস্থে ভাবো। ইংরেজিতে এভাবে বলো:',
   'The wolf is here!': 'নেকড়ে এসেছে!',
+  'You can say: The wolf is near my sheep!': 'ইংরেজিতে এভাবে বলো: নেকড়ে আমার ভেড়াদের কাছে!',
+  'The wolf is near my sheep!': 'নেকড়ে আমার ভেড়াদের কাছে!',
   'Hmm! Tell me more. What did you see?': 'হুম! আরও বলো। তুমি কী দেখেছ?',
   'Now, what did you see?': 'এবার বলো, তুমি কী দেখেছ?',
-  'Kind words, please, beta! Now, what did you see?': 'মিষ্টি করে কথা বলো, সোনা! এবার বলো, তুমি কী দেখেছ?',
-  'Keep your name and home safe, beta. Now, what did you see?':
-    'নিজের নাম আর বাড়ির ঠিকানা সবাইকে বোলো না, সোনা। এবার বলো, তুমি কী দেখেছ?',
+  'Kind words, please, beta!': 'মিষ্টি করে কথা বলো, সোনা!',
+  'Keep your name and home safe, beta.': 'নিজের নাম আর বাড়ির ঠিকানা সবাইকে বোলো না, সোনা।',
   'That sounds hard, beta. Please tell a grown-up you trust.':
     'এটা তো খুব কষ্টের, সোনা। বড়দের মধ্যে যাকে বিশ্বাস করো, তাকে বলো।',
   'Your face says it is true.': 'তোমার মুখ দেখেই বোঝা যাচ্ছে, এটা সত্যি।',

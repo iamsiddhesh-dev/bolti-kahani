@@ -14,10 +14,12 @@ const EXAMPLES = [
 
 type Home = {
   name: string
-  /** The wolf, as a speech machine writes it in English letters. */
-  wolf: string
+  /** The wolf and the sheep, as a speech machine writes them in English letters. */
+  wolf: RegExp
+  sheep: RegExp
   letters: RegExp
-  sayWithMe: string
+  /** What comes before the English that the child can say. */
+  sayInEnglish: string
   /** What the examples mean, in the same order. */
   examples: string[]
 }
@@ -25,9 +27,10 @@ type Home = {
 export const HOMES: Record<Explained, Home> = {
   mr: {
     name: 'Marathi',
-    wolf: 'landga',
+    wolf: /\bl[au]a?ndg\w*/gi,
+    sheep: /\bme[nm]?dh[iy]\w*/gi,
     letters: /^[\u0900-\u097F\s,.!?'’-]+$/,
-    sayWithMe: 'माझ्यासोबत इंग्रजीत म्हण!',
+    sayInEnglish: 'इंग्रजीत असं बोल:',
     examples: [
       'लांडग्याला तुझ्या मेंढ्या खायच्या आहेत!',
       'ही गंमत नाही? तू काय पाहिलंस?',
@@ -37,9 +40,10 @@ export const HOMES: Record<Explained, Home> = {
   },
   bn: {
     name: 'Bengali',
-    wolf: 'nekre',
+    wolf: /\bnek[dr]\w*/gi,
+    sheep: /\bbh[ae]r[ae]\w*/gi,
     letters: /^[\u0980-\u09FF\u0964\s,.!?'’-]+$/,
-    sayWithMe: 'আমার সঙ্গে ইংরেজিতে বলো!',
+    sayInEnglish: 'ইংরেজিতে এভাবে বলো:',
     examples: [
       'নেকড়ে তোমার ভেড়া খেতে চায়!',
       'এটা ঠাট্টা নয়? তুমি কী দেখেছ?',
@@ -49,9 +53,10 @@ export const HOMES: Record<Explained, Home> = {
   },
   ta: {
     name: 'Tamil',
-    wolf: 'onaai',
+    wolf: /\boo?naa?[iy]\w*/gi,
+    sheep: /\baadu\w*/gi,
     letters: /^[\u0B80-\u0BFF\s,.!?'’-]+$/,
-    sayWithMe: 'என்னோடு சேர்ந்து ஆங்கிலத்தில் சொல்!',
+    sayInEnglish: 'ஆங்கிலத்தில் இப்படிச் சொல்:',
     examples: [
       'ஓநாய் உன் ஆடுகளைச் சாப்பிட நினைக்கிறது!',
       'இது விளையாட்டு இல்லையா? நீ என்ன பார்த்தாய்?',
@@ -61,9 +66,10 @@ export const HOMES: Record<Explained, Home> = {
   },
   gu: {
     name: 'Gujarati',
-    wolf: 'varu',
+    wolf: /\bvaru\w*/gi,
+    sheep: /\bghet[au]\w*/gi,
     letters: /^[\u0A80-\u0AFF\s,.!?'’-]+$/,
-    sayWithMe: 'મારી સાથે અંગ્રેજીમાં બોલ!',
+    sayInEnglish: 'અંગ્રેજીમાં આમ બોલ:',
     examples: [
       'વરુ તારાં ઘેટાં ખાવા માગે છે!',
       'આ મજાક નથી? તેં શું જોયું?',

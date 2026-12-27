@@ -315,6 +315,14 @@ section button {
   flex-wrap: wrap;
   gap: 0 0.28em;
 }
+/* a whole sentence of the child's own */
+.line.is-long {
+  display: block;
+  font-size: clamp(28px, 4.4vw, 46px);
+  line-height: 1.06;
+  white-space: normal;
+  text-wrap: balance;
+}
 .line span {
   transition:
     color 0.12s,
@@ -325,6 +333,7 @@ section button {
   animation: hop 0.42s cubic-bezier(0.2, 1.7, 0.4, 1);
 }
 .is-off .line,
+.is-next .line,
 .is-ready .line {
   opacity: 0.38;
 }
@@ -421,13 +430,15 @@ section button {
   transform: rotate(-90deg);
   animation: fill 0.65s linear both;
 }
-.is-off .marigold {
+.is-off .marigold,
+.is-next .marigold {
   --petal-outer: #a8909a;
   --petal-middle: #bda6ac;
   --petal-inner: #cfbabd;
   transform: scale(0.8);
 }
-.is-off .core {
+.is-off .core,
+.is-next .core {
   fill: #7a5a66;
 }
 .is-speak .marigold {
@@ -482,6 +493,7 @@ section button {
 .is-speak .mic-text {
   background: var(--leaf-dark);
 }
+.is-next .mic-text b,
 .is-speak .mic-text b {
   font-size: 22px;
 }
@@ -625,6 +637,7 @@ section button {
   .mic-text b {
     font-size: 15px;
   }
+  .is-next .mic-text b,
   .is-speak .mic-text b {
     font-size: 18px;
   }

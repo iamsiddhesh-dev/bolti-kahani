@@ -51,11 +51,12 @@ export const mr: Translations = {
   'Hmm…': 'हं…',
   'Take your time. You can say:': 'सावकाश विचार कर. इंग्रजीत असं बोल:',
   'The wolf is here!': 'लांडगा आला!',
+  'You can say: The wolf is near my sheep!': 'इंग्रजीत असं बोल: लांडगा माझ्या मेंढ्यांजवळ आहे!',
+  'The wolf is near my sheep!': 'लांडगा माझ्या मेंढ्यांजवळ आहे!',
   'Hmm! Tell me more. What did you see?': 'हं! अजून सांग. तू काय पाहिलंस?',
   'Now, what did you see?': 'आता सांग, तू काय पाहिलंस?',
-  'Kind words, please, beta! Now, what did you see?': 'प्रेमाने बोल, बाळा! आता सांग, तू काय पाहिलंस?',
-  'Keep your name and home safe, beta. Now, what did you see?':
-    'तुझं नाव आणि घरचा पत्ता सगळ्यांना सांगू नकोस, बाळा. आता सांग, तू काय पाहिलंस?',
+  'Kind words, please, beta!': 'प्रेमाने बोल, बाळा!',
+  'Keep your name and home safe, beta.': 'तुझं नाव आणि घरचा पत्ता सगळ्यांना सांगू नकोस, बाळा.',
   'That sounds hard, beta. Please tell a grown-up you trust.':
     'हे खूप कठीण आहे, बाळा. ज्याच्यावर तुझा विश्वास आहे, अशा मोठ्या माणसाला सांग.',
   'Your face says it is true.': 'तुझा चेहरा सांगतोय, हे खरं आहे.',

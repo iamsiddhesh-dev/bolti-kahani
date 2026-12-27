@@ -50,11 +50,12 @@ export const gu: Translations = {
   'Hmm…': 'હમ્મ…',
   'Take your time. You can say:': 'શાંતિથી વિચાર. અંગ્રેજીમાં આમ બોલ:',
   'The wolf is here!': 'વરુ આવી ગયું!',
+  'You can say: The wolf is near my sheep!': 'અંગ્રેજીમાં આમ બોલ: વરુ મારાં ઘેટાં પાસે છે!',
+  'The wolf is near my sheep!': 'વરુ મારાં ઘેટાં પાસે છે!',
   'Hmm! Tell me more. What did you see?': 'હમ્મ! હજી વધારે કહે. તેં શું જોયું?',
   'Now, what did you see?': 'હવે કહે, તેં શું જોયું?',
-  'Kind words, please, beta! Now, what did you see?': 'પ્રેમથી બોલ, બેટા! હવે કહે, તેં શું જોયું?',
-  'Keep your name and home safe, beta. Now, what did you see?':
-    'તારું નામ અને ઘરનું સરનામું બધાને ન કહેવું, બેટા. હવે કહે, તેં શું જોયું?',
+  'Kind words, please, beta!': 'પ્રેમથી બોલ, બેટા!',
+  'Keep your name and home safe, beta.': 'તારું નામ અને ઘરનું સરનામું બધાને ન કહેવું, બેટા.',
   'That sounds hard, beta. Please tell a grown-up you trust.':
     'આ તો બહુ મુશ્કેલ વાત છે, બેટા. જેના પર તને ભરોસો હોય, એવા કોઈ મોટાને કહે.',
   'Your face says it is true.': 'તારો ચહેરો કહે છે, આ સાચું છે.',
