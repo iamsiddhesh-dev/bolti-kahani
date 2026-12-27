@@ -366,7 +366,7 @@ section button {
 .helpline {
   position: absolute;
   left: 50%;
-  bottom: calc(var(--foot) + 154px); /* just over his words, so his face stays clear */
+  top: 86px; /* under the garland, where no words of his or theirs can cover it */
   transform: translateX(-50%);
   display: flex;
   gap: 6px 22px;
@@ -376,9 +376,15 @@ section button {
   background: var(--lime);
   font-size: 15px;
   line-height: 1.25;
-  white-space: nowrap;
+  width: max-content;
+  max-width: calc(100vw - 28px);
   box-shadow: 0 6px 18px rgba(40, 10, 20, 0.25);
   animation: rise 0.6s ease-out;
+}
+.helpline p {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
 }
 .helpline strong {
   font-size: 21px;
@@ -554,7 +560,6 @@ section button {
   }
   .helpline {
     display: grid;
-    bottom: calc(var(--foot) + 165px);
   }
   .is-free .hear {
     top: 34%;
@@ -602,7 +607,7 @@ section button {
 /* phones held sideways */
 @media (max-height: 460px) and (min-aspect-ratio: 1/1) {
   .helpline {
-    bottom: calc(var(--foot) + 104px);
+    top: 62px;
   }
   .top {
     top: 8px;
