@@ -58,7 +58,11 @@ export type FreeTalk = {
   /** What he says before the child's first turn. */
   opening: Words
   hmm: Words
-  /** What the narrator says when the child is quiet: a kind word, then something they can say. */
+  /** What he says when an answer gives him no reason to come: something they can say. */
+  idea: Words
+  /** The same for the child's card. It has no voice of its own. */
+  ideaLine: Words
+  /** What the narrator says when that didn't help, or the child is quiet: a kind word, then something shorter to say. */
   stuck: Words
   line: Words
   /** His ready-made answers. */
@@ -111,7 +115,7 @@ export function voicesIn(story?: Story) {
   }
   if (talk) {
     names.push(lineVoice(talk.line))
-    words.push(talk.opening, talk.hmm, talk.stuck, ...Object.values(talk.recorded).flat())
+    words.push(talk.opening, talk.hmm, talk.idea, talk.stuck, ...Object.values(talk.recorded).flat())
   }
   return [...names, ...words.map(narrated)]
 }

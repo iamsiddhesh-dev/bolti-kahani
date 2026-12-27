@@ -54,11 +54,12 @@ export const ta: Translations = {
   'Hmm…': 'ம்ம்…',
   'Take your time. You can say:': 'மெதுவாக யோசி. ஆங்கிலத்தில் இப்படிச் சொல்:',
   'The wolf is here!': 'ஓநாய் வந்துவிட்டது!',
+  'You can say: The wolf is near my sheep!': 'ஆங்கிலத்தில் இப்படிச் சொல்: ஓநாய் என் ஆடுகளின் அருகில் இருக்கிறது!',
+  'The wolf is near my sheep!': 'ஓநாய் என் ஆடுகளின் அருகில் இருக்கிறது!',
   'Hmm! Tell me more. What did you see?': 'ம்ம்! இன்னும் சொல். நீ என்ன பார்த்தாய்?',
   'Now, what did you see?': 'இப்போது சொல், நீ என்ன பார்த்தாய்?',
-  'Kind words, please, beta! Now, what did you see?': 'அன்பாகப் பேசு, கண்ணா! இப்போது சொல், நீ என்ன பார்த்தாய்?',
-  'Keep your name and home safe, beta. Now, what did you see?':
-    'உன் பெயரையும் வீட்டு முகவரியையும் எல்லோரிடமும் சொல்லாதே, கண்ணா. இப்போது சொல், நீ என்ன பார்த்தாய்?',
+  'Kind words, please, beta!': 'அன்பாகப் பேசு, கண்ணா!',
+  'Keep your name and home safe, beta.': 'உன் பெயரையும் வீட்டு முகவரியையும் எல்லோரிடமும் சொல்லாதே, கண்ணா.',
   'That sounds hard, beta. Please tell a grown-up you trust.':
     'இது உனக்கு ரொம்ப கஷ்டமாக இருக்கும், கண்ணா. நீ நம்பும் ஒரு பெரியவரிடம் சொல்.',
   'Your face says it is true.': 'இது உண்மை என்று உன் முகமே சொல்கிறது.',

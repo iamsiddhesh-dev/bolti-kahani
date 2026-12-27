@@ -49,11 +49,12 @@ export const hi = {
   'Hmm…': 'हम्म…',
   'Take your time. You can say:': 'आराम से सोचो। अंग्रेज़ी में ऐसे बोलो:',
   'The wolf is here!': 'भेड़िया आ गया!',
+  'You can say: The wolf is near my sheep!': 'अंग्रेज़ी में ऐसे बोलो: भेड़िया मेरी भेड़ों के पास है!',
+  'The wolf is near my sheep!': 'भेड़िया मेरी भेड़ों के पास है!',
   'Hmm! Tell me more. What did you see?': 'हम्म! और बताओ। तुमने क्या देखा?',
   'Now, what did you see?': 'अब बताओ, तुमने क्या देखा?',
-  'Kind words, please, beta! Now, what did you see?': 'प्यार से बोलो, बेटा! अब बताओ, तुमने क्या देखा?',
-  'Keep your name and home safe, beta. Now, what did you see?':
-    'अपना नाम और घर का पता सबको मत बताना, बेटा। अब बताओ, तुमने क्या देखा?',
+  'Kind words, please, beta!': 'प्यार से बोलो, बेटा!',
+  'Keep your name and home safe, beta.': 'अपना नाम और घर का पता सबको मत बताना, बेटा।',
   'That sounds hard, beta. Please tell a grown-up you trust.':
     'यह तो बहुत मुश्किल है, बेटा। किसी बड़े को बताओ, जिस पर तुम्हें भरोसा है।',
   'Your face says it is true.': 'तुम्हारा चेहरा कहता है, यह सच है।',
