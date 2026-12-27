@@ -49,6 +49,7 @@ const MOVES: Move[] = [
   },
 ]
 
+let lastGoal = BOY
 const now: Frame & { width: number } = { from: new Vector3(), at: new Vector3(), fov: 40, width: 1 }
 
 /** While they talk, the picture follows who is talking. */
@@ -59,7 +60,10 @@ export function shootDoubt(shot: Shot, t: number, dt: number) {
     const { talk, aside } = useGame.getState()
     const dadaTalks = talk.dadaJi !== 'waiting'
     const goal = dadaTalks ? DADA_CLOSE : talk.answers || aside ? BOTH : BOY
-    const k = 1 - Math.exp(-dt * 3.2)
+    // The boy and Dada ji face each other. A turn from one to the other would pass an empty house, so it cuts.
+    const isAcross = goal !== lastGoal && (goal === BOY || lastGoal === BOY)
+    lastGoal = goal
+    const k = isAcross ? 1 : 1 - Math.exp(-dt * 3.2)
     now.from.lerp(goal.from, k)
     now.at.lerp(goal.at, k)
     now.fov += (goal.fov - now.fov) * k
@@ -68,6 +72,7 @@ export function shootDoubt(shot: Shot, t: number, dt: number) {
     shot.at.copy(now.at)
     return
   }
+  lastGoal = BOY
   now.from.copy(shot.from)
   now.at.copy(shot.at)
   now.fov = shot.fov
