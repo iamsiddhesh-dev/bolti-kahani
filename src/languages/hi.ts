@@ -138,6 +138,8 @@ export const hi = {
   // settings
   Language: 'भाषा',
   'Listen in your language. Speak in English!': 'अपनी भाषा में सुनिए। अंग्रेज़ी में बोलिए!',
+  'The mic lets the story hear you. When it asks, please tap “Allow”!':
+    'माइक से कहानी आपको सुन सकेगी। जब पूछा जाए, तो “Allow” दबाइए!',
   'Try the mic': 'माइक जाँचिए',
   'Please tap the flower': 'फूल को दबाइए',
   'Say “Hello!”': '“Hello!” बोलिए',

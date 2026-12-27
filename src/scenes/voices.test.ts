@@ -17,7 +17,7 @@ import * as truth from './truth/words'
 const stories = { morning, shout, truth, nobody, doubt, away }
 
 /** These are recorded together, once. Take a name out as soon as its files are there. */
-const TO_RECORD = ['howto-listen', 'howto-speak', 'howto-move', 'welcome-ask', 'welcome-name']
+const TO_RECORD = ['howto-listen', 'howto-speak', 'howto-move', 'welcome-ask', 'welcome-name', 'home-mic']
 /** Nothing is recorded in these yet. */
 const NEW_LANGUAGES: Language[] = ['te', 'kn', 'or', 'pa']
 

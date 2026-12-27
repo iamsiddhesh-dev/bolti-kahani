@@ -141,6 +141,8 @@ export const bn: Translations = {
   // settings
   Language: 'ভাষা',
   'Listen in your language. Speak in English!': 'নিজের ভাষায় শুনুন। ইংরেজিতে বলুন!',
+  'The mic lets the story hear you. When it asks, please tap “Allow”!':
+    'মাইক দিয়ে গল্পটা আপনার কথা শুনতে পারবে। জিজ্ঞেস করলে “Allow”-তে চাপ দিন!',
   'Try the mic': 'মাইক পরীক্ষা করুন',
   'Please tap the flower': 'ফুলে চাপ দিন',
   'Say “Hello!”': 'বলুন “Hello!”',

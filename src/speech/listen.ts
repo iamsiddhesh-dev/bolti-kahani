@@ -30,6 +30,15 @@ function closeMic(stream: MediaStream) {
   micClosed()
 }
 
+/** False if the browser remembers the answer, yes or no. Some browsers can't tell, and then it will ask. */
+export async function micWillAsk() {
+  try {
+    return (await navigator.permissions.query({ name: 'microphone' })).state === 'prompt'
+  } catch {
+    return true
+  }
+}
+
 /**
  * Asks early, so the browser's question doesn't cover the story later. False if we may not use a mic, or there is none.
  * It may never settle: browsers don't tell us when nobody answers their question.

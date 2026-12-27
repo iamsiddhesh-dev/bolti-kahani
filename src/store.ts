@@ -27,6 +27,8 @@ type Game = {
   page: PageName
   /** Today's new flower is on its way to the tail of the kite. */
   blooming: boolean
+  /** The storyteller explains the browser's question about the mic. */
+  asking: boolean
   /** The big kite flies off, and the story starts. */
   leaving: boolean
   /** The part of the scene we are in. Every scene has its own, but 'line' and 'end' mean the same in all. */
@@ -47,6 +49,7 @@ export const useGame = create<Game>(() => ({
   screen: 'home',
   page: useProgress.getState().welcomed ? 'home' : 'open',
   blooming: false,
+  asking: false,
   leaving: false,
   beat: 'intro',
   aside: null,

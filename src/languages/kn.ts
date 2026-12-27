@@ -140,6 +140,8 @@ export const kn: Translations = {
   // settings
   Language: 'ಭಾಷೆ',
   'Listen in your language. Speak in English!': 'ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ಕೇಳಿ. ಇಂಗ್ಲಿಷಿನಲ್ಲಿ ಮಾತಾಡಿ!',
+  'The mic lets the story hear you. When it asks, please tap “Allow”!':
+    'ಮೈಕ್ ಇದ್ದರೆ ಕಥೆಗೆ ನಿಮ್ಮ ಮಾತು ಕೇಳಿಸುತ್ತದೆ. ಅನುಮತಿ ಕೇಳಿದಾಗ “Allow” ಮುಟ್ಟಿ!',
   'Try the mic': 'ಮೈಕ್ ಪರೀಕ್ಷಿಸಿ',
   'Please tap the flower': 'ಹೂವನ್ನು ಮುಟ್ಟಿ',
   'Say “Hello!”': '“Hello!” ಅಂತ ಹೇಳಿ',

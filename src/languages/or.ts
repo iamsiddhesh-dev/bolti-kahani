@@ -140,6 +140,8 @@ export const or: Translations = {
   // settings
   Language: 'ଭାଷା',
   'Listen in your language. Speak in English!': 'ନିଜ ଭାଷାରେ ଶୁଣନ୍ତୁ। ଇଂରାଜୀରେ କହନ୍ତୁ!',
+  'The mic lets the story hear you. When it asks, please tap “Allow”!':
+    'ମାଇକ୍ ଥିଲେ ଗପ ଆପଣଙ୍କ କଥା ଶୁଣିପାରିବ। ଅନୁମତି ମାଗିଲେ “Allow” ଛୁଅନ୍ତୁ!',
   'Try the mic': 'ମାଇକ୍ ପରୀକ୍ଷା କରନ୍ତୁ',
   'Please tap the flower': 'ଫୁଲକୁ ଛୁଅନ୍ତୁ',
   'Say “Hello!”': '“Hello!” କହନ୍ତୁ',
