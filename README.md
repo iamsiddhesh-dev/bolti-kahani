@@ -8,7 +8,9 @@ Every day with a finished story opens a marigold on the tail of a kite. After tw
 
 It is for children of about 5 to 12 in India. It takes three taps to get into the story. The first one opens the game, the second one picks a language, each on its own kite, and the third one starts the story. There is no form to fill in, and we don't ask for an age. The languages are Hindi, Marathi, Bengali, Tamil, Gujarati and English. The storyteller and all the text on the screen are in that language. What the child says, and what the people in the story say, is always English. In the settings they can pick another voice for the storyteller, calm or playful.
 
-**Status:** early build, started on 25 December 2026 for the Sarvam Year-End Hackathon. The whole story plays, from start to end, with real speech and a narrator. It has not been tried by a child yet.
+**Status:** early build, started on 25 December 2026 for the Sarvam Year-End Hackathon. The whole story plays, from start to end, with real speech and a narrator. On 27 December a child played it for the first time, in Hindi on a phone, and got to the end. A grown-up had to allow the mic, and the phone screen kept going dark while they listened. The screen now stays on during a story. Next: a voice for the first pages, polite words everywhere, and more languages.
+
+**Play it:** https://talking-tales.onrender.com
 
 ## Plan
 
@@ -21,6 +23,10 @@ It is for children of about 5 to 12 in India. It takes three taps to get into th
 - [x] A narrator who says the line, and helps when the child is stuck
 - [x] The whole story, start to end
 - [x] The first steps, how to play, settings, and a flower for every day
+- [x] A child plays it for the first time
+- [ ] A voice for the first pages, and polite words in every language
+- [ ] More Indian languages
+- [ ] A second story
 - [ ] Play again with less help
 
 ## Run it
@@ -41,6 +47,7 @@ To run it the way the public link does: `npm run build`, then `npm start`, then 
 - `src/scenes/` has one folder for each scene: its words, times, camera, actors and sounds. `index.ts` lists them in the order of the story. Every move follows one clock in `clock.ts`, and the clock stops until the child speaks.
 - `src/pages/` has everything around the story, one file for each page. They all use the same parts from `src/ui/kit.tsx`.
 - `src/languages/` has every text in each language, one file for each. A missing text stops the build.
+- `src/stayAwake.ts` keeps the phone screen on while a story is open.
 - `src/progress.ts` remembers the language, the voice, the days, the stories and the lines that were heard right. It stays in the browser. There is no login.
 - `src/world/` and `src/cast/` build the village and the people.
 - `server/` passes the sound to Sarvam and the words back. `villager.ts` makes up what Dada ji says.
