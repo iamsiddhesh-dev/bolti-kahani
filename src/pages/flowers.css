@@ -143,6 +143,10 @@
 .is-flowers .week svg {
   font-size: calc(var(--day) + 1px);
 }
+/* They open in a wave, once. */
+.is-flowers .played svg {
+  animation: open-up 0.5s calc(0.24s + var(--i) * 0.04s) cubic-bezier(0.2, 1.7, 0.4, 1) backwards;
+}
 .is-flowers .played span {
   font-size: 15px;
   font-weight: 800;
@@ -227,5 +231,11 @@
   }
   .is-flowers .becomes {
     font-size: 66px;
+  }
+}
+@keyframes open-up {
+  from {
+    scale: 0;
+    rotate: -90deg;
   }
 }

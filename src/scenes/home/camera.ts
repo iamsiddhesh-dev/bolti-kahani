@@ -1,29 +1,61 @@
-import { useGame } from '../../store'
+import { Vector3 } from 'three'
+import { lerp } from '../../math'
+import { isPaper } from '../../pages/names'
 import type { Shot } from '../../stage/shot'
-import { BOY_SPOT } from '../../world/places'
+import { useGame } from '../../store'
+import { onGround } from '../../world/ground'
 
-let down = 0
+type View = { from: Vector3; at: Vector3; fov: number; raise: number }
 
-/** The boy stands clear of the words: in the middle on an upright phone, on the right on a wide screen. */
+const above = (x: number, z: number, metres: number) => {
+  const place = onGround(x, z)
+  place.y += metres
+  return place
+}
+const view = (from: Vector3, at: Vector3, fov: number, raise = 0): View => ({ from, at, fov, raise })
+
+/** Upright phones: the boy stands low, with the sky above him for the kites and the paper pages. A short phone shows less sky. */
+const TALL = {
+  open: view(above(-0.8, 4.6, 0.9), above(0.1, -1.2, 1.5), 50, -0.1),
+  language: view(above(-0.9, 5.6, 0.7), above(0.1, -1.2, 2.6), 56, -0.08),
+  home: view(above(-0.9, 5.2, 0.75), above(0.1, -1.2, 1.9), 48, -0.06),
+  paper: view(above(-0.9, 5.9, 0.7), above(0.1, -1.2, 2.9), 56, -0.13),
+}
+const SHORT = {
+  ...TALL,
+  language: { ...TALL.language, raise: 0 },
+  home: { ...TALL.home, fov: 54, raise: 0 },
+}
+/** Wide screens: the kites on the left, the boy on the right. */
+const WIDE_KITES = view(above(-0.9, 5, 0.8), above(-1.35, -1.2, 1.75), 44, -0.05)
+const WIDE = {
+  open: WIDE_KITES,
+  language: WIDE_KITES,
+  home: WIDE_KITES,
+  paper: view(above(-0.9, 5, 0.8), above(-1.35, -1.2, 2.1), 50),
+}
+
+const current = { ...view(new Vector3(), new Vector3(), 50), seenAt: -Infinity }
+const drift = new Vector3()
+
+/** Glides from page to page. Coming from the story it is there at once. */
 export function shootHome(shot: Shot, now: number, dt: number, isTall: boolean) {
-  const drift = Math.sin(now * 0.12) * 0.3
-  const { y } = BOY_SPOT
-  if (isTall) {
-    // A short phone has less room between the words and the button, so he stands further away.
-    const isShort = innerWidth / innerHeight > 0.52
-    // The welcome page has a tall panel, so he stands higher. He needs room above him to jump for a new flower.
-    const { page, blooming } = useGame.getState()
-    down += ((page === 'welcome' ? -0.12 : blooming ? 0.05 : 0) - down) * (1 - Math.exp(-dt * 4))
-    shot.from.set(-0.7 + drift * 0.4, y + 0.95, 3.7)
-    shot.at.set(0.6 + drift * 0.2, y + 0.72, -0.6)
-    shot.fov = isShort ? 43 : 33
-    shot.raise = (isShort ? 0.045 : 0.03) - down
-  } else {
-    shot.from.set(-2.1 + drift, y + 1.05, 3.9)
-    shot.at.set(-0.62 + drift * 0.3, y + 0.8, -0.6)
-    shot.fov = 34
-    shot.raise = -0.02
-  }
-  shot.width = 0.72
+  const { page } = useGame.getState()
+  const views = !isTall ? WIDE : innerWidth / innerHeight > 0.52 ? SHORT : TALL
+  const want = isPaper(page) ? views.paper : views[page]
+  const seenAt = performance.now()
+  const k = seenAt - current.seenAt > 500 ? 1 : 1 - Math.exp(-dt * 2.2)
+  current.seenAt = seenAt
+  current.from.lerp(want.from, k)
+  current.at.lerp(want.at, k)
+  current.fov = lerp(current.fov, want.fov, k)
+  current.raise = lerp(current.raise, want.raise, k)
+
+  drift.set(Math.sin(now * 0.25) * 0.12, Math.sin(now * 0.19) * 0.04, 0)
+  shot.from.copy(current.from).add(drift)
+  shot.at.copy(current.at)
+  shot.fov = current.fov
+  shot.raise = current.raise
+  shot.width = 0.6
   shot.shake = 0
 }

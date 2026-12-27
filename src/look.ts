@@ -26,3 +26,11 @@ export const light = {
   shadow: '#5a2f4a',
   cloudShade: 0.12,
 }
+
+/** Before the very first tap. */
+export const evening = {
+  sky: { top: '#2b2f63', middle: '#8a5a86', low: '#e79a78', glow: '#ffc48a' },
+  haze: '#9b6f80',
+  /** How bright the picture is. By day it is 1. */
+  exposure: 0.5,
+}

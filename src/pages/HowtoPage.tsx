@@ -1,136 +1,127 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import type { English } from '../languages'
-import { useProgress } from '../progress'
 import { line } from '../scenes/morning/words'
-import { lineVoice, narrated, promptOf } from '../scenes/scene'
+import { lineVoice, narrated } from '../scenes/scene'
 import { wakeSound } from '../sound'
-import { NOW_YOU } from '../speech/coach'
-import { useGame } from '../store'
 import { STORY } from '../story'
-import { NextIcon, PlayIcon, SpeakerIcon } from '../ui/icons'
+import { FlowerIcon } from '../ui/Flower'
+import { NextIcon } from '../ui/icons'
 import { Both, Finger, MainButton, Page, Panel, T } from '../ui/kit'
 import { Marigold } from '../ui/Marigold'
-import { FlowerIcon } from '../ui/Toran'
 import { say } from '../voices'
 import './howto.css'
 import { listen, move, speak } from './howtoWords'
-import { openPage, startStory } from './open'
+import { openPage } from './open'
 import sheep from './pictures/howto-sheep.webp'
 
-type Step = {
-  en: English
-  /** What is said first, in the picked language. */
-  voices: () => string[]
-  /** How long each moment of the little show stays, in ms. It goes round for ever. */
-  moments: number[]
-  Show: (props: { moment: number }) => ReactNode
-}
-
-const STEPS: Step[] = [
-  {
-    en: listen.en,
-    voices: () => [narrated(listen)],
-    moments: [],
-    Show: () => <img src={STORY.picture} alt="" />,
-  },
-  {
-    en: speak.en,
-    voices: () => [narrated(speak), ...promptOf(line), narrated(NOW_YOU)],
-    moments: [1500, 3600],
-    Show: ({ moment }) => (
-      <div className={`howto-turn ${moment ? 'is-speak' : 'is-ready'}`}>
-        <LineToSay lit={0} />
-        <Marigold mic={moment ? 'speak' : 'ready'} />
-      </div>
-    ),
-  },
-  {
-    en: move.en,
-    voices: () => [lineVoice(line), narrated(move)],
-    moments: [900, 420, 700, 4200],
-    Show: ({ moment }) => (
-      <div className={`howto-coming ${moment === 3 ? 'is-done' : ''}`}>
-        <LineToSay lit={moment} />
-        <div className="howto-hill">
-          {[0, 1, 2].map((i) => (
-            <img key={i} src={sheep} alt="" />
-          ))}
-        </div>
-      </div>
-    ),
-  },
-]
-
-/** The first line of the story, as the child will see it there. */
-const LineToSay = ({ lit }: { lit: number }) => (
-  <p className="line">
+/** The boy cut out of the story's picture, saying the first line of the story. */
+const Boy = ({ children }: { children?: ReactNode }) => (
+  <div className="howto-boy">
+    <i style={{ backgroundImage: `url(${STORY.picture})` }} />
+    {children}
+  </div>
+)
+const Bubble = ({ lit }: { lit: number }) => (
+  <p className="howto-bubble">
     <Both en={line.en}>
       {line.en.split(' ').map((word, i) => (
-        <span key={i} className={i < lit ? 'lit' : ''}>{word}</span>
+        <span key={i} className={i < lit ? 'lit' : ''}>{word} </span>
       ))}
     </Both>
   </p>
 )
 
-/** Says the voices once, then moves the show on, round and round. */
-function useShow({ voices, moments }: Step) {
+type Step = {
+  words: { voice: string; told: true; en: English }
+  /** How long each moment of the little show stays, in ms. It goes round for ever. */
+  moments: number[]
+  /** The moment the boy speaks. */
+  speaksAt?: number
+  Show: (props: { moment: number }) => ReactNode
+}
+
+const STEPS: Step[] = [
+  {
+    words: listen,
+    moments: [],
+    Show: () => (
+      <div className="howto-story">
+        <img src={STORY.picture} alt="" />
+        <em /><em /><em />
+      </div>
+    ),
+  },
+  {
+    words: speak,
+    moments: [1700, 1100, 600, 600, 2600],
+    speaksAt: 2,
+    Show: ({ moment }) => (
+      <>
+        <Boy>{moment >= 2 && <Bubble lit={moment - 1} />}</Boy>
+        <div className="howto-flower">
+          <Marigold mic={moment === 0 ? 'off' : moment < 4 ? 'speak' : 'done'} />
+        </div>
+      </>
+    ),
+  },
+  {
+    words: move,
+    moments: [900, 500, 600, 4200],
+    Show: ({ moment }) => (
+      <>
+        <Boy><Bubble lit={moment} /></Boy>
+        <div className={`howto-sheep ${moment === 3 ? 'is-here' : ''}`}>
+          {[0, 1, 2].map((i) => <img key={i} src={sheep} alt="" />)}
+        </div>
+      </>
+    ),
+  },
+]
+
+/** After this many rounds the boy only moves his lips. */
+const SPEAKS_TIMES = 2
+
+/** Says the words once, then moves the show on, round and round. The mic is never on here. */
+function useShow({ words, moments, speaksAt }: Step) {
   const [told, setTold] = useState(false)
   const [moment, setMoment] = useState(0)
-  const [times, setTimes] = useState(0)
-
-  // The next voice, the home button and the start of the story each stop this voice. Stopping it
-  // here too would cut off the first words of the story.
   useEffect(() => {
     let isOver = false
     let timer = 0
+    let spoken = 0
     const show = (next: number) => {
       setMoment(next)
+      if (next === speaksAt && spoken++ < SPEAKS_TIMES) void say(lineVoice(line))
       timer = window.setTimeout(() => show((next + 1) % moments.length), moments[next])
     }
     setTold(false)
     setMoment(0)
     void wakeSound()
-    void say(...voices()).then(() => {
+    void say(narrated(words)).then(() => {
       if (isOver) return
       setTold(true)
-      if (moments.length) show(1)
+      if (moments.length) show(0)
     })
     return () => {
       isOver = true
       clearTimeout(timer)
     }
-  }, [voices, moments, times])
-
-  return { told, moment, again: () => setTimes(times + 1) }
+  }, [words, moments, speaksAt])
+  return { told, moment }
 }
 
-/**
- * Three cards, one at a time: listen, speak, and see what it does. The first time they lead into the story.
- * Later they only explain, and go back home. The cross leaves at any time.
- */
+/** Three cards, one at a time: listen, speak, and see what it does. They only show it, nobody has to do anything. */
 export function HowtoPage() {
-  const isFirstTime = !useProgress((progress) => progress.welcomed)
-  const ready = useGame((game) => game.ready)
   const [at, setAt] = useState(0)
-  const [starting, setStarting] = useState(false)
   const step = STEPS[at]
-  const { told, moment, again } = useShow(step)
+  const { told, moment } = useShow(step)
   const isLast = at === STEPS.length - 1
-
-  function start() {
-    setStarting(true)
-    void startStory()
-  }
-
-  function close() {
-    useProgress.setState({ welcomed: true })
-    openPage('home')
-  }
-
+  const close = () => openPage('home')
   return (
     <Page name="howto" title="How to play" onClose={close}>
-      <Panel key={at} className={`howto-${at + 1}`} title={step.en}>
+      <Panel key={at} title={step.words.en}>
         <div className="howto-show">
+          <span className="howto-tag"><T en="Just watch" /></span>
           <step.Show moment={moment} />
         </div>
         {isLast && (
@@ -139,13 +130,10 @@ export function HowtoPage() {
             <T en="Every day you play, a flower opens." />
           </p>
         )}
-        <button className="hear" aria-label="Hear it" onClick={again}>
-          <SpeakerIcon />
-        </button>
       </Panel>
       <div className="garland" role="img" aria-label={`Step ${at + 1} of ${STEPS.length}`}>
-        {STEPS.map((each, i) => (
-          <i key={each.en} className={i < at ? 'past' : i === at ? 'now' : ''} />
+        {STEPS.map(({ words }, i) => (
+          <i key={words.en} className={i < at ? 'past' : i === at ? 'now' : ''} />
         ))}
       </div>
       <div className="foot">
@@ -154,15 +142,11 @@ export function HowtoPage() {
             <NextIcon />
           </button>
         )}
-        {isLast && !isFirstTime ? (
+        {isLast ? (
           <MainButton en="Got it!" onClick={close} />
-        ) : isLast ? (
-          <MainButton icon={<PlayIcon />} en="Start the story" disabled={!ready || starting} onClick={start}>
-            {told && ready && !starting && <Finger after={2500} />}
-          </MainButton>
         ) : (
           <MainButton icon={<NextIcon />} en="Next" onClick={() => setAt(at + 1)}>
-            {told && <Finger after={2500} />}
+            {told && <Finger />}
           </MainButton>
         )}
       </div>

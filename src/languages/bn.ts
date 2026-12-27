@@ -94,23 +94,21 @@ export const bn: Translations = {
   'Children’s helpline': 'শিশুদের হেল্পলাইন',
 
   // first steps
-  'Speak English inside a story': 'গল্পের ভেতরে ইংরেজি বলো',
   'Hello! Let’s speak English in a story!': 'নমস্কার! চলো, গল্পের ভেতরে ইংরেজি বলি!',
-  'Which language do you speak at home?': 'তুমি বাড়িতে কোন ভাষায় কথা বলো?',
+  'Which language do you speak at home?': 'আপনি বাড়িতে কোন ভাষায় কথা বলেন?',
   'Which voice do you like?': 'কোন আওয়াজটা তোমার ভালো লাগে?',
   Calm: 'শান্ত',
   Playful: 'হাসিখুশি',
-  'How old are you?': 'তোমার বয়স কত?',
-  'Your age only sets how much help you get.': 'বয়স দিয়ে শুধু ঠিক হবে, তুমি কতটা সাহায্য পাবে।',
   Next: 'এরপর',
   'Got it!': 'বুঝেছি!',
-  'Start the story': 'গল্প শুরু করো',
 
   // how to play
   'How to play': 'কীভাবে খেলবে',
-  'First, listen to the story.': 'আগে গল্প শোনো।',
-  'When the flower opens, say it in English!': 'ফুল ফুটলে ইংরেজিতে বলো!',
-  'Your words move the story!': 'তোমার কথায় গল্প এগিয়ে যায়!',
+  'First, you listen to the story.': 'আগে আপনি গল্পটা শুনবেন।',
+  'In the story, when the flower opens, you can speak in English.':
+    'গল্পে যখন ফুল ফুটবে, তখন আপনি ইংরেজিতে বলতে পারবেন।',
+  'Your words will move the story!': 'আপনার কথায় গল্প এগিয়ে যাবে!',
+  'Just watch': 'এখন শুধু দেখুন',
   'Every day you play, a flower opens.': 'রোজ খেলো, রোজ একটা ফুল ফুটবে।',
 
   // home
@@ -143,7 +141,6 @@ export const bn: Translations = {
   // settings
   Language: 'ভাষা',
   'Listen in your language. Speak in English!': 'নিজের ভাষায় শোনো। ইংরেজিতে বলো!',
-  'Your age': 'তোমার বয়স',
   'Try the mic': 'মাইক পরীক্ষা করো',
   'Tap the flower': 'ফুলে চাপ দাও',
   'Say “Hello!”': 'বলো “Hello!”',
@@ -164,6 +161,6 @@ export const bn: Translations = {
     'শিশুর গলার আওয়াজ শুধু তখনই পাঠানো হয়, যখন তার বলার পালা। কখন, তা ফুল দেখেই বোঝা যায়।',
   'A company called Sarvam turns it into words and makes the answers. We keep neither the voice nor the words.':
     'Sarvam নামের একটি কোম্পানি সেই আওয়াজকে লেখায় বদলে দেয় আর উত্তর তৈরি করে। আমরা আওয়াজও রাখি না, লেখাও রাখি না।',
-  'We ask for no name and no login. The age and the flowers are saved only in this browser.':
-    'আমরা নাম জিজ্ঞেস করি না, লগইনও চাই না। বয়স আর ফুল শুধু এই ব্রাউজারেই সেভ থাকে।',
+  'We ask for no name and no login. The language and the flowers are saved only in this browser.':
+    'আমরা নাম জিজ্ঞেস করি না, লগইনও চাই না। ভাষা আর ফুল শুধু এই ব্রাউজারেই সেভ থাকে।',
 }

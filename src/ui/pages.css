@@ -13,13 +13,52 @@
   line-height: 1.35;
 }
 
+.logo {
+  font-size: min(52px, 13vw);
+  font-weight: 800;
+  line-height: 1.2;
+  color: #ffc53d;
+  -webkit-text-stroke: 0.14em var(--geru-dark);
+  paint-order: stroke fill;
+  text-shadow:
+    0 0.07em 0 var(--geru-dark),
+    0 0.16em 0.2em rgba(50, 10, 30, 0.45);
+}
+
+/* kites */
+.paper-kite {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+}
+.string {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.string path {
+  fill: none;
+  stroke: #fff4dd;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.petal {
+  position: fixed;
+  z-index: 50;
+  margin: -8px;
+  border-radius: 60% 60% 50% 50% / 80% 80% 30% 30%;
+  pointer-events: none;
+}
+
 /* the frame */
 .page {
   display: flex;
   flex-direction: column;
   align-items: center;
   pointer-events: auto;
-  background: linear-gradient(rgba(58, 20, 38, 0.3), rgba(58, 20, 38, 0.55));
 }
 .page-top {
   position: relative;
@@ -28,7 +67,7 @@
   display: grid;
   place-items: center;
   width: 100%;
-  min-height: calc(max(12px, env(safe-area-inset-top)) + 66px);
+  min-height: calc(max(12px, env(safe-area-inset-top)) + 60px);
   padding: max(12px, env(safe-area-inset-top)) var(--edge) 12px;
 }
 .page-top .round {
@@ -41,61 +80,109 @@
   right: var(--edge);
 }
 .sign {
-  max-width: calc(100% - 136px);
-  padding: 9px 24px 6px;
-  border-radius: 20px;
-  background: var(--geru);
-  color: var(--lime);
+  position: relative;
+  max-width: calc(100% - 128px);
+  padding: 10px 24px 7px;
+  border-radius: 6px;
+  background: linear-gradient(100deg, #ffc341 50%, var(--marigold) 50.2%);
+  color: var(--geru-dark);
   text-align: center;
   font-size: 22px;
   line-height: 1.1;
+  text-wrap: balance;
   box-shadow:
-    0 4px 0 var(--geru-dark),
+    inset 0 0 0 3px var(--geru-dark),
     0 9px 16px rgba(40, 10, 20, 0.28);
+}
+.sign [lang='ta'] {
+  font-size: 18px;
+}
+.sign::before {
+  content: '';
+  position: absolute;
+  left: -10px;
+  right: -10px;
+  top: -6px;
+  height: 9px;
+  border-radius: 9px;
+  background: var(--bamboo);
 }
 .page-body {
   flex: 1;
   min-height: 0;
   width: 100%;
   overflow-y: auto;
-  mask: linear-gradient(transparent, #000 12px);
   overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 24px;
-  padding: 16px var(--edge) calc(var(--foot) + 18px);
+  gap: 32px;
+  padding: 22px var(--edge) calc(var(--foot) + 18px);
 }
 .page-body > * {
   flex: none;
   width: min(460px, 100%);
 }
 
-/* the lime wall */
+/* A sheet of kite paper with coloured corners. It hangs from a bamboo stick on two strings. */
 .panel {
+  --corner: 24px;
   position: relative;
-  background: var(--lime);
-  border-radius: 26px;
-  padding: 18px 18px 16px;
-  box-shadow:
-    0 7px 0 var(--geru),
-    0 20px 36px rgba(40, 10, 20, 0.34);
-  animation: rise 0.4s cubic-bezier(0.2, 0.9, 0.3, 1);
+  border: 3px solid var(--geru-dark);
+  border-radius: 8px;
+  padding: 20px 18px 16px;
+  background:
+    linear-gradient(135deg, #e2407c 49%, transparent 50%) 0 0 / var(--corner) var(--corner) no-repeat,
+    linear-gradient(225deg, #1ba39c 49%, transparent 50%) 100% 0 / var(--corner) var(--corner) no-repeat,
+    linear-gradient(45deg, #f7cf2e 49%, transparent 50%) 0 100% / var(--corner) var(--corner) no-repeat,
+    linear-gradient(315deg, #d93a2b 49%, transparent 50%) 100% 100% / var(--corner) var(--corner) no-repeat,
+    linear-gradient(112deg, #fffaf0 50%, #fff1d8 50.15%);
+  outline: 1.6px dashed rgba(125, 42, 31, 0.28);
+  outline-offset: -11px;
+  box-shadow: 0 14px 24px rgba(40, 10, 20, 0.26);
+  transform-origin: 50% -30px;
+  animation: hang 0.9s cubic-bezier(0.3, 0.8, 0.4, 1) backwards;
 }
 .panel::before {
   content: '';
   position: absolute;
-  left: 20px;
-  right: 20px;
+  left: -10px;
+  right: -10px;
   top: -9px;
-  height: 10px;
+  height: 11px;
+  border-radius: 9px;
   background:
-    linear-gradient(135deg, var(--geru) 50%, transparent 50.5%) 0 0/14px 10px,
-    linear-gradient(225deg, var(--geru) 50%, transparent 50.5%) 0 0/14px 10px;
-  transform: scaleY(-1);
+    linear-gradient(90deg, transparent 24.3%, #8a5f24 0 25%, transparent 0 49.6%, #8a5f24 0 50.3%, transparent 0 75%, #8a5f24 0 75.7%, transparent 0),
+    var(--bamboo);
+  box-shadow: 0 2px 3px rgba(40, 10, 20, 0.3);
+}
+.panel::after {
+  content: '';
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  top: -34px;
+  height: 26px;
+  border: solid #fff4dd;
+  border-width: 0 2.5px;
+  background:
+    radial-gradient(circle at 1.2px 100%, #fff4dd 4px, transparent 4.5px),
+    radial-gradient(circle at calc(100% - 1.2px) 100%, #fff4dd 4px, transparent 4.5px);
+  pointer-events: none;
+}
+/* They come down one after the other. */
+.page-body > :nth-child(2),
+.column > :nth-child(2) {
+  animation-delay: 0.08s;
+}
+.page-body > :nth-child(3),
+.column > :nth-child(3) {
+  animation-delay: 0.16s;
 }
 .panel h2 {
   margin: 0 0 10px;
+  padding: 0 14px;
+  text-align: center;
   font-size: 21px;
   font-weight: 800;
   line-height: 1.15;
@@ -149,52 +236,59 @@
   text-align: center;
 }
 
-/* one of a few: the language, the age */
+/* one of two voices */
 .choices {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px 12px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
 }
 .choice {
   display: grid;
   justify-items: center;
   align-content: center;
   min-height: 94px;
-  border-radius: 22px;
-  background: var(--lime2);
-  color: var(--soft);
-  box-shadow: 0 5px 0 var(--soft);
-  transition:
-    transform 0.25s cubic-bezier(0.2, 1.6, 0.4, 1),
-    background 0.2s;
+  border: 2.5px solid var(--geru-dark);
+  border-radius: 12px;
+  background: linear-gradient(118deg, #fff8e6 50%, #f9e6bd 50.2%);
+  color: var(--geru);
+  box-shadow: 0 4px 0 rgba(87, 26, 23, 0.55);
 }
 .choice strong {
   font-size: 44px;
   font-weight: 800;
   line-height: 1.15;
 }
-.is-voices {
-  grid-template-columns: repeat(2, 1fr);
-}
-.choice span,
 .choice .t {
   font-size: 19px;
   font-weight: 800;
   line-height: 1.25;
 }
 .choice[aria-checked='true'] {
-  background: #fffaf0;
-  color: var(--geru);
+  background: linear-gradient(118deg, #ffc341 50%, var(--marigold) 50.2%);
+  color: var(--geru-dark);
   transform: translateY(-3px);
-  box-shadow:
-    inset 0 0 0 4px var(--marigold),
-    0 6px 0 #b8480b;
+  box-shadow: 0 6px 0 #b8480b;
+}
+.choice[aria-checked='true'] strong {
+  animation: flutter 0.6s ease-out;
 }
 .note b {
   font-weight: 600;
 }
-.is-ages .choice strong {
-  font-size: 34px;
+
+/* how to turn the mic on */
+.steps {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding-left: 24px;
+}
+.steps b {
+  font-weight: 600;
+}
+.steps li::marker {
+  font-weight: 800;
+  color: var(--marigold-deep);
 }
 
 /* a small round step back, and the main button */
@@ -210,36 +304,7 @@
   rotate: 180deg;
 }
 
-/* the garland of days */
-.toran {
-  position: absolute;
-  top: max(0px, env(safe-area-inset-top));
-  left: 0;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-  filter: drop-shadow(0 5px 5px rgba(40, 10, 20, 0.32));
-}
-.next-ring {
-  fill: none;
-  stroke: #fff4dd;
-  stroke-width: 3;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: ring 1.7s ease-out infinite;
-}
-.next-bud {
-  transform-box: fill-box;
-  transform-origin: 50% 0;
-  animation: nod 1.7s ease-in-out infinite;
-}
-/* The new flower flies up from where the mic was. LANDS_AFTER_MS in open.ts is the same time. */
-.landing {
-  animation: land 1.9s cubic-bezier(0.3, 0.1, 0.2, 1) both;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
+/* The finger that taps. It moves as one layer, nothing inside it does. */
 .finger {
   position: absolute;
   right: 12%;
@@ -247,25 +312,17 @@
   z-index: 2;
   pointer-events: none;
   filter: drop-shadow(0 6px 5px rgba(40, 10, 20, 0.4));
+  will-change: transform;
   animation: tapping 1.3s ease-in-out infinite;
 }
-.finger .tap {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 3;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: ring 1.3s ease-out infinite;
-}
-
 /* small tall phones, the size most cheap phones show */
 @media (max-aspect-ratio: 1/1) and (max-height: 740px) {
   .page-body {
-    gap: 20px;
-    padding-top: 12px;
+    gap: 28px;
+    padding-top: 20px;
   }
   .panel {
-    padding: 14px 14px 12px;
+    padding: 17px 14px 12px;
   }
   .play.main {
     min-height: 66px;
@@ -282,11 +339,11 @@
     justify-content: center;
     align-items: flex-start;
     align-content: flex-start;
-    gap: 26px 24px;
+    gap: 34px 34px;
     max-width: 1000px;
   }
   .page-body > * {
-    width: min(460px, calc(50% - 12px));
+    width: min(460px, calc(50% - 17px));
   }
 }
 /* phones held sideways */
@@ -304,11 +361,11 @@
     font-size: 19px;
   }
   .page-body {
-    gap: 20px 18px;
-    padding-top: 10px;
+    gap: 28px 30px;
+    padding-top: 20px;
   }
   .panel {
-    padding: 12px 14px 10px;
+    padding: 14px 14px 10px;
   }
   .play.main {
     min-height: 58px;
@@ -330,11 +387,6 @@
     transform: scale(1.5);
   }
 }
-@keyframes nod {
-  50% {
-    transform: rotate(9deg) scale(1.14);
-  }
-}
 @keyframes bump {
   0% {
     scale: 0.6;
@@ -348,17 +400,44 @@
     transform: translate(-7px, -9px);
   }
 }
-@keyframes land {
+@keyframes hang {
   0% {
-    transform: translate(var(--from), var(--down, 1290px)) scale(1.6);
+    transform: translateY(-46px) rotate(-1.6deg);
+    opacity: 0;
   }
+  45% {
+    transform: rotate(1.1deg);
+    opacity: 1;
+  }
+  75% {
+    transform: rotate(-0.4deg);
+  }
+}
+@keyframes flutter {
   30% {
-    transform: translate(var(--from), calc(var(--down, 1290px) * 0.92)) scale(3) rotate(40deg);
+    transform: rotate(-12deg) scale(1.15);
   }
-  84% {
-    transform: translate(0, 0) scale(1.4) rotate(330deg);
+  60% {
+    transform: rotate(9deg);
   }
+}
+/* A kite in the wind. */
+@keyframes sway {
+  0%,
   100% {
-    transform: rotate(360deg);
+    transform: rotate(-2.2deg);
+  }
+  50% {
+    transform: rotate(2.2deg) translateY(-7px);
+  }
+}
+@keyframes grow {
+  50% {
+    transform: scale(1.05);
+  }
+}
+@keyframes fade {
+  to {
+    opacity: 0;
   }
 }

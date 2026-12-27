@@ -1,16 +1,17 @@
 import { useEffect, useState } from 'react'
-import type { English } from '../languages'
+import { LANGUAGES, type English } from '../languages'
 import { garlandOf, garlandToday, useProgress } from '../progress'
-import { PRODUCT_NAME } from '../product'
 import { useGame } from '../store'
 import { STORY } from '../story'
-import { Caption } from '../ui/Caption'
+import { FlowerIcon } from '../ui/Flower'
 import { HelpIcon, PlayIcon, SettingsIcon } from '../ui/icons'
-import { Finger, T } from '../ui/kit'
-import { FlowerIcon, Toran } from '../ui/Toran'
+import { Kite, KiteString, MARIGOLD_KITE } from '../ui/Kite'
+import { Finger, Logo, T } from '../ui/kit'
+import { rainPetals } from '../ui/petals'
+import { Tail } from '../ui/Tail'
 import './home.css'
 import { FLOWER_OPENED, TOMORROW } from './homeWords'
-import { LANDS_AFTER_MS, openPage, startStory } from './open'
+import { LANDS_AFTER_MS, openPage, play } from './open'
 
 const NAV = [
   { page: 'flowers', icon: <FlowerIcon />, en: 'My flowers' },
@@ -18,16 +19,16 @@ const NAV = [
   { page: 'settings', icon: <SettingsIcon />, en: 'Settings' },
 ] as const
 
-/** What the boy says about the garland, when there is something to say. */
+/** What the boy says about the flowers, when there is something to say. */
 const NEWS: Partial<Record<ReturnType<typeof garlandToday>, English>> = {
   falling: 'Play today, or your flowers will fall!',
   fallen: 'Your flowers fell. Let’s grow new ones!',
 }
 
-/** Today: the garland, the count of days, and one big button. */
+/** Today: the boy flies the story as a kite, with a flower on its tail for every day. */
 export function HomePage() {
-  const { ready, blooming } = useGame()
-  const days = useProgress((progress) => progress.days)
+  const { ready, blooming, leaving } = useGame()
+  const { days, language } = useProgress()
   const [starting, setStarting] = useState(false)
   const flowers = garlandOf(days).length
   const today = garlandToday(days)
@@ -38,42 +39,45 @@ export function HomePage() {
   const [landed, setLanded] = useState(!blooming)
   useEffect(() => {
     if (!blooming) return setLanded(true)
-    const timer = setTimeout(() => setLanded(true), LANDS_AFTER_MS)
+    const timer = setTimeout(() => {
+      setLanded(true)
+      rainPetals()
+    }, LANDS_AFTER_MS)
     return () => clearTimeout(timer)
   }, [blooming])
   const count = landed ? flowers : flowers - 1
 
   function start() {
     setStarting(true)
-    void startStory()
+    void play()
   }
 
+  const name = !ready ? 'Opening…' : !isDone ? STORY.en : blooming ? FLOWER_OPENED.en : TOMORROW.en
   return (
-    <section className={`today ${blooming ? 'is-blooming' : ''}`}>
-      <Toran flowers={flowers} isNextToday={!isDone} landing={blooming} />
-      <div className="today-top">
-        <h1 className="logo" lang="en">{PRODUCT_NAME}</h1>
-        {count > 0 ? (
-          <button className="days" onClick={() => openPage('flowers')}>
-            <strong key={count} className={blooming ? 'bump' : ''}>{count}</strong>
-            <T en={count === 1 ? 'day' : 'days'} />
-          </button>
-        ) : (
-          <p className="motto"><T en="Speak English inside a story" /></p>
-        )}
-      </div>
-      {blooming && landed && <Caption {...FLOWER_OPENED} />}
-      {news && <p className="bubble"><T en={news} /></p>}
-      <div className="today-foot">
-        {isDone && <p className="bye"><T en={TOMORROW.en} /></p>}
-        <button className={`big-play ${isDone ? 'is-again' : ''}`} disabled={!ready || starting} onClick={start}>
+    <>
+      {!leaving && <KiteString to=".big-kite" />}
+      <section className={`today ${isDone ? 'is-done' : ''} ${leaving ? 'is-leaving' : ''}`}>
+        <div className="today-top">
+          <Logo />
+          {count > 0 && (
+            <button className="days" onClick={() => openPage('flowers')}>
+              <strong key={count} className={blooming ? 'bump' : ''}>{count}</strong>
+              <T en={count === 1 ? 'day' : 'days'} />
+            </button>
+          )}
+        </div>
+        <button className="round mine" aria-label="Change the language" onClick={() => openPage('language')}>
+          <strong lang={language}>{LANGUAGES.find(({ code }) => code === language)?.letter}</strong>
+        </button>
+        <Tail flowers={flowers} isNextToday={!isDone} landing={blooming} />
+        <button className="big-kite" disabled={!ready || starting || blooming} onClick={start}>
+          <Kite colors={MARIGOLD_KITE} pattern="sun" />
           <img src={STORY.picture} alt="" />
           <span className="big-go"><PlayIcon /></span>
-          <span className="big-name">
-            <T en={ready ? STORY.en : 'Opening…'} />
-          </span>
-          {ready && !isDone && <Finger />}
+          <span className="big-name"><T en={landed ? name : TOMORROW.en} /></span>
+          {ready && !isDone && !starting && <Finger after={1500} />}
         </button>
+        {news && <p className="bubble"><T en={news} /></p>}
         <nav className="nav">
           {NAV.map(({ page, icon, en }) => (
             <button key={page} onClick={() => openPage(page)}>
@@ -82,7 +86,7 @@ export function HomePage() {
             </button>
           ))}
         </nav>
-      </div>
-    </section>
+      </section>
+    </>
   )
 }

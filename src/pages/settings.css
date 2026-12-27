@@ -8,9 +8,36 @@
   text-align: center;
   text-wrap: balance;
 }
-.is-settings .answer b,
-.is-settings .steps b {
+.is-settings .answer b {
   font-weight: 600;
+}
+
+/* the language, a small kite */
+.is-settings .my-language .row {
+  justify-content: center;
+  gap: 20px;
+  min-height: 88px;
+  font-size: 27px;
+}
+.is-settings .my-language .row .t {
+  flex: none;
+}
+.is-settings .my-language .note {
+  margin-top: 8px;
+}
+.small-kite {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  display: grid;
+  place-items: center;
+  animation: sway 5s ease-in-out infinite;
+}
+.small-kite strong {
+  position: relative;
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--geru-dark);
 }
 
 /* the flower */
@@ -21,16 +48,6 @@
   width: 144px;
   height: 144px;
   margin: -14px 0 -8px;
-}
-.is-settings .steps {
-  display: grid;
-  gap: 8px;
-  margin: 16px 0 0;
-  padding-left: 24px;
-}
-.is-settings .steps li::marker {
-  font-weight: 800;
-  color: var(--geru);
 }
 @media (min-aspect-ratio: 1/1) {
   .is-settings .mic {

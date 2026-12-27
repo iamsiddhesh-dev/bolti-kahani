@@ -1,10 +1,12 @@
-import { ADDRESS, PRODUCT_NAME } from '../product'
-import { petal, RINGS, WEEK } from '../ui/Toran'
+import { PRODUCT_NAME } from '../product'
+import { petal, RINGS, WEEK } from '../ui/Flower'
+import { MARIGOLD_KITE } from '../ui/Kite'
 import backUrl from './pictures/card-back.webp'
 
 const WIDTH = 1080
 const HEIGHT = 1350
 const EDGE = 60
+const DARK = '#571a17'
 
 type Pen = CanvasRenderingContext2D
 type Place = { x: number; y: number; size: number; turn?: number }
@@ -40,48 +42,58 @@ function drawFlower(pen: Pen, place: Place) {
   })
 }
 
-function drawLeaf(pen: Pen, place: Place) {
-  const shape = new Path2D('M0,0 C8,8 8,24 0,35 C-8,24 -8,8 0,0Z M0,3 V30')
-  at(pen, place, () => {
-    pen.fillStyle = '#3f8a4d'
-    pen.strokeStyle = '#235c34'
-    pen.lineWidth = 1.5
-    pen.fill(shape)
-    pen.stroke(shape)
+/** Where the flowers hang on the tail, from the kite down. */
+const ON_TAIL = [[450, 818], [395, 862], [322, 880], [258, 926], [184, 924], [112, 926], [44, 948]]
+
+/** The string goes to his hand. The tail carries this week's flowers, and buds for the days to come. */
+function drawStringAndTail(pen: Pen, days: number) {
+  pen.strokeStyle = '#fff4dd'
+  pen.lineWidth = 6
+  pen.stroke(new Path2D('M430,420 Q760,560 948,722'))
+  pen.strokeStyle = DARK
+  pen.lineWidth = 9
+  pen.stroke(new Path2D('M455,770 C470,900 330,850 300,900 C270,960 130,900 40,950'))
+  const open = ((days - 1) % WEEK) + 1
+  ON_TAIL.forEach(([x, y], i) => {
+    if (i < open) return drawFlower(pen, { x, y, size: 1.02, turn: i * 0.54 })
+    pen.fillStyle = '#4f8a58'
+    pen.strokeStyle = '#2c5a37'
+    pen.lineWidth = 4
+    pen.beginPath()
+    pen.ellipse(x, y, 20, 28, 0, 0, Math.PI * 2)
+    pen.fill()
+    pen.stroke()
   })
 }
 
-/** Draws a hanging string, and gives back how low it hangs at any place. */
-function drawString(pen: Pen, top: number, sag: number, thick: number) {
-  pen.strokeStyle = '#571a17'
-  pen.lineWidth = thick
-  pen.beginPath()
-  pen.moveTo(0, top)
-  pen.quadraticCurveTo(WIDTH / 2, top + sag * 2, WIDTH, top)
-  pen.stroke()
-  return (x: number) => top + sag * (1 - (2 * (x / WIDTH) - 1) ** 2)
-}
-
-/** The garland of the first screen: this week's flowers, and full weeks above it. */
-function drawGarland(pen: Pen, days: number) {
-  const fullWeeks = Math.floor((days - 1) / WEEK)
-  for (let row = 0; row < Math.min(fullWeeks, 2); row++) {
-    const yAt = drawString(pen, 26 - row * 20, 42, 8)
-    for (let i = 0; i < 27; i++) {
-      const x = (WIDTH * (i + 0.5)) / 27
-      drawFlower(pen, { x, y: yAt(x), size: 0.47, turn: i * 0.4 })
+/** The kite of the first screen with the count on it. Its paper is 100 wide, like in Kite.tsx. */
+function drawKite(pen: Pen, days: number) {
+  const { left, low, light, shade } = MARIGOLD_KITE
+  at(pen, { x: 430, y: 400, size: 7.44, turn: -0.07 }, () => {
+    pen.lineJoin = 'round'
+    pen.lineWidth = 1.2
+    const fringe = new Path2D('M0,46 L-11,62 H11Z')
+    pen.fillStyle = low
+    pen.fill(fringe)
+    pen.strokeStyle = DARK
+    pen.stroke(fringe)
+    const folds = { 'M0,-50 V0 H-50Z': left, 'M0,-50 L50,0 H0Z': light, 'M-50,0 H0 V50Z': low, 'M50,0 L0,50 V0Z': shade }
+    for (const [fold, color] of Object.entries(folds)) {
+      pen.fillStyle = color
+      pen.fill(new Path2D(fold))
     }
-  }
-  const yAt = drawString(pen, 40, 92, 9)
-  for (let i = 0; i <= WEEK; i++) {
-    const x = (WIDTH * i) / WEEK
-    for (const side of [-1, 1]) drawLeaf(pen, { x: x + side * 11, y: yAt(x), size: 2.7, turn: side * -0.24 })
-  }
-  for (let i = 0; i < WEEK; i++) {
-    const x = (WIDTH * (i + 0.5)) / WEEK
-    if (i < days - fullWeeks * WEEK) drawFlower(pen, { x, y: yAt(x) + 38, size: 1.5, turn: i * 0.54 })
-    else drawLeaf(pen, { x, y: yAt(x) + 4, size: 1.9 })
-  }
+    pen.strokeStyle = 'rgba(87,26,23,.4)'
+    pen.stroke(new Path2D('M-50,0 Q0,-44 50,0 M0,-50 V50'))
+    pen.strokeStyle = DARK
+    pen.lineWidth = 1.9
+    pen.stroke(new Path2D('M0,-50 L50,0 L0,50 L-50,0Z'))
+  })
+  at(pen, { x: 430, y: 400, size: 1, turn: -0.07 }, () => {
+    pen.textAlign = 'center'
+    writeBig(pen, `${days}`, 42, 300, 0.12)
+    writeBig(pen, days === 1 ? 'day of speaking' : 'days of speaking', 118, 66, 0.2)
+    writeBig(pen, 'English', 190, 76, 0.2)
+  })
 }
 
 const font = (size: number, weight = 800) => `${weight} ${size}px 'Baloo 2'`
@@ -90,18 +102,16 @@ function write(pen: Pen, text: string, x: number, y: number, size: number, color
   pen.font = font(size, weight)
   pen.fillStyle = color
   pen.fillText(text, x, y)
-  return pen.measureText(text).width
 }
 
-/** Big words with a dark edge, like the name on the first screen. */
-function writeBig(pen: Pen, text: string, x: number, y: number, size: number, color: string, edge = 0.16) {
+/** Big words with a dark edge, on the middle line of the kite. */
+function writeBig(pen: Pen, text: string, y: number, size: number, edge: number) {
   pen.font = font(size)
   pen.lineJoin = 'round'
   pen.lineWidth = size * edge
-  pen.strokeStyle = '#571a17'
-  pen.strokeText(text, x, y + size * 0.05)
-  pen.strokeText(text, x, y)
-  return write(pen, text, x, y, size, color)
+  pen.strokeStyle = DARK
+  pen.strokeText(text, 0, y)
+  write(pen, text, 0, y, size, '#fff4dd')
 }
 
 /** A long line gets smaller letters, so it always fits. */
@@ -112,7 +122,7 @@ function drawBubble(pen: Pen, sentence: string) {
   const full = pen.measureText(sentence).width
   const size = Math.min(78, (78 * most) / full)
   const wide = Math.max(Math.min(full, most), 420) + 2 * inside
-  const y = 1010
+  const y = 1020
   const high = 190
   pen.fillStyle = '#7d2a1f'
   pen.beginPath()
@@ -151,21 +161,15 @@ export async function drawCard(days: number, sentence?: string) {
   pen.fillRect(0, 0, WIDTH, HEIGHT)
   if (back) pen.drawImage(back, 0, 0, WIDTH, HEIGHT)
   const shade = pen.createLinearGradient(0, 0, 0, HEIGHT)
-  shade.addColorStop(0, 'rgba(87,26,23,.12)')
-  shade.addColorStop(0.45, 'rgba(87,26,23,0)')
   shade.addColorStop(0.7, 'rgba(58,20,38,0)')
   shade.addColorStop(1, 'rgba(58,20,38,.72)')
   pen.fillStyle = shade
   pen.fillRect(0, 0, WIDTH, HEIGHT)
 
-  drawGarland(pen, days)
-  const after = 66 + writeBig(pen, `${days}`, 66, 520, 300, '#ffc53d', 0.11) + 34
-  writeBig(pen, days === 1 ? 'day' : 'days', after, 432, 96, '#fff4dd')
-  writeBig(pen, 'of speaking', after, 516, 62, '#fff4dd')
-  writeBig(pen, 'English', after, 584, 62, '#fff4dd')
+  drawStringAndTail(pen, days)
+  drawKite(pen, days)
   if (sentence) drawBubble(pen, sentence)
-  const name = write(pen, PRODUCT_NAME, EDGE, 1288, 44, '#fff')
-  write(pen, ADDRESS, EDGE + name + 26, 1286, 34, '#ffd99a', 600)
+  write(pen, PRODUCT_NAME, EDGE, 1298, 44, '#fff')
 
   return new Promise<Blob>((done, fail) => {
     canvas.toBlob((blob) => (blob ? done(blob) : fail(new Error('could not make the card'))), 'image/png')

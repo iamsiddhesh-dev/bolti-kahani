@@ -7,15 +7,15 @@
   place-items: center;
 }
 .is-card .picture {
-  width: min(100cqw - 12px, 80cqh - 12px);
+  width: min(100cqw - 16px, 80cqh - 16px);
   aspect-ratio: 4 / 5;
   overflow: hidden;
-  border-radius: 24px;
+  border-radius: 8px;
   background: var(--geru);
   box-shadow:
-    0 0 0 6px var(--lime),
-    0 13px 0 var(--geru),
-    0 26px 36px rgba(40, 10, 20, 0.34);
+    0 0 0 5px #fffaf0,
+    0 0 0 8px var(--geru-dark),
+    0 20px 30px rgba(40, 10, 20, 0.3);
 }
 .is-card .picture img {
   display: block;

@@ -1,0 +1,84 @@
+/* Only whole layers move here, so nothing is painted again. */
+.sky {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.sky > * {
+  position: absolute;
+  will-change: transform;
+}
+.glow {
+  left: -30%;
+  top: 22%;
+  width: 120%;
+  aspect-ratio: 1;
+  background: radial-gradient(closest-side, rgba(255, 242, 196, 0.55), rgba(255, 210, 122, 0.18) 55%, transparent);
+  transition:
+    opacity 1.6s,
+    translate 1.6s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+.is-evening .glow {
+  opacity: 0;
+  translate: 0 24%;
+}
+.far {
+  left: 6%;
+  top: 47%;
+  width: 30px;
+  height: 34px;
+  transition: opacity 1.6s;
+  animation: far 9s ease-in-out infinite;
+}
+.far + .far {
+  left: 87%;
+  top: 41%;
+  width: 23px;
+  animation-delay: -4s;
+}
+.far + .far + .far {
+  left: 16%;
+  top: 56%;
+  width: 19px;
+  animation-delay: -6s;
+}
+.is-evening .far {
+  opacity: 0;
+}
+.wind {
+  left: -140px;
+  top: 30%;
+  width: 130px;
+  opacity: 0;
+  animation: blow 13s linear infinite;
+}
+.wind + .wind {
+  top: 52%;
+  width: 90px;
+  animation-delay: -6.5s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wind {
+    display: none;
+  }
+}
+@keyframes far {
+  50% {
+    transform: translate(9px, -12px) rotate(8deg);
+  }
+}
+@keyframes blow {
+  0% {
+    opacity: 0;
+  }
+  8%,
+  34% {
+    opacity: 0.5;
+  }
+  46%,
+  100% {
+    transform: translateX(calc(100vw + 180px));
+    opacity: 0;
+  }
+}

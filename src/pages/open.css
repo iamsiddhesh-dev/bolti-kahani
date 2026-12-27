@@ -1,0 +1,83 @@
+.open {
+  --kite: 330px;
+  --flower: 170px;
+}
+.open .logo {
+  position: absolute;
+  top: 9%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: min(62px, 15.6vw);
+}
+.enter {
+  position: absolute;
+  left: 50%;
+  top: 41%;
+  width: var(--kite);
+  height: var(--kite);
+  margin: calc(var(--kite) / -2);
+  display: grid;
+  place-items: center;
+  will-change: transform;
+  animation: sway 5s ease-in-out infinite;
+}
+.enter .paper-kite {
+  filter: drop-shadow(0 14px 16px rgba(40, 10, 20, 0.4));
+}
+.enter .still-flower {
+  position: relative;
+  width: var(--flower);
+  height: var(--flower);
+  filter: drop-shadow(0 10px 12px rgba(40, 10, 20, 0.45));
+}
+.enter:active .still-flower {
+  scale: 0.93;
+}
+.enter .finger {
+  right: 19%;
+  bottom: 9%;
+}
+
+/* The same time as KITE_LIFTS_MS in open.ts. */
+.is-flying .enter {
+  animation: lift 0.75s cubic-bezier(0.5, -0.4, 0.7, 1) both;
+}
+.is-flying .logo {
+  animation: fade 0.5s both;
+}
+
+/* small tall phones, the size most cheap phones show */
+@media (max-aspect-ratio: 1/1) and (max-height: 740px) {
+  .open {
+    --kite: 270px;
+    --flower: 145px;
+  }
+  .open .logo {
+    top: 5%;
+  }
+  .enter {
+    top: 43%;
+  }
+}
+/* wide screens: the kite on the left, the boy on the right */
+@media (min-aspect-ratio: 1/1) {
+  .open {
+    --kite: min(400px, 62vh);
+    --flower: min(170px, 28vh);
+  }
+  .open .logo {
+    top: 4vh;
+    right: 36%;
+    font-size: min(6vw, 13vh);
+  }
+  .enter {
+    left: 32%;
+    top: 56%;
+  }
+}
+@keyframes lift {
+  to {
+    transform: translateY(-34vh) scale(0.5);
+  }
+}

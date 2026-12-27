@@ -4,17 +4,21 @@ import { CardPage } from './CardPage'
 import { FlowersPage } from './FlowersPage'
 import { HomePage } from './HomePage'
 import { HowtoPage } from './HowtoPage'
-import type { PageName } from './open'
+import { LanguagePage } from './LanguagePage'
+import { MicPage } from './MicPage'
+import type { PageName } from './names'
+import { OpenPage } from './OpenPage'
 import { SettingsPage } from './SettingsPage'
-import { WelcomePage } from './WelcomePage'
 
 const PAGES: Record<PageName, ComponentType> = {
-  welcome: WelcomePage,
-  howto: HowtoPage,
+  open: OpenPage,
+  language: LanguagePage,
   home: HomePage,
+  howto: HowtoPage,
   flowers: FlowersPage,
   card: CardPage,
   settings: SettingsPage,
+  mic: MicPage,
 }
 
 export function Pages() {

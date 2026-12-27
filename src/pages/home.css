@@ -1,52 +1,38 @@
 .today {
+  --size: min(88vw, 45vh);
+  --left: 50%;
+  --top: calc(84px + env(safe-area-inset-top));
   overflow: hidden;
 }
 .today-top {
   position: absolute;
-  top: calc(max(0px, env(safe-area-inset-top)) + 27vw);
-  left: 0;
-  right: 0;
+  top: max(14px, env(safe-area-inset-top));
+  left: calc(var(--edge) + 2px);
   display: grid;
-  justify-items: center;
+  justify-items: start;
+  gap: 6px;
 }
-.logo {
-  font-size: min(52px, 13vw);
-  font-weight: 800;
-  line-height: 1.2;
-  color: #ffc53d;
-  -webkit-text-stroke: 0.14em var(--geru-dark);
-  paint-order: stroke fill;
-  text-shadow:
-    0 0.07em 0 var(--geru-dark),
-    0 0.16em 0.2em rgba(50, 10, 30, 0.45);
-}
-/* Letters with a dark edge, because the sky behind them is light. */
-.motto {
-  text-align: center;
-  color: #fff4dd;
-  font-size: 20px;
-  -webkit-text-stroke: 0.24em var(--geru-dark);
-  paint-order: stroke fill;
+.today .logo {
+  font-size: 36px;
 }
 /* The count opens the page with all the flowers. */
 .days {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 56px;
-  padding: 6px 22px 3px 18px;
+  min-height: 48px;
+  padding: 3px 18px 1px 14px;
   border-radius: 99px;
   background: var(--lime);
   color: var(--geru);
-  text-align: left;
-  font-size: 21px;
+  font-size: 18px;
   line-height: 1.02;
   box-shadow:
     0 4px 0 var(--geru),
     0 9px 16px rgba(40, 10, 20, 0.28);
 }
 .days strong {
-  font-size: 50px;
+  font-size: 36px;
   font-weight: 800;
   line-height: 0.95;
   color: var(--marigold-deep);
@@ -54,11 +40,152 @@
 .days .bump {
   animation: bump 0.7s cubic-bezier(0.2, 1.8, 0.4, 1);
 }
+/* The letter of the picked language. It goes back to all of them. */
+.mine {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top));
+  right: max(14px, env(safe-area-inset-right));
+  z-index: 3;
+}
+.mine strong {
+  font-size: 27px;
+  font-weight: 800;
+}
+
+/* the story, on a kite */
+.big-kite {
+  position: absolute;
+  left: var(--left);
+  top: var(--top);
+  width: var(--size);
+  height: var(--size);
+  margin-left: calc(var(--size) / -2);
+  display: grid;
+  justify-items: center;
+  clip-path: polygon(50% -4%, 104% 50%, 66% 90%, 66% 130%, 34% 130%, 34% 90%, -4% 50%);
+  will-change: transform;
+  animation:
+    arrive 0.8s cubic-bezier(0.2, 1.3, 0.4, 1) backwards,
+    sway 6s 0.8s ease-in-out infinite;
+}
+.big-kite > :not(.paper-kite) {
+  position: absolute;
+}
+.big-kite img {
+  top: 17%;
+  width: 45%;
+}
+.big-go {
+  top: 62%;
+  width: 24%;
+  height: 24%;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: calc(var(--size) * 0.15);
+  color: #fff;
+  background: var(--leaf);
+  box-shadow:
+    0 6px 0 var(--leaf-dark),
+    0 12px 16px rgba(40, 10, 20, 0.3),
+    inset 0 0 0 5px rgba(255, 255, 255, 0.4);
+  transition: scale 0.15s;
+  will-change: transform;
+  animation: grow 2.6s ease-in-out infinite;
+}
+.big-kite:active .big-go {
+  scale: 0.9;
+}
+.big-kite:disabled .big-go {
+  animation: none;
+  filter: grayscale(0.7);
+}
+/* The words grow upwards, away from the button. */
+.big-name {
+  bottom: 40.5%;
+  width: max-content;
+  max-width: 74%;
+  padding: 5px 16px 2px;
+  border-radius: 12px;
+  background: var(--geru);
+  color: var(--lime);
+  text-align: center;
+  font-size: calc(var(--size) * 0.062);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.big-kite .finger {
+  right: 26%;
+  bottom: 9%;
+  width: 52px;
+  height: 60px;
+}
+/* Today's story is done, so playing again is the smaller thing. */
+.is-done .big-go {
+  scale: 0.74;
+  background: var(--lime);
+  color: var(--geru);
+  box-shadow:
+    0 5px 0 var(--geru),
+    0 12px 16px rgba(40, 10, 20, 0.3);
+  animation: none;
+}
+.is-done .big-name {
+  background: var(--leaf-dark);
+}
+
+/* its tail, with a flower for every day of the week */
+.tail {
+  position: absolute;
+  z-index: 1;
+  left: var(--left);
+  top: calc(var(--top) + var(--size) * 1.03);
+  width: 300px;
+  margin-left: -190px;
+  aspect-ratio: 300 / 110;
+}
+.tail > svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+.tail i {
+  --flower: 38px;
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: var(--flower);
+  height: var(--flower);
+  margin: calc(var(--flower) / -2);
+  font-size: var(--flower);
+  will-change: transform;
+  /* Each one swings a little after the one before it. */
+  animation: swing 4.8s calc(var(--i) * 0.26s - 5s) ease-in-out infinite;
+}
+.tail i svg[viewBox^='-16'] {
+  font-size: 0.8em;
+}
+.tail .next::before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border: 3px solid #fff4dd;
+  border-radius: 50%;
+  animation: ring 2.2s ease-out infinite;
+}
+/* The new flower flies up from the boy. LANDS_AFTER_MS in open.ts is the same time. */
+.tail .landing {
+  z-index: 5;
+  animation: land 1.9s cubic-bezier(0.3, 0.1, 0.2, 1) both;
+}
+
+/* what the boy says */
 .bubble {
   position: absolute;
-  left: 14px;
-  top: 41%;
-  width: 124px;
+  left: 16px;
+  bottom: calc(var(--foot) + 120px);
+  z-index: 2;
+  width: 168px;
   padding: 9px 12px 7px;
   border-radius: 20px;
   background: var(--lime);
@@ -68,7 +195,7 @@
   box-shadow:
     0 5px 0 var(--geru),
     0 12px 20px rgba(40, 10, 20, 0.3);
-  animation: pop 0.35s 0.3s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  animation: pop 0.35s 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) both;
 }
 .bubble::after {
   content: '';
@@ -79,339 +206,201 @@
   border-left-color: var(--lime);
   border-right: 0;
 }
-.today-foot {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  display: grid;
-  justify-items: center;
-  gap: 20px;
-  padding: 0 var(--edge) calc(var(--foot) + 6px);
-}
-.is-blooming .today-foot {
-  visibility: hidden;
-}
-.bye {
-  padding: 8px 24px 5px;
-  border-radius: 20px;
-  background: rgba(58, 20, 38, 0.82);
-  color: #fff;
-  text-align: center;
-  font-size: 24px;
-  line-height: 1.1;
-  animation: rise 0.5s cubic-bezier(0.2, 0.9, 0.3, 1);
-}
-.big-play {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 100px;
-  align-items: center;
-  width: min(430px, 100%);
-  min-height: 160px;
-  padding: 14px 20px 12px 18px;
-  border-radius: 34px;
-  background: var(--marigold);
-  color: var(--geru-dark);
-  text-align: left;
-  box-shadow:
-    0 9px 0 #b8480b,
-    0 22px 34px rgba(50, 10, 20, 0.42);
-  transition:
-    transform 0.12s,
-    box-shadow 0.12s;
-}
-.big-play:enabled {
-  animation: breathe 2.4s ease-in-out infinite;
-}
-.big-play:active {
-  transform: translateY(6px);
-  box-shadow: 0 3px 0 #b8480b;
-}
-.big-play:disabled {
-  filter: grayscale(0.7);
-}
-.big-play img {
-  width: 206px;
-  height: 172px;
-  margin: -74px 0 0 -4px;
-  object-fit: contain;
-  object-position: 50% 100%;
-  pointer-events: none;
-  filter: drop-shadow(0 6px 6px rgba(80, 20, 10, 0.35));
-}
-.big-go {
-  width: 100px;
-  height: 100px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-size: 62px;
-  color: #fff;
-  background: var(--leaf);
-  box-shadow:
-    0 6px 0 var(--leaf-dark),
-    inset 0 0 0 5px rgba(255, 255, 255, 0.4);
-}
-.big-name {
-  grid-column: 1 / -1;
-  padding-top: 7px;
-  font-size: 24px;
-  line-height: 1.1;
-}
-/* Today's story is done, so playing again is the smaller thing. */
-.big-play.is-again {
-  min-height: 92px;
-  padding: 8px 14px 6px;
-  grid-template-columns: 96px minmax(0, 1fr) 62px;
-  gap: 10px;
-  border-radius: 28px;
-  background: var(--lime);
-  box-shadow:
-    0 7px 0 var(--geru),
-    0 18px 30px rgba(40, 10, 20, 0.34);
-  animation: none;
-}
-.is-again img {
-  width: 96px;
-  height: 86px;
-  margin: -14px 0 0;
-}
-.is-again .big-name {
-  grid-column: 2;
-  grid-row: 1;
-  padding: 0;
-  font-size: 19px;
-}
-.is-again .big-go {
-  width: 58px;
-  height: 58px;
-  font-size: 36px;
-  box-shadow: 0 4px 0 var(--leaf-dark);
-}
 
+/* the other pages */
 .nav {
+  position: absolute;
+  left: var(--edge);
+  right: var(--edge);
+  bottom: max(12px, env(safe-area-inset-bottom));
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  width: min(430px, 100%);
-  padding: 8px 6px 5px;
-  border-radius: 26px;
-  background: var(--lime);
-  box-shadow:
-    0 6px 0 var(--geru),
-    0 16px 28px rgba(40, 10, 20, 0.34);
+  animation: rise 0.5s 0.2s backwards;
 }
 .nav button {
   display: grid;
   justify-items: center;
-  gap: 3px;
-  padding: 2px 4px;
-  border-radius: 18px;
+  align-content: start;
+  gap: 5px;
+  min-width: 0;
+  padding: 0 2px;
   text-align: center;
   font-size: 15px;
   line-height: 1.1;
 }
-.nav button + button {
-  border-left: 2px solid var(--lime2);
-  border-radius: 0;
+.nav .t {
+  color: #fff4dd;
+  -webkit-text-stroke: 0.26em var(--geru-dark);
+  paint-order: stroke fill;
 }
 .nav em {
-  width: 42px;
-  height: 42px;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
   display: grid;
   place-items: center;
-  font-size: 31px;
+  font-size: 32px;
   color: var(--geru);
+  background: var(--lime);
+  box-shadow:
+    0 4px 0 var(--geru),
+    0 9px 16px rgba(40, 10, 20, 0.28);
+  transition:
+    translate 0.12s,
+    box-shadow 0.12s;
 }
-.nav button:first-child em {
-  font-size: 40px;
+.nav button:active em {
+  translate: 0 3px;
+  box-shadow: 0 1px 0 var(--geru);
+}
+
+/* The story starts. The same time as KITE_LEAVES_MS in open.ts. */
+.is-leaving .big-kite {
+  animation: leave 0.7s cubic-bezier(0.5, -0.3, 0.8, 1) both;
+}
+.is-leaving > :not(.big-kite) {
+  animation: fade 0.3s both;
 }
 
 /* small tall phones, the size most cheap phones show */
 @media (max-aspect-ratio: 1/1) and (max-height: 740px) {
-  .logo {
-    font-size: 42px;
+  .today {
+    --size: min(80vw, 42vh);
+    --top: calc(66px + env(safe-area-inset-top));
   }
-  .days {
-    min-height: 48px;
-    padding: 4px 18px 2px 14px;
-    font-size: 18px;
+  .today .logo {
+    font-size: 31px;
   }
-  .days strong {
-    font-size: 40px;
+  .big-kite .finger {
+    width: 42px;
+    height: 50px;
   }
-  .motto {
-    font-size: 18px;
+  .tail {
+    width: 230px;
+    margin-left: -146px;
+  }
+  .tail i {
+    --flower: 30px;
   }
   .bubble {
-    top: 40%;
-    width: 108px;
-    padding: 6px 8px 4px;
-    font-size: 17px;
-  }
-  .today-foot {
-    gap: 14px;
-  }
-  .bye {
-    padding: 5px 20px 3px;
-    font-size: 21px;
-  }
-  .big-play {
-    grid-template-columns: minmax(0, 1fr) 80px;
-    min-height: 122px;
-    padding: 9px 16px 8px 14px;
-  }
-  .big-play img {
-    width: 150px;
-    height: 118px;
-    margin-top: -56px;
-  }
-  .big-go {
-    width: 80px;
-    height: 80px;
-    font-size: 50px;
-  }
-  .big-name {
-    padding-top: 4px;
-    font-size: 21px;
-  }
-  .big-play.is-again {
-    min-height: 76px;
-  }
-  .is-again img {
-    width: 88px;
-    height: 74px;
-    margin-top: -10px;
-  }
-  .nav {
-    padding: 5px 4px 3px;
+    bottom: calc(var(--foot) + 98px);
+    width: 138px;
+    font-size: 16px;
   }
   .nav button {
-    gap: 0;
     font-size: 14px;
   }
   .nav em {
-    width: 36px;
-    height: 36px;
-    font-size: 27px;
-  }
-  .nav button:first-child em {
-    font-size: 34px;
+    width: 50px;
+    height: 50px;
+    font-size: 28px;
   }
 }
-/* wide screens: words and buttons on the left, the boy on the right */
+/* wide screens: the kite on the left, the boy on the right */
 @media (min-aspect-ratio: 1/1) {
-  .today-top,
-  .today-foot {
-    right: 44%;
+  .today {
+    --size: min(46vw, 62vh);
+    --left: 33%;
+    --top: 7vh;
   }
-  .today-top {
-    top: 17vh;
+  .tail {
+    width: min(300px, 36vh);
+    margin-left: calc(min(300px, 36vh) * -0.633);
   }
-  .logo {
-    font-size: min(6vw, 11vh);
-  }
-  .motto {
-    font-size: 24px;
+  .nav {
+    left: 33%;
+    right: auto;
+    width: min(430px, 46vw);
+    margin-left: calc(min(430px, 46vw) / -2);
   }
   .bubble {
     left: auto;
     right: 34%;
-    top: 38%;
-  }
-  .is-blooming .caption {
-    width: min(560px, 90vw);
-  }
-  .landing {
-    --down: 640px;
+    bottom: 34%;
   }
 }
-/* phones held sideways */
+/* phones held sideways: the other pages stand on the left */
 @media (max-height: 460px) and (min-aspect-ratio: 1/1) {
-  .today-top {
-    top: 74px;
-    grid-auto-flow: column;
-    justify-content: center;
-    align-items: center;
-    gap: 16px;
+  .today {
+    --size: 74vh;
+    --left: 40%;
+    --top: 3vh;
   }
-  .logo {
-    font-size: 36px;
+  .today .logo {
+    font-size: 27px;
   }
-  .motto {
-    font-size: 15px;
-    max-width: 215px;
+  .today .mine {
+    width: 48px;
+    height: 48px;
   }
-  .days {
-    min-height: 48px;
-    padding: 3px 16px 1px 13px;
-    font-size: 16px;
+  .big-kite .finger {
+    width: 44px;
+    height: 52px;
   }
-  .days strong {
-    font-size: 36px;
+  .tail {
+    width: 150px;
+    margin-left: -95px;
+  }
+  .tail i {
+    --flower: 22px;
   }
   .bubble {
-    width: 112px;
-    padding: 6px 8px 4px;
+    right: 16px;
+    bottom: auto;
+    top: 80px;
+    width: 150px;
     font-size: 16px;
   }
-  .today-foot {
-    gap: 14px;
-    padding-bottom: 12px;
-  }
-  .bye {
-    padding: 4px 18px 2px;
-    font-size: 19px;
-  }
-  .big-play {
-    grid-template-columns: minmax(0, 1fr) 74px;
-    width: min(400px, 100%);
-    min-height: 104px;
-    padding: 8px 14px 6px;
-    border-radius: 28px;
-  }
-  .big-play img {
-    width: 128px;
-    height: 92px;
-    margin-top: -40px;
-  }
-  .big-go {
-    width: 74px;
-    height: 74px;
-    font-size: 46px;
-  }
-  .big-name {
-    padding-top: 2px;
-    font-size: 19px;
-  }
-  .big-play.is-again {
-    min-height: 72px;
-  }
-  .is-again img {
-    width: 88px;
-    height: 70px;
-    margin-top: -8px;
-  }
   .nav {
-    width: min(400px, 100%);
-    padding: 3px 4px 1px;
-    border-radius: 20px;
+    left: calc(var(--edge) + 2px);
+    top: 106px;
+    bottom: 8px;
+    width: 84px;
+    margin: 0;
+    grid-template-columns: 1fr;
+    align-content: space-between;
   }
   .nav button {
-    grid-auto-flow: column;
-    justify-content: center;
-    align-items: center;
-    gap: 5px;
-    min-height: 48px;
-    text-align: left;
-    font-size: 13px;
+    gap: 1px;
+    font-size: 12px;
   }
   .nav em {
-    width: 28px;
-    height: 34px;
-    font-size: 25px;
+    width: 48px;
+    height: 48px;
+    font-size: 26px;
   }
-  .nav button:first-child em {
-    font-size: 29px;
+}
+
+@keyframes arrive {
+  from {
+    transform: scale(0.55);
+  }
+}
+@keyframes leave {
+  to {
+    transform: translateY(-90vh) rotate(9deg) scale(0.6);
+  }
+}
+@keyframes swing {
+  0%,
+  100% {
+    transform: rotate(-7deg) translateY(-1px);
+  }
+  50% {
+    transform: rotate(7deg) translateY(2px);
+  }
+}
+@keyframes land {
+  0% {
+    transform: translate(120px, 250px) scale(1.4);
+  }
+  30% {
+    transform: translate(110px, 215px) scale(2.7) rotate(40deg);
+  }
+  84% {
+    transform: scale(1.4) rotate(330deg);
+  }
+  100% {
+    transform: rotate(360deg);
   }
 }

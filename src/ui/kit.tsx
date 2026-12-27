@@ -1,7 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { LANGUAGES, translate, type English } from '../languages'
+import { translate, type English } from '../languages'
 import { openPage } from '../pages/open'
-import { AGES, useLanguage, useProgress } from '../progress'
+import { PRODUCT_NAME } from '../product'
+import { useLanguage, useProgress } from '../progress'
 import { CloseIcon, HomeIcon, MoonIcon, SunIcon } from './icons'
 
 /** A text in the picked language. All words of the game go through this, or through Both. */
@@ -9,6 +10,9 @@ export function T({ en }: { en: English }) {
   const language = useLanguage()
   return <b className="t" lang={language}>{translate(en, language)}</b>
 }
+
+/** The name of the game, in big letters. */
+export const Logo = () => <h1 className="logo" lang="en">{PRODUCT_NAME}</h1>
 
 /** Something the child says: the English, and under it what it means. */
 export function Both({ en, children = en }: { en: English; children?: ReactNode }) {
@@ -52,7 +56,7 @@ export function Page({ name, title, onClose, children }: PageProps) {
   )
 }
 
-/** A lime wall with the painted edge, like the card in the story. */
+/** A sheet of kite paper, hung from a bamboo stick. */
 export function Panel({ title, className = '', children }: { title?: English; className?: string; children?: ReactNode }) {
   return (
     <div className={`panel ${className}`}>
@@ -103,30 +107,6 @@ export function RowButton({ icon, onClick, open, children }: {
   )
 }
 
-/** What they listen in. A letter to see, a name to read, and a voice to hear. */
-export function LanguageChoice({ onPick }: { onPick: () => void }) {
-  const picked = useLanguage()
-  return (
-    <div className="choices" role="radiogroup" aria-label="Language">
-      {LANGUAGES.map(({ code, letter, name }) => (
-        <button
-          key={code}
-          role="radio"
-          aria-checked={code === picked}
-          className="choice"
-          onClick={() => {
-            useProgress.setState({ language: code })
-            onPick()
-          }}
-        >
-          <strong lang={code}>{letter}</strong>
-          <span lang={code}>{name}</span>
-        </button>
-      ))}
-    </div>
-  )
-}
-
 const NARRATORS = [
   { narrator: 'calm', icon: <MoonIcon />, en: 'Calm' },
   { narrator: 'playful', icon: <SunIcon />, en: 'Playful' },
@@ -136,7 +116,7 @@ const NARRATORS = [
 export function VoiceChoice({ onPick }: { onPick: () => void }) {
   const picked = useProgress((progress) => progress.narrator)
   return (
-    <div className="choices is-voices" role="radiogroup" aria-label="Voice">
+    <div className="choices" role="radiogroup" aria-label="Voice">
       {NARRATORS.map(({ narrator, icon, en }) => (
         <button
           key={narrator}
@@ -156,24 +136,20 @@ export function VoiceChoice({ onPick }: { onPick: () => void }) {
   )
 }
 
-export function AgeChoice() {
-  const picked = useProgress((progress) => progress.age)
-  return (
-    <div className="choices is-ages" role="radiogroup" aria-label="Age">
-      {AGES.map(({ age, years }) => (
-        <button
-          key={age}
-          role="radio"
-          aria-checked={age === picked}
-          className="choice"
-          onClick={() => useProgress.setState({ age })}
-        >
-          <strong>{years}</strong>
-        </button>
-      ))}
-    </div>
-  )
-}
+const ALLOW_MIC: English[] = [
+  'Tap the sign next to the web address.',
+  'Turn the microphone on.',
+  'Open this page again.',
+]
+
+/** What to do when the browser may not use the mic. */
+export const MicSteps = () => (
+  <ol className="steps">
+    {ALLOW_MIC.map((step) => (
+      <li key={step}><T en={step} /></li>
+    ))}
+  </ol>
+)
 
 /** A finger that taps, for a child who stops and waits. Put it inside the main button. */
 export function Finger({ after = 5000 }: { after?: number }) {
@@ -195,7 +171,6 @@ export function Finger({ after = 5000 }: { after?: number }) {
   if (!isIdle) return null
   return (
     <svg className="finger" viewBox="0 0 60 70" width="62" height="72" aria-hidden>
-      <circle className="tap" cx="21" cy="14" r="12" />
       <path
         d="M16,14 a5.5,5.5 0 0 1 11,0 V34 l14,3.5 c6,1.5 8,5 7,11 l-2,12 c-.6,3.4-2.6,5-6,5 H26 c-3,0-5-1.2-6.8-3.6 L7.5,46 c-2-3 .6-7 4.4-5.6 L16,43Z"
         fill="#fff4dd"

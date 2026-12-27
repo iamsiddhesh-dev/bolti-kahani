@@ -30,12 +30,16 @@ function closeMic(stream: MediaStream) {
   micClosed()
 }
 
-/** Asks early, so the browser's question doesn't cover the story later. */
+/**
+ * Asks early, so the browser's question doesn't cover the story later. False if we may not use a mic, or there is none.
+ * It may never settle: browsers don't tell us when nobody answers their question.
+ */
 export async function askForMic() {
   try {
     closeMic(await openMic())
+    return true
   } catch {
-    // The child can still watch, and the help menu moves the story on.
+    return false
   }
 }
 

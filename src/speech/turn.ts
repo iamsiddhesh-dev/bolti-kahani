@@ -2,7 +2,7 @@ import { rememberSaid } from '../progress'
 import { useGame } from '../store'
 import { hush } from '../voices'
 import { listen } from './listen'
-import { forALine, forOwnWords, type Patience } from './patience'
+import { FOR_A_LINE, FOR_OWN_WORDS, type Patience } from './patience'
 import { setLoudness } from './voice'
 import { isSaid, lightUp, wordsIn } from './words'
 
@@ -64,7 +64,7 @@ export async function takeTurn(line: string) {
     } else {
       useGame.setState({ lit, mic: isFinal ? 'speak' : 'hearing' })
     }
-  }, forALine())
+  }, FOR_A_LINE)
   return mic === 'worked'
 }
 
@@ -80,7 +80,7 @@ export async function takeFreeTurn(onWords: (words: string, isFinal: boolean) =>
   const mic = await openMic((text, isFinal) => {
     words = text.trim()
     onWords(words, isFinal)
-  }, forOwnWords())
+  }, FOR_OWN_WORDS)
   return mic === 'worked' ? words : undefined
 }
 

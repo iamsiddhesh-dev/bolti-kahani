@@ -97,10 +97,9 @@ export type Scene = {
   story?: Story
 }
 
-/** What the child hears before they speak a line: what it means, then the English. The oldest ones only hear the English. */
+/** What the child hears before they speak a line: what it means, then the English. */
 export function promptOf(line: Line) {
-  const { language, age } = useProgress.getState()
-  return language === 'en' || age === 'big' ? [lineVoice(line)] : [byNarrator(line.voice), lineVoice(line)]
+  return pickedLanguage() === 'en' ? [lineVoice(line)] : [byNarrator(line.voice), lineVoice(line)]
 }
 
 /** Every voice of a story, in the picked language. */

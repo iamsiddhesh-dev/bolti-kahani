@@ -1,0 +1,21 @@
+import { Kite, PINK_KITE, TEAL_KITE, YELLOW_KITE } from './Kite'
+import './sky.css'
+
+const FAR_AWAY = [PINK_KITE, TEAL_KITE, YELLOW_KITE]
+
+/** Between the village and the page: the glow of the sun, kites of other children, and the wind. */
+export function Sky({ isEvening }: { isEvening: boolean }) {
+  return (
+    <div className={`sky ${isEvening ? 'is-evening' : ''}`} aria-hidden>
+      <div className="glow" />
+      {FAR_AWAY.map((colors) => (
+        <span key={colors.left} className="far"><Kite colors={colors} pattern="sides" /></span>
+      ))}
+      {[0, 1].map((i) => (
+        <svg key={i} className="wind" viewBox="0 0 160 40">
+          <path d="M4,24 C40,8 70,30 104,20 C132,12 136,-2 122,4 C114,9 124,18 136,13" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" />
+        </svg>
+      ))}
+    </div>
+  )
+}

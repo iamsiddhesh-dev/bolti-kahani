@@ -32,12 +32,18 @@ export function buildWorld() {
   const flowers = makeFlowers()
   const smoke = makeSmoke()
   const birds = makeBirds()
+  const dome = makeSkyDome()
   const group = new Group()
-  group.add(landMesh, solidMesh, leafMesh, clouds.mesh, grass, flowers, makeSkyDome(), smoke.mesh, birds.mesh)
+  group.add(landMesh, solidMesh, leafMesh, clouds.mesh, grass, flowers, dome, smoke.mesh, birds.mesh)
 
   return {
     group,
     grass,
+    dome,
+    /** For a camera that looks up. The birds would fly right through its picture. */
+    liftBirds(isHigh: boolean) {
+      birds.mesh.position.y = isHigh ? 16 : 0
+    },
     update(time: number, camera: Camera) {
       updateAir(time, camera)
       clouds.update(time)

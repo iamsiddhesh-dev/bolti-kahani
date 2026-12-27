@@ -97,23 +97,21 @@ export const ta: Translations = {
   'Children’s helpline': 'குழந்தைகள் உதவி எண்',
 
   // first steps
-  'Speak English inside a story': 'கதைக்குள் ஆங்கிலம் பேசு',
   'Hello! Let’s speak English in a story!': 'வணக்கம்! வா, கதைக்குள் ஆங்கிலம் பேசலாம்!',
-  'Which language do you speak at home?': 'நீ வீட்டில் எந்த மொழி பேசுவாய்?',
+  'Which language do you speak at home?': 'நீங்கள் வீட்டில் எந்த மொழி பேசுவீர்கள்?',
   'Which voice do you like?': 'உனக்கு எந்தக் குரல் பிடிக்கும்?',
   Calm: 'அமைதி',
   Playful: 'உற்சாகம்',
-  'How old are you?': 'உன் வயது என்ன?',
-  'Your age only sets how much help you get.': 'உனக்கு எவ்வளவு உதவி வேண்டும் என்று தெரிந்துகொள்ளத்தான் வயதைக் கேட்கிறோம்.',
   Next: 'அடுத்து',
   'Got it!': 'புரிந்தது!',
-  'Start the story': 'கதையைத் தொடங்கு',
 
   // how to play
   'How to play': 'எப்படி விளையாடுவது',
-  'First, listen to the story.': 'முதலில் கதையைக் கேள்.',
-  'When the flower opens, say it in English!': 'பூ மலர்ந்ததும், ஆங்கிலத்தில் சொல்!',
-  'Your words move the story!': 'நீ பேசினால் கதை நகரும்!',
+  'First, you listen to the story.': 'முதலில் நீங்கள் கதையைக் கேட்பீர்கள்.',
+  'In the story, when the flower opens, you can speak in English.':
+    'கதையில் பூ மலரும்போது, நீங்கள் ஆங்கிலத்தில் பேசலாம்.',
+  'Your words will move the story!': 'நீங்கள் பேசினால் கதை நகரும்!',
+  'Just watch': 'இப்போது பாருங்கள்',
   'Every day you play, a flower opens.': 'தினமும் விளையாடு, தினமும் ஒரு பூ மலரும்.',
 
   // home
@@ -146,7 +144,6 @@ export const ta: Translations = {
   // settings
   Language: 'மொழி',
   'Listen in your language. Speak in English!': 'உன் மொழியில் கேள். ஆங்கிலத்தில் பேசு!',
-  'Your age': 'உன் வயது',
   'Try the mic': 'மைக்கைச் சோதித்துப் பார்',
   'Tap the flower': 'பூவைத் தொடு',
   'Say “Hello!”': '“Hello!” என்று சொல்',
@@ -167,6 +164,6 @@ export const ta: Translations = {
     'குழந்தை பேச வேண்டிய நேரத்தில் மட்டுமே குரல் அனுப்பப்படும். எப்போது என்று பூ காட்டும்.',
   'A company called Sarvam turns it into words and makes the answers. We keep neither the voice nor the words.':
     'Sarvam என்ற நிறுவனம் அதை வார்த்தைகளாக மாற்றி, பதில்களை உருவாக்குகிறது. குரலையோ வார்த்தைகளையோ நாங்கள் வைத்துக்கொள்வதில்லை.',
-  'We ask for no name and no login. The age and the flowers are saved only in this browser.':
-    'பெயரோ லாகினோ நாங்கள் கேட்பதில்லை. வயதும் பூக்களும் இந்தப் பிரவுசரில் மட்டுமே சேமிக்கப்படும்.',
+  'We ask for no name and no login. The language and the flowers are saved only in this browser.':
+    'பெயரோ லாகினோ நாங்கள் கேட்பதில்லை. மொழியும் பூக்களும் இந்தப் பிரவுசரில் மட்டுமே சேமிக்கப்படும்.',
 }

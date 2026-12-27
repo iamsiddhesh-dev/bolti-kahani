@@ -3,7 +3,7 @@ import { expect, test } from 'vitest'
 import { LANGUAGES } from '../languages'
 import * as home from '../pages/homeWords'
 import * as howto from '../pages/howtoWords'
-import * as welcome from '../pages/welcomeWords'
+import { ask, hello, nameVoice } from '../pages/welcomeWords'
 import { useProgress } from '../progress'
 import { coachVoices } from '../speech/coach'
 import * as away from './away/words'
@@ -18,14 +18,17 @@ const stories = { morning, shout, truth, nobody, doubt, away }
 
 /** All voices are recorded together, once. Take a name out as soon as its file is there. */
 const TO_RECORD = ['5-idea']
+const TO_RECORD_IN_EACH = ['howto-listen', 'howto-speak', 'howto-move', 'welcome-ask', 'welcome-name']
 
 const choices = LANGUAGES.flatMap(({ code }) => (['calm', 'playful'] as const).map((narrator) => [code, narrator] as const))
 
 test.each(choices)('there is a voice file for all words in %s, %s', (language, narrator) => {
   useProgress.setState({ language, narrator })
-  const pages = Object.values<Words>({ ...home, ...howto, ...welcome }).map(narrated)
+  const pages = [...Object.values<Words>({ ...home, ...howto, hello, ask }).map(narrated), nameVoice(language)]
   const names = [...Object.values(stories).flatMap((words) => voicesIn(words as unknown as Story)), ...pages, ...coachVoices()]
-  expect(names.filter((name) => !existsSync(`public/voices/${name}.mp3`))).toEqual(TO_RECORD)
+  const missing = names.filter((name) => !existsSync(`public/voices/${name}.mp3`))
+  const own = TO_RECORD_IN_EACH.map((name) => `${language}/${narrator}/${name}`)
+  expect(missing.sort()).toEqual([...TO_RECORD, ...own].sort())
 })
 
 test('the narrator speaks only the picked language, and the people only English', () => {

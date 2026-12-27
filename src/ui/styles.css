@@ -28,6 +28,7 @@
   --petal-inner: #ffc341;
   --edge: max(14px, env(safe-area-inset-left));
   --foot: max(14px, env(safe-area-inset-bottom));
+  --bamboo: linear-gradient(#e9c67a, #c9973f 55%, #9c6d2a);
 }
 * {
   box-sizing: border-box;
@@ -504,15 +505,7 @@ section button {
   background: var(--leaf-dark);
 }
 
-/* first screen */
-.home {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: center;
-  padding: max(22px, 5vh) var(--edge) calc(var(--foot) + 12px);
-  text-align: center;
-}
+/* the main button of a page. More in pages.css */
 .play {
   display: inline-grid;
   justify-items: center;
@@ -538,9 +531,6 @@ section button {
 }
 .play:disabled {
   filter: grayscale(0.7);
-}
-.home .play:enabled {
-  animation: breathe 2.4s ease-in-out infinite;
 }
 
 /* tall phones */
@@ -575,9 +565,6 @@ section button {
     width: 13px;
     height: 13px;
   }
-  .home {
-    padding-top: 84px;
-  }
 }
 /* small tall phones, the size most cheap phones show */
 @media (max-aspect-ratio: 1/1) and (max-height: 740px) {
@@ -606,9 +593,6 @@ section button {
   .marigold {
     width: 96px;
     height: 96px;
-  }
-  .home {
-    padding-top: 60px;
   }
   .play b {
     font-size: 24px;
@@ -651,9 +635,6 @@ section button {
   .meaning {
     font-size: 15px;
   }
-  .home {
-    padding-top: 14px;
-  }
   .play {
     padding: 6px 34px 4px;
   }
@@ -683,11 +664,6 @@ section button {
   50% {
     rotate: 14deg;
     scale: 1.07;
-  }
-}
-@keyframes breathe {
-  50% {
-    translate: 0 -4px;
   }
 }
 @keyframes halo {

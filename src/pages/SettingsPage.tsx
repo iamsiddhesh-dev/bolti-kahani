@@ -1,11 +1,13 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import type { English } from '../languages'
+import { LANGUAGES, type English } from '../languages'
+import { useLanguage } from '../progress'
 import { narrated } from '../scenes/scene'
 import { wakeSound } from '../sound'
 import { stopTryMic, tryMic, type MicAnswer } from '../speech/tryMic'
 import type { Mic } from '../store'
 import { HelpIcon, MicIcon, SpeakerIcon } from '../ui/icons'
-import { AgeChoice, LanguageChoice, Page, Panel, RowButton, T, VoiceChoice } from '../ui/kit'
+import { Kite, MARIGOLD_KITE } from '../ui/Kite'
+import { MicSteps, Page, Panel, RowButton, T, VoiceChoice } from '../ui/kit'
 import { Marigold } from '../ui/Marigold'
 import { hush, say } from '../voices'
 import { openPage } from './open'
@@ -19,9 +21,6 @@ export function SettingsPage() {
         <Language />
         <Panel title="Which voice do you like?">
           <VoiceChoice onPick={sayHello} />
-        </Panel>
-        <Panel title="Your age">
-          <AgeChoice />
         </Panel>
       </div>
       <div className="column">
@@ -38,10 +37,19 @@ async function sayHello() {
   void say(narrated(hello))
 }
 
+/** The picked language as a small kite. It opens the page with all of them. */
 function Language() {
+  const language = useLanguage()
+  const mine = LANGUAGES.find(({ code }) => code === language)!
   return (
-    <Panel title="Language">
-      <LanguageChoice onPick={sayHello} />
+    <Panel className="my-language" title="Language">
+      <button className="row" onClick={() => openPage('language')}>
+        <span className="small-kite">
+          <Kite colors={MARIGOLD_KITE} pattern="sun" />
+          <strong lang={language}>{mine.letter}</strong>
+        </span>
+        <b className="t" lang={language}>{mine.name}</b>
+      </button>
       <p className="note">
         <T en="Listen in your language. Speak in English!" />
       </p>
@@ -60,12 +68,6 @@ const CHECKS: Record<Check, { mic: Mic; en: English }> = {
   quiet: { mic: 'missed', en: 'I heard nothing. Come closer.' },
   blocked: { mic: 'missed', en: 'The mic is off' },
 }
-
-const ALLOW_MIC: English[] = [
-  'Tap the sign next to the web address.',
-  'Turn the microphone on.',
-  'Open this page again.',
-]
 
 function TryMic() {
   const [check, setCheck] = useState<Check>('idle')
@@ -89,13 +91,7 @@ function TryMic() {
           <T en={en} />
         </span>
       </button>
-      {check === 'blocked' && (
-        <ol className="steps">
-          {ALLOW_MIC.map((step) => (
-            <li key={step}><T en={step} /></li>
-          ))}
-        </ol>
-      )}
+      {check === 'blocked' && <MicSteps />}
     </Panel>
   )
 }
@@ -110,7 +106,7 @@ const HOW_THEY_LEARN: English[] = [
 const ABOUT_THE_VOICE: English[] = [
   'The child’s voice is sent only when it is their turn to speak. The flower shows when.',
   'A company called Sarvam turns it into words and makes the answers. We keep neither the voice nor the words.',
-  'We ask for no name and no login. The age and the flowers are saved only in this browser.',
+  'We ask for no name and no login. The language and the flowers are saved only in this browser.',
 ]
 
 function ForParents() {

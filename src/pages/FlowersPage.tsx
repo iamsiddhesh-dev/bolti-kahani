@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import type { English } from '../languages'
 import { dayName, garlandOf, garlandToday, longestGarland, useLanguage, useProgress } from '../progress'
 import { SCENES, storyOf, type Screen } from '../scenes'
@@ -7,12 +7,12 @@ import { wakeSound } from '../sound'
 import { STORY } from '../story'
 import { NextIcon, PlayIcon, ShareIcon, SpeakerIcon } from '../ui/icons'
 import { Both, Finger, MainButton, Page, Panel, RowButton, T } from '../ui/kit'
-import { BudIcon, Flower, FlowerIcon } from '../ui/Toran'
+import { BudIcon, Flower, FlowerIcon } from '../ui/Flower'
 import { say } from '../voices'
 import './flowers.css'
 import { openPage } from './open'
 
-/** The child's own page: the garland, every day they played, and every line they can say. */
+/** The child's own page: the count, every day they played, and every line they can say. */
 export function FlowersPage() {
   const { days, said } = useProgress()
   const hasFlowers = garlandOf(days).length > 0
@@ -142,7 +142,7 @@ function Month() {
               key={day}
               className={isPlayed ? 'played' : isFallen ? 'fallen' : isNext ? 'next' : ''}
               // Weeks start on Monday, and getDay() starts on Sunday.
-              style={i === 0 ? { gridColumnStart: ((first.getDay() + 6) % 7) + 1 } : undefined}
+              style={{ gridColumnStart: i ? undefined : ((first.getDay() + 6) % 7) + 1, '--i': i } as CSSProperties}
             >
               {isPlayed && <FlowerIcon />}
               {isNext && <BudIcon isNext />}

@@ -1,14 +1,6 @@
 import { create } from 'zustand'
 import { LANGUAGES, type Language } from './languages'
 
-/** Little ones get more time. Big ones get less help. */
-export type Age = 'little' | 'middle' | 'big'
-export const AGES: { age: Age; years: string }[] = [
-  { age: 'little', years: '5–7' },
-  { age: 'middle', years: '8–10' },
-  { age: 'big', years: '11–12' },
-]
-
 /** We tell the story, in the voice the child likes. Both speak every language. */
 export type Narrator = 'calm' | 'playful'
 
@@ -17,8 +9,7 @@ type Progress = {
   /** What they listen in. They always speak English. */
   language: Language
   narrator: Narrator
-  age: Age
-  /** They have done the first steps. */
+  /** They have picked their language, so the first steps are done. */
   welcomed: boolean
   /** Every day with a finished story, oldest first, like "2026-12-27". */
   days: string[]
@@ -42,7 +33,6 @@ function load(): Progress {
   const fresh: Progress = {
     language: guessLanguage(),
     narrator: 'calm',
-    age: 'middle',
     welcomed: false,
     days: [],
     stories: {},

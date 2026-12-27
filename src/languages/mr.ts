@@ -94,23 +94,21 @@ export const mr: Translations = {
   'Children’s helpline': 'मुलांची हेल्पलाइन',
 
   // first steps
-  'Speak English inside a story': 'गोष्टीत शिरून इंग्रजी बोल',
   'Hello! Let’s speak English in a story!': 'नमस्कार! चल, गोष्टीत इंग्रजी बोलूया!',
-  'Which language do you speak at home?': 'तुझ्या घरी कोणती भाषा बोलतात?',
+  'Which language do you speak at home?': 'तुमच्या घरी कोणती भाषा बोलतात?',
   'Which voice do you like?': 'तुला कोणता आवाज आवडतो?',
   Calm: 'शांत',
   Playful: 'खेळकर',
-  'How old are you?': 'तुझं वय किती आहे?',
-  'Your age only sets how much help you get.': 'वयावरून एवढंच ठरेल, की तुला किती मदत मिळेल.',
   Next: 'पुढे',
   'Got it!': 'समजलं!',
-  'Start the story': 'गोष्ट सुरू कर',
 
   // how to play
   'How to play': 'कसं खेळायचं',
-  'First, listen to the story.': 'आधी गोष्ट ऐक.',
-  'When the flower opens, say it in English!': 'फूल उमललं, की इंग्रजीत बोल!',
-  'Your words move the story!': 'तुझ्या बोलण्याने गोष्ट पुढे जाते!',
+  'First, you listen to the story.': 'आधी तुम्ही गोष्ट ऐकाल.',
+  'In the story, when the flower opens, you can speak in English.':
+    'गोष्टीत जेव्हा फूल उमलेल, तेव्हा तुम्ही इंग्रजीत बोलू शकता.',
+  'Your words will move the story!': 'तुमच्या बोलण्याने गोष्ट पुढे जाईल!',
+  'Just watch': 'आत्ता फक्त बघा',
   'Every day you play, a flower opens.': 'रोज खेळ, रोज एक फूल उमलेल.',
 
   // home
@@ -143,7 +141,6 @@ export const mr: Translations = {
   // settings
   Language: 'भाषा',
   'Listen in your language. Speak in English!': 'तुझ्या भाषेत ऐक. इंग्रजीत बोल!',
-  'Your age': 'तुझं वय',
   'Try the mic': 'माइक तपास',
   'Tap the flower': 'फुलावर टॅप कर',
   'Say “Hello!”': '“Hello!” म्हण',
@@ -164,6 +161,6 @@ export const mr: Translations = {
     'मुलाची बोलायची पाळी असते, तेव्हाच त्याचा आवाज पाठवला जातो. पाळी कधी आहे, ते फुलावरून कळतं.',
   'A company called Sarvam turns it into words and makes the answers. We keep neither the voice nor the words.':
     'Sarvam नावाची कंपनी आवाज शब्दांत बदलते आणि उत्तरं तयार करते. आम्ही आवाजही ठेवत नाही, शब्दही नाही.',
-  'We ask for no name and no login. The age and the flowers are saved only in this browser.':
-    'आम्ही नाव विचारत नाही, लॉगिनही मागत नाही. वय आणि फुलं फक्त याच ब्राउझरमध्ये सेव्ह होतात.',
+  'We ask for no name and no login. The language and the flowers are saved only in this browser.':
+    'आम्ही नाव विचारत नाही, लॉगिनही मागत नाही. भाषा आणि फुलं फक्त याच ब्राउझरमध्ये सेव्ह होतात.',
 }

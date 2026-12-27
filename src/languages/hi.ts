@@ -91,23 +91,21 @@ export const hi = {
   'Children’s helpline': 'बच्चों की हेल्पलाइन',
 
   // first steps
-  'Speak English inside a story': 'कहानी के अंदर अंग्रेज़ी बोलो',
   'Hello! Let’s speak English in a story!': 'नमस्ते! चलो, कहानी में अंग्रेज़ी बोलते हैं!',
-  'Which language do you speak at home?': 'तुम्हारे घर में कौन सी भाषा बोलते हैं?',
+  'Which language do you speak at home?': 'आपके घर में कौन सी भाषा बोलते हैं?',
   'Which voice do you like?': 'तुम्हें कौन सी आवाज़ पसंद है?',
   Calm: 'शांत',
   Playful: 'चुलबुली',
-  'How old are you?': 'तुम्हारी उम्र कितनी है?',
-  'Your age only sets how much help you get.': 'उम्र से बस यह तय होगा कि तुम्हें कितनी मदद मिले।',
   Next: 'आगे',
   'Got it!': 'समझ आ गया!',
-  'Start the story': 'कहानी शुरू करो',
 
   // how to play
   'How to play': 'कैसे खेलें',
-  'First, listen to the story.': 'पहले कहानी सुनो।',
-  'When the flower opens, say it in English!': 'जब फूल खिले, तब अंग्रेज़ी में बोलो!',
-  'Your words move the story!': 'तुम्हारे बोलने से कहानी आगे बढ़ती है!',
+  'First, you listen to the story.': 'पहले आप कहानी सुनेंगे।',
+  'In the story, when the flower opens, you can speak in English.':
+    'कहानी में जब फूल खिले, तब आप अंग्रेज़ी में बोल सकते हैं।',
+  'Your words will move the story!': 'आपके बोलने से कहानी आगे बढ़ेगी!',
+  'Just watch': 'अभी सिर्फ़ देखिए',
   'Every day you play, a flower opens.': 'रोज़ खेलो, रोज़ एक फूल खिलेगा।',
 
   // home
@@ -140,7 +138,6 @@ export const hi = {
   // settings
   Language: 'भाषा',
   'Listen in your language. Speak in English!': 'अपनी भाषा में सुनो। अंग्रेज़ी में बोलो!',
-  'Your age': 'तुम्हारी उम्र',
   'Try the mic': 'माइक जाँचो',
   'Tap the flower': 'फूल को दबाओ',
   'Say “Hello!”': '“Hello!” बोलो',
@@ -161,6 +158,6 @@ export const hi = {
     'बच्चे की आवाज़ सिर्फ़ तब भेजी जाती है जब उसके बोलने की बारी हो। फूल बताता है कि कब।',
   'A company called Sarvam turns it into words and makes the answers. We keep neither the voice nor the words.':
     'Sarvam नाम की कंपनी उसे शब्दों में बदलती है और जवाब बनाती है। हम न आवाज़ रखते हैं, न शब्द।',
-  'We ask for no name and no login. The age and the flowers are saved only in this browser.':
-    'हम न नाम पूछते हैं, न लॉगिन माँगते हैं। उम्र और फूल सिर्फ़ इसी ब्राउज़र में सेव होते हैं।',
+  'We ask for no name and no login. The language and the flowers are saved only in this browser.':
+    'हम न नाम पूछते हैं, न लॉगिन माँगते हैं। भाषा और फूल सिर्फ़ इसी ब्राउज़र में सेव होते हैं।',
 }
