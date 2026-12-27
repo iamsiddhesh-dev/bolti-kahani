@@ -28,8 +28,10 @@ async function setup({ key = 'test-key', minutes = 1 } = {}) {
   await new Promise<void>((ready) => relay.listen(0, '127.0.0.1', ready))
   closers.push(() => sarvam.close(), () => relay.close())
   const host = `127.0.0.1:${(relay.address() as AddressInfo).port}`
-  const open = (origin = `http://${host}`) => new WebSocket(`ws://${host}/listen`, { origin })
-  return { seen, open }
+  const open = (origin = `http://${host}`, visitor?: string) =>
+    new WebSocket(`ws://${host}/listen`, { origin, headers: visitor ? { 'CF-Connecting-IP': visitor } : {} })
+  const openFrom = (visitor: string) => open(undefined, visitor)
+  return { seen, open, openFrom, host }
 }
 
 const next = (socket: WebSocket) =>
@@ -70,4 +72,61 @@ test('speech stops when the daily limit is reached', async () => {
   expect(await next(page)).toMatchObject({ event: 'error', code: 'daily_limit' })
   expect(seen.frames).toEqual([])
   expect(await next(open())).toMatchObject({ event: 'error', code: 'daily_limit' })
+})
+
+const ONE_SECOND = 16_000 * 2
+const HALF = Buffer.alloc(ONE_SECOND / 2 - 1000)
+
+test('sound that comes faster than anyone can speak is stopped', async () => {
+  const { seen, open } = await setup()
+  const page = open()
+  await next(page)
+  const answers: any[] = []
+  page.on('message', (data) => answers.push(JSON.parse(data.toString())))
+  for (let i = 0; i < 60; i++) page.send(HALF)
+  await expect.poll(() => answers.find(({ code }) => code)).toMatchObject({ code: 'too_fast' })
+  expect(seen.frames.length).toBeLessThan(8)
+})
+
+test('the page can only send sound and say that it is done', async () => {
+  const { seen, open } = await setup()
+  const page = open()
+  await next(page)
+  page.send(JSON.stringify({ event: 'end' }))
+  await expect.poll(() => seen.frames.length).toBe(1)
+  page.send(JSON.stringify({ event: 'audio', audio: 'AAAA' }))
+  page.send(Buffer.alloc(3200))
+  expect(await next(page)).toMatchObject({ code: 'not_ours' })
+  await new Promise((wait) => setTimeout(wait, 100))
+  expect(seen.frames.length).toBe(1)
+})
+
+test('a message that is too big does not stop the server for others', async () => {
+  const { open } = await setup()
+  const page = open()
+  await next(page)
+  page.send(Buffer.alloc(20_000))
+  await new Promise((closed) => page.once('close', closed))
+  expect(await next(open())).toEqual({ event: 'session.begin' })
+})
+
+test('a class of 40 can speak at once behind one address, more mics have to wait', async () => {
+  const { openFrom } = await setup()
+  const pages = Array.from({ length: 40 }, () => openFrom('203.0.113.7'))
+  const first = await Promise.all(pages.map(next))
+  expect(first.every(({ event }) => event === 'session.begin')).toBe(true)
+  expect(await next(openFrom('203.0.113.7'))).toMatchObject({ code: 'too_many' })
+  expect(await next(openFrom('203.0.113.8'))).toEqual({ event: 'session.begin' })
+  pages.forEach((page) => page.close())
+})
+
+test('every page comes with safety rules', async () => {
+  const { host } = await setup()
+  const { headers } = await fetch(`http://${host}/anything`)
+  const policy = headers.get('content-security-policy')
+  expect(policy).toContain("frame-ancestors 'none'")
+  expect(policy).toContain(`wss://${host}`)
+  expect(headers.get('x-frame-options')).toBe('DENY')
+  expect(headers.get('x-content-type-options')).toBe('nosniff')
+  expect(headers.get('permissions-policy')).toContain('microphone=(self)')
 })
