@@ -24,6 +24,10 @@ type Handlers = {
 
 const openMic = () => navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1 } })
 
+/** We may not use the mic, or there is none. False if something else went wrong, like the network. */
+export const isMicOff = (problem: unknown) =>
+  problem instanceof DOMException && ['NotAllowedError', 'NotFoundError'].includes(problem.name)
+
 function closeMic(stream: MediaStream) {
   if (!stream.active) return
   stream.getTracks().forEach((track) => track.stop())
