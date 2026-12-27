@@ -2,6 +2,12 @@
 @import '@fontsource/baloo-2/latin-800.css';
 @import '@fontsource/baloo-2/devanagari-600.css';
 @import '@fontsource/baloo-2/devanagari-800.css';
+@import '@fontsource/baloo-da-2/bengali-600.css';
+@import '@fontsource/baloo-da-2/bengali-800.css';
+@import '@fontsource/baloo-thambi-2/tamil-600.css';
+@import '@fontsource/baloo-thambi-2/tamil-800.css';
+@import '@fontsource/baloo-bhai-2/gujarati-600.css';
+@import '@fontsource/baloo-bhai-2/gujarati-800.css';
 
 /* Colours from painted village walls and marigold strings: lime wash, geru red, marigold, indigo. */
 :root {
@@ -22,6 +28,7 @@
   --petal-inner: #ffc341;
   --edge: max(14px, env(safe-area-inset-left));
   --foot: max(14px, env(safe-area-inset-bottom));
+  --bamboo: linear-gradient(#e9c67a, #c9973f 55%, #9c6d2a);
 }
 * {
   box-sizing: border-box;
@@ -45,8 +52,18 @@ body {
   user-select: none;
   -webkit-user-select: none;
 }
-[lang='hi'] {
-  line-height: 1.45;
+/* One family for all scripts. Our letters have marks above and below, so the lines need more room. */
+[lang]:not(html, [lang='en']) {
+  line-height: 1.4;
+}
+[lang='bn'] {
+  font-family: 'Baloo Da 2', 'Baloo 2', sans-serif;
+}
+[lang='ta'] {
+  font-family: 'Baloo Thambi 2', 'Baloo 2', sans-serif;
+}
+[lang='gu'] {
+  font-family: 'Baloo Bhai 2', 'Baloo 2', sans-serif;
 }
 button {
   font: inherit;
@@ -204,15 +221,10 @@ section button {
   width: 26px;
   text-align: center;
 }
-.help-menu span {
+.help-menu .t {
   font-size: 17px;
   line-height: 1.2;
   color: var(--ink);
-}
-.help-menu i {
-  display: block;
-  font-size: 14px;
-  color: var(--soft);
 }
 
 /* story caption */
@@ -234,7 +246,7 @@ section button {
   font-weight: 800;
   text-wrap: balance;
 }
-.caption [lang] {
+.caption p + p {
   font-size: clamp(15px, 1.7vw, 18px);
   font-weight: 600;
   color: #ffd99a;
@@ -304,6 +316,14 @@ section button {
   flex-wrap: wrap;
   gap: 0 0.28em;
 }
+/* a whole sentence of the child's own */
+.line.is-long {
+  display: block;
+  font-size: clamp(28px, 4.4vw, 46px);
+  line-height: 1.06;
+  white-space: normal;
+  text-wrap: balance;
+}
 .line span {
   transition:
     color 0.12s,
@@ -314,6 +334,7 @@ section button {
   animation: hop 0.42s cubic-bezier(0.2, 1.7, 0.4, 1);
 }
 .is-off .line,
+.is-next .line,
 .is-ready .line {
   opacity: 0.38;
 }
@@ -359,14 +380,9 @@ section button {
   box-shadow: 0 6px 18px rgba(40, 10, 20, 0.25);
   animation: rise 0.6s ease-out;
 }
-.helpline b {
+.helpline strong {
   font-size: 21px;
   color: var(--geru);
-}
-.helpline span {
-  display: block;
-  font-size: 13px;
-  color: var(--soft);
 }
 
 /* mic flower */
@@ -415,13 +431,15 @@ section button {
   transform: rotate(-90deg);
   animation: fill 0.65s linear both;
 }
-.is-off .marigold {
+.is-off .marigold,
+.is-next .marigold {
   --petal-outer: #a8909a;
   --petal-middle: #bda6ac;
   --petal-inner: #cfbabd;
   transform: scale(0.8);
 }
-.is-off .core {
+.is-off .core,
+.is-next .core {
   fill: #7a5a66;
 }
 .is-speak .marigold {
@@ -473,14 +491,10 @@ section button {
   font-size: 18px;
   line-height: 1.15;
 }
-.mic-text i {
-  font-size: 14px;
-  line-height: 1.35;
-  opacity: 0.85;
-}
 .is-speak .mic-text {
   background: var(--leaf-dark);
 }
+.is-next .mic-text b,
 .is-speak .mic-text b {
   font-size: 22px;
 }
@@ -491,61 +505,7 @@ section button {
   background: var(--leaf-dark);
 }
 
-/* first screen */
-.home {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: center;
-  padding: max(22px, 5vh) var(--edge) calc(var(--foot) + 12px);
-  text-align: center;
-}
-.title h1 {
-  font-weight: 800;
-  animation: rise 0.8s cubic-bezier(0.2, 0.9, 0.3, 1);
-}
-.title h1 span {
-  display: block;
-  font-size: clamp(62px, 12.5vmin + 2vw, 138px);
-  line-height: 1.18;
-  color: #ffc53d;
-  -webkit-text-stroke: 0.07em var(--geru-dark);
-  paint-order: stroke fill;
-  text-shadow:
-    0 0.035em 0 var(--geru-dark),
-    0 0.07em 0 var(--geru-dark),
-    0 0.1em 0 var(--geru-dark),
-    0 0.17em 0.2em rgba(50, 10, 30, 0.45);
-}
-.title small {
-  display: inline-block;
-  font-size: clamp(20px, 3.4vmin, 32px);
-  line-height: 1;
-  color: var(--lime);
-  background: var(--geru);
-  padding: 0.34em 1.1em 0.24em;
-  border-radius: 99px;
-  margin-top: 0.1em;
-  box-shadow: 0 4px 0 var(--geru-dark);
-}
-.home-foot {
-  display: grid;
-  justify-items: center;
-  gap: 12px;
-  width: min(560px, 100%);
-}
-.story {
-  color: #fff;
-  font-size: clamp(20px, 3vmin, 28px);
-  text-shadow:
-    0 2px 0 rgba(60, 15, 35, 0.7),
-    0 2px 14px rgba(60, 15, 35, 0.8);
-  display: grid;
-}
-.story span {
-  font-size: 0.78em;
-  color: #ffe2a8;
-}
+/* the main button of a page. More in pages.css */
 .play {
   display: inline-grid;
   justify-items: center;
@@ -562,11 +522,9 @@ section button {
     box-shadow 0.12s;
 }
 .play b {
+  text-wrap: balance;
   font-size: clamp(25px, 3.6vmin, 34px);
   line-height: 1.12;
-}
-.play i {
-  font-size: 17px;
 }
 .play:active {
   transform: translateY(5px);
@@ -574,79 +532,6 @@ section button {
 }
 .play:disabled {
   filter: grayscale(0.7);
-}
-.home .play:enabled {
-  animation: breathe 2.4s ease-in-out infinite;
-}
-.home-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  width: 100%;
-  background: rgba(58, 20, 38, 0.8);
-  color: #fff;
-  border-radius: 20px;
-  padding: 10px 14px 9px 18px;
-  text-align: left;
-  font-size: 16px;
-  line-height: 1.3;
-}
-.home-row [lang] {
-  font-size: 14px;
-  color: #ffd99a;
-}
-.switch {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  flex: none;
-  min-height: 44px;
-}
-.switch i {
-  width: 50px;
-  height: 29px;
-  border-radius: 99px;
-  background: #7c5d72;
-  position: relative;
-  transition: background 0.2s;
-}
-.switch i::after {
-  content: '';
-  position: absolute;
-  width: 23px;
-  height: 23px;
-  left: 3px;
-  top: 3px;
-  border-radius: 50%;
-  background: #fff;
-  transition: transform 0.2s;
-}
-.switch[aria-checked='true'] i {
-  background: var(--leaf);
-}
-.switch[aria-checked='true'] i::after {
-  transform: translateX(21px);
-}
-
-/* the end */
-.ending {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  gap: 16px;
-  justify-content: center;
-  align-items: center;
-  flex-wrap: wrap;
-  align-content: end;
-  padding: 0 16px max(34px, 5vh);
-}
-.ending .play {
-  grid-auto-flow: column;
-  gap: 10px;
-  font-size: 27px;
-  padding: 13px 30px 11px;
-  animation: pop 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
 }
 
 /* tall phones */
@@ -681,12 +566,6 @@ section button {
     width: 13px;
     height: 13px;
   }
-  .home {
-    padding-top: 84px;
-  }
-  .home .title h1 span {
-    font-size: 19vw;
-  }
 }
 /* small tall phones, the size most cheap phones show */
 @media (max-aspect-ratio: 1/1) and (max-height: 740px) {
@@ -716,25 +595,8 @@ section button {
     width: 96px;
     height: 96px;
   }
-  .home {
-    padding-top: 60px;
-  }
-  .home .title h1 span {
-    font-size: 15vw;
-    line-height: 1.12;
-  }
-  .title small {
-    font-size: 16px;
-  }
-  .home-row {
-    padding: 7px 12px 6px 14px;
-    font-size: 14px;
-  }
   .play b {
     font-size: 24px;
-  }
-  .ending {
-    gap: 10px;
   }
 }
 /* phones held sideways */
@@ -760,11 +622,9 @@ section button {
   .mic-text b {
     font-size: 15px;
   }
+  .is-next .mic-text b,
   .is-speak .mic-text b {
     font-size: 18px;
-  }
-  .mic-text i {
-    font-size: 12px;
   }
   .card {
     padding-top: 9px;
@@ -776,45 +636,11 @@ section button {
   .meaning {
     font-size: 15px;
   }
-  .home {
-    padding-top: 14px;
-  }
-  .title h1 span {
-    font-size: 19vh;
-    line-height: 1.3;
-  }
-  .home-row p {
-    display: grid;
-  }
-  .ending {
-    padding-bottom: 14px;
-  }
-  .title small {
-    font-size: 15px;
-  }
-  .home-foot {
-    gap: 7px;
-  }
-  .story {
-    grid-auto-flow: column;
-    gap: 12px;
-    font-size: 18px;
-  }
   .play {
     padding: 6px 34px 4px;
   }
   .play b {
     font-size: 21px;
-  }
-  .play i {
-    font-size: 13px;
-  }
-  .home-row {
-    padding: 3px 12px 3px 16px;
-    font-size: 13px;
-  }
-  .home-row br {
-    display: none;
   }
 }
 @keyframes pop {
@@ -839,11 +665,6 @@ section button {
   50% {
     rotate: 14deg;
     scale: 1.07;
-  }
-}
-@keyframes breathe {
-  50% {
-    translate: 0 -4px;
   }
 }
 @keyframes halo {

@@ -16,6 +16,7 @@ const matrix = new Matrix4()
 const position = new Vector3()
 const size = new Vector3()
 
+export type SkyDome = ReturnType<typeof makeSkyDome>
 export function makeSkyDome() {
   const color = (hex: string) => ({ value: new Color(hex).convertLinearToSRGB() })
   const material = new ShaderMaterial({

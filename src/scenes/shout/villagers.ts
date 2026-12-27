@@ -63,8 +63,8 @@ function hearTheShout({ villager, life, i, t }: Moment) {
   if (t < go) {
     const inAir = Math.sin(clamp((t - jump) / 0.34) * Math.PI)
     villager.play('HitRecieve', { fade: 0.08, speed: 0.85 })
-    root.scale.y = 1 + inAir * 0.08
-    return { hop: inAir * 0.34, running: false, headTurn }
+    root.scale.y = 1 + inAir * 0.03
+    return { hop: inAir * 0.1, running: false, headTurn }
   }
   const k = clamp((t - go) / 2.4)
   pointOnPath(0.02 + (i % 4) * 0.012, laneOf(i), point, direction)
@@ -95,7 +95,7 @@ function gatherRoundBoy({ villager, i, t }: Moment) {
 
   const running = k < 0.92
   if (running) villager.play('Run', { fade: 0.1, speed: 1.25, offset: clipOffset(i) })
-  else villager.play(i % 3 === 2 ? 'Idle' : 'Idle_Neutral', { fade: 0.25, speed: 1.7 })
+  else villager.play(i % 3 === 2 ? 'Idle' : 'Idle_Neutral', { fade: 0.25, speed: 1.2 })
   return { hop: 0, running, headTurn: 0 }
 }
 
@@ -106,7 +106,7 @@ function catchBreath({ villager, i, t, now }: Moment) {
   if (still <= 0) return
   const height = villager.person.height ?? 1
   villager.root.scale.y = 1 + Math.sin(now * 7 + i) * still * 0.008
-  villager.turnHead(Math.sin(now * (0.9 + (i % 3) * 0.2) + i * 2) * 0.75 * still, 0.04)
+  villager.turnHead(Math.sin(now * (0.9 + (i % 3) * 0.2) + i * 2) * 0.5 * still, 0.04)
   if (i % 3 === 0) {
     const aboveEyes = new Vector3(0.09, 1.76, 0.2).multiplyScalar(height)
     villager.reach('ArmL', aboveEyes, new Vector3(0.9, 1.4, 0.3), still)

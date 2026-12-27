@@ -1,0 +1,441 @@
+/* What every page outside the story is made of. Colours, buttons and cards come from styles.css. */
+.game > section {
+  z-index: 1;
+}
+.both,
+.t {
+  display: block;
+}
+.both i {
+  display: block;
+  font-size: 0.78em;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.logo {
+  font-size: min(52px, 13vw);
+  font-weight: 800;
+  line-height: 1.2;
+  color: #ffc53d;
+  -webkit-text-stroke: 0.14em var(--geru-dark);
+  paint-order: stroke fill;
+  text-shadow:
+    0 0.07em 0 var(--geru-dark),
+    0 0.16em 0.2em rgba(50, 10, 30, 0.45);
+}
+
+/* kites */
+.paper-kite {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+}
+.string {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.string path {
+  fill: none;
+  stroke: #fff4dd;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.petal {
+  position: fixed;
+  z-index: 50;
+  margin: -8px;
+  border-radius: 60% 60% 50% 50% / 80% 80% 30% 30%;
+  pointer-events: none;
+}
+
+/* the frame */
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: auto;
+}
+.page-top {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: calc(max(12px, env(safe-area-inset-top)) + 60px);
+  padding: max(12px, env(safe-area-inset-top)) var(--edge) 12px;
+}
+.page-top .round {
+  position: absolute;
+  left: var(--edge);
+  top: max(12px, env(safe-area-inset-top));
+}
+.page-top .is-close {
+  left: auto;
+  right: var(--edge);
+}
+.sign {
+  position: relative;
+  max-width: calc(100% - 128px);
+  padding: 10px 24px 7px;
+  border-radius: 6px;
+  background: linear-gradient(100deg, #ffc341 50%, var(--marigold) 50.2%);
+  color: var(--geru-dark);
+  text-align: center;
+  font-size: 22px;
+  line-height: 1.1;
+  text-wrap: balance;
+  box-shadow:
+    inset 0 0 0 3px var(--geru-dark),
+    0 9px 16px rgba(40, 10, 20, 0.28);
+}
+.sign [lang='ta'] {
+  font-size: 18px;
+}
+.sign::before {
+  content: '';
+  position: absolute;
+  left: -10px;
+  right: -10px;
+  top: -6px;
+  height: 9px;
+  border-radius: 9px;
+  background: var(--bamboo);
+}
+.page-body {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  padding: 22px var(--edge) calc(var(--foot) + 18px);
+}
+.page-body > * {
+  flex: none;
+  width: min(460px, 100%);
+}
+
+/* A sheet of kite paper with coloured corners. It hangs from a bamboo stick on two strings. */
+.panel {
+  --corner: 24px;
+  --side: 18px;
+  --under: 16px;
+  position: relative;
+  border: 3px solid var(--geru-dark);
+  border-radius: 8px;
+  padding: 20px var(--side) var(--under);
+  background:
+    linear-gradient(135deg, #e2407c 49%, transparent 50%) 0 0 / var(--corner) var(--corner) no-repeat,
+    linear-gradient(225deg, #1ba39c 49%, transparent 50%) 100% 0 / var(--corner) var(--corner) no-repeat,
+    linear-gradient(45deg, #f7cf2e 49%, transparent 50%) 0 100% / var(--corner) var(--corner) no-repeat,
+    linear-gradient(315deg, #d93a2b 49%, transparent 50%) 100% 100% / var(--corner) var(--corner) no-repeat,
+    linear-gradient(112deg, #fffaf0 50%, #fff1d8 50.15%);
+  outline: 1.6px dashed rgba(125, 42, 31, 0.28);
+  outline-offset: -11px;
+  box-shadow: 0 14px 24px rgba(40, 10, 20, 0.26);
+  transform-origin: 50% -30px;
+  animation: hang 0.9s cubic-bezier(0.3, 0.8, 0.4, 1) backwards;
+}
+.panel::before {
+  content: '';
+  position: absolute;
+  left: -10px;
+  right: -10px;
+  top: -9px;
+  height: 11px;
+  border-radius: 9px;
+  background:
+    linear-gradient(90deg, transparent 24.3%, #8a5f24 0 25%, transparent 0 49.6%, #8a5f24 0 50.3%, transparent 0 75%, #8a5f24 0 75.7%, transparent 0),
+    var(--bamboo);
+  box-shadow: 0 2px 3px rgba(40, 10, 20, 0.3);
+}
+.panel::after {
+  content: '';
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  top: -34px;
+  height: 26px;
+  border: solid #fff4dd;
+  border-width: 0 2.5px;
+  pointer-events: none;
+}
+/* They come down one after the other. */
+.page-body > :nth-child(2),
+.column > :nth-child(2) {
+  animation-delay: 0.08s;
+}
+.page-body > :nth-child(3),
+.column > :nth-child(3) {
+  animation-delay: 0.16s;
+}
+.panel h2 {
+  margin: 0 0 10px;
+  padding: 0 14px;
+  text-align: center;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--geru);
+}
+.panel .both i {
+  color: var(--soft);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 4px;
+  text-align: left;
+  font-size: 18px;
+  line-height: 1.15;
+}
+.row + .row {
+  border-top: 2px solid var(--lime2);
+}
+.row em {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  color: var(--geru);
+  background: var(--lime2);
+}
+
+/* the main button */
+.play.main {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  min-height: 78px;
+  padding: 10px 26px 8px;
+  border-radius: 30px;
+  font-size: 40px;
+}
+.play.main .t {
+  font-size: 26px;
+  line-height: 1.12;
+  text-align: center;
+}
+
+/* one of two voices */
+.choices {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+.choice {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-height: 94px;
+  border: 2.5px solid var(--geru-dark);
+  border-radius: 12px;
+  background: linear-gradient(118deg, #fff8e6 50%, #f9e6bd 50.2%);
+  color: var(--geru);
+  box-shadow: 0 4px 0 rgba(87, 26, 23, 0.55);
+}
+.choice strong {
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+.choice .t {
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.choice[aria-checked='true'] {
+  background: linear-gradient(118deg, #ffc341 50%, var(--marigold) 50.2%);
+  color: var(--geru-dark);
+  transform: translateY(-3px);
+  box-shadow: 0 6px 0 #b8480b;
+}
+.choice[aria-checked='true'] strong {
+  animation: flutter 0.6s ease-out;
+}
+.note b {
+  font-weight: 600;
+}
+
+/* how to turn the mic on */
+.steps {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding-left: 24px;
+}
+.steps b {
+  font-weight: 600;
+}
+.steps li::marker {
+  font-weight: 800;
+  color: var(--marigold-deep);
+}
+
+/* a small round step back, and the main button */
+.foot {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.foot .main {
+  flex: 1;
+}
+.is-back svg {
+  rotate: 180deg;
+}
+
+/* The finger that taps. It moves as one layer, nothing inside it does. */
+.finger {
+  position: absolute;
+  right: 12%;
+  bottom: -32px;
+  z-index: 2;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 5px rgba(40, 10, 20, 0.4));
+  will-change: transform;
+  animation: tapping 1.3s ease-in-out infinite;
+}
+/* small tall phones, the size most cheap phones show */
+@media (max-aspect-ratio: 1/1) and (max-height: 740px) {
+  .page-body {
+    gap: 28px;
+    padding-top: 20px;
+  }
+  .panel {
+    --side: 14px;
+    --under: 12px;
+    padding-top: 17px;
+  }
+  .play.main {
+    min-height: 66px;
+  }
+  .play.main .t {
+    font-size: 23px;
+  }
+}
+/* wide screens: two columns of panels */
+@media (min-aspect-ratio: 1/1) {
+  .page-body {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+    align-content: flex-start;
+    gap: 34px 34px;
+    max-width: 1000px;
+  }
+  .page-body > * {
+    width: min(460px, calc(50% - 17px));
+  }
+}
+/* phones held sideways */
+@media (max-height: 460px) and (min-aspect-ratio: 1/1) {
+  .page-top {
+    min-height: 58px;
+    padding: 8px var(--edge) 6px;
+  }
+  .page-top .round {
+    top: 8px;
+  }
+  .sign {
+    display: flex;
+    padding: 6px 20px 4px;
+    font-size: 19px;
+  }
+  .page-body {
+    gap: 28px 30px;
+    padding-top: 20px;
+  }
+  .panel {
+    --side: 14px;
+    --under: 10px;
+    padding-top: 14px;
+  }
+  .play.main {
+    min-height: 58px;
+    font-size: 32px;
+    padding: 6px 22px 4px;
+  }
+  .play.main .t {
+    font-size: 22px;
+  }
+}
+
+@keyframes ring {
+  from {
+    opacity: 1;
+    transform: scale(0.75);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+@keyframes bump {
+  0% {
+    scale: 0.6;
+  }
+  60% {
+    scale: 1.2;
+  }
+}
+@keyframes tapping {
+  50% {
+    transform: translate(-7px, -9px);
+  }
+}
+@keyframes hang {
+  0% {
+    transform: translateY(-46px) rotate(-1.6deg);
+    opacity: 0;
+  }
+  45% {
+    transform: rotate(1.1deg);
+    opacity: 1;
+  }
+  75% {
+    transform: rotate(-0.4deg);
+  }
+}
+@keyframes flutter {
+  30% {
+    transform: rotate(-12deg) scale(1.15);
+  }
+  60% {
+    transform: rotate(9deg);
+  }
+}
+/* A kite in the wind. */
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-2.2deg);
+  }
+  50% {
+    transform: rotate(2.2deg) translateY(-7px);
+  }
+}
+@keyframes fade {
+  to {
+    opacity: 0;
+  }
+}

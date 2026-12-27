@@ -1,11 +1,11 @@
-import type { Line, Words } from '../scenes/scene'
+import { lineVoice, narrated, promptOf, type Line, type Words } from '../scenes/scene'
 import { useGame } from '../store'
 import { hush, say, voicesDone } from '../voices'
 import { endTurn, skipTurn, takeTurn } from './turn'
 
-export const NOW_YOU = 'now-you'
-export const TOGETHER: Words = { voice: 'together', en: 'Let’s say it together!', hi: 'चलो, साथ में बोलते हैं!' }
-export const COACH_VOICES = [NOW_YOU, TOGETHER.voice]
+export const NOW_YOU: Words = { voice: 'now-you', told: true, en: 'Now you!' }
+export const TOGETHER: Words = { voice: 'together', told: true, en: 'Let’s say it together!' }
+export const coachVoices = () => [NOW_YOU, TOGETHER].map(narrated)
 
 let run = 0
 let misses = 0
@@ -13,12 +13,13 @@ let misses = 0
 /**
  * The narrator says the line, then the child does. After one miss the narrator helps. After two
  * they say it together and the story goes on. The mic is only open while no voice plays.
+ * Every voice has its own words on screen: in the caption, on the line's card, or under the flower.
  */
 export async function coach(line: Line) {
   misses = 0
   const isOver = newRun()
   await voicesDone()
-  if (!isOver()) await ask(line, [line.hindiVoice, line.voice, NOW_YOU])
+  if (!isOver()) await ask(line, promptOf(line))
 }
 
 /** Marks the start of something new. What it gives back says if something newer has started since. */
@@ -28,10 +29,10 @@ export function newRun() {
 }
 
 /** The child wants to hear only the line. */
-export const hearLine = (line: Line) => ask(line, [line.voice, NOW_YOU])
+export const hearLine = (line: Line) => ask(line, [lineVoice(line)])
 
 /** The child wants to hear all of it, from the story's last words. */
-export const hearAgain = (line: Line) => ask(line, [...line.before, line.hindiVoice, line.voice, NOW_YOU])
+export const hearAgain = (line: Line) => ask(line, promptOf(line), line.before)
 
 export function stopCoach() {
   run++
@@ -40,11 +41,25 @@ export function stopCoach() {
   useGame.setState({ aside: null })
 }
 
-async function ask(line: Line, voices: string[]): Promise<void> {
+/** The flower says it too. */
+export function sayNowYou() {
+  useGame.setState({ mic: 'next' })
+  return say(narrated(NOW_YOU))
+}
+
+async function ask(line: Line, prompt: string[], before: Words[] = []): Promise<void> {
   stopCoach()
   const isOver = newRun()
   useGame.setState({ mic: 'off', lit: [], said: false, help: false })
-  await say(...voices)
+  for (const words of before) {
+    useGame.setState({ aside: words })
+    await say(narrated(words))
+    if (isOver()) return
+  }
+  useGame.setState({ aside: null })
+  await say(...prompt)
+  if (isOver()) return
+  await sayNowYou()
   if (isOver()) return
   const missed = await takeTurn(line.en)
   if (isOver() || !missed) return
@@ -53,11 +68,11 @@ async function ask(line: Line, voices: string[]): Promise<void> {
   const isFirst = misses === 1
   const aside = isFirst ? line.stuck : TOGETHER
   useGame.setState({ aside, mic: 'off', lit: [] })
-  await say(aside.voice)
+  await say(narrated(aside))
   if (isOver()) return
   if (isFirst) return hearLine(line)
 
   useGame.setState({ aside: null, mic: 'together' })
-  await say(line.voice)
+  await say(lineVoice(line))
   if (!isOver()) skipTurn(line.en)
 }

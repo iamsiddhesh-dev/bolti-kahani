@@ -40,8 +40,8 @@ export function moveBoy({ boy, face, dust }: Company, t: number, now: number, dt
     const jump = Math.sin(clamp((t - T.see - 0.35) / 0.4) * Math.PI)
     const scared = smooth(T.see + 0.3, T.see + 0.5, t)
     const breathing = smooth(T.speak, T.speak + 0.4, t)
-    root.position.y += jump * 0.3
-    root.position.x += Math.sin(now * 38) * 0.006 * scared * (1 - breathing) // he shakes
+    root.position.y += jump * 0.12
+    root.position.x += Math.sin(now * 38) * 0.003 * scared * (1 - breathing) // he shakes
     face.openMouth(scared * (1 - breathing) * (0.3 + jump * 0.6))
     if (jump > 0.05) face.shutEyes(false)
     // He looks back at the wolf now and then.

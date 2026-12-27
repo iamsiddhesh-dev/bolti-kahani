@@ -1,15 +1,17 @@
 import { beforeEach, expect, test, vi } from 'vitest'
 import { line } from '../scenes/shout/words'
 import { useGame } from '../store'
-import { coach, hearLine, stopCoach } from './coach'
+import { coach, hearAgain, hearLine, stopCoach } from './coach'
 
-const { log, turns } = vi.hoisted(() => ({ log: [] as string[], turns: [] as (() => Promise<boolean>)[] }))
+const { log, shown, turns } = vi.hoisted(() => ({ log: [] as string[], shown: [] as string[], turns: [] as (() => Promise<boolean>)[] }))
 
 vi.mock('../voices', () => ({
   voicesDone: async () => {},
   hush: () => {},
   async say(...names: string[]) {
     log.push(`start ${names.join(' ')}`)
+    const { aside, mic } = useGame.getState()
+    shown.push(aside?.voice ?? mic)
     await new Promise((done) => setTimeout(done, 5))
     log.push('quiet')
   },
@@ -25,11 +27,12 @@ vi.mock('./turn', () => ({
 
 const missed = async () => true
 const heard = async () => false
-const FIRST_TIME = ['start 2-line-hi 2-line now-you', 'quiet', 'mic']
+const NOW_YOU = ['start hi/calm/now-you', 'quiet', 'mic']
+const FIRST_TIME = ['start hi/calm/2-line hi/calm/english/2-line', 'quiet', ...NOW_YOU]
 
 beforeEach(() => {
   stopCoach()
-  log.length = turns.length = 0
+  log.length = shown.length = turns.length = 0
 })
 
 test('the mic opens only after the narrator is quiet', async () => {
@@ -41,13 +44,13 @@ test('the mic opens only after the narrator is quiet', async () => {
 test('stuck once: the narrator helps, and the child tries again', async () => {
   turns.push(missed, heard)
   await coach(line)
-  expect(log).toEqual([...FIRST_TIME, 'start 2-stuck', 'quiet', 'start 2-line now-you', 'quiet', 'mic'])
+  expect(log).toEqual([...FIRST_TIME, 'start hi/calm/2-stuck', 'quiet', 'start hi/calm/english/2-line', 'quiet', ...NOW_YOU])
 })
 
 test('stuck twice: they say it together, and the story goes on', async () => {
   turns.push(missed, missed)
   await coach(line)
-  expect(log.slice(-5)).toEqual(['start together', 'quiet', 'start 2-line', 'quiet', 'go on'])
+  expect(log.slice(-5)).toEqual(['start hi/calm/together', 'quiet', 'start hi/calm/english/2-line', 'quiet', 'go on'])
   expect(log.filter((entry) => entry === 'mic')).toHaveLength(2)
   expect(useGame.getState().aside).toBeNull()
 })
@@ -57,7 +60,7 @@ test('hearing the line again is not a miss', async () => {
   void coach(line)
   await vi.waitFor(() => expect(log).toContain('mic'))
   await hearLine(line)
-  expect(log).toContain('start 2-stuck')
+  expect(log).toContain('start hi/calm/2-stuck')
   expect(log).not.toContain('go on')
 })
 
@@ -67,4 +70,11 @@ test('leaving the scene stops the narrator from opening the mic', async () => {
   stopCoach()
   await speaking
   expect(log).not.toContain('mic')
+})
+
+test('every voice has its own words on screen, also after a miss and when it is heard again', async () => {
+  turns.push(missed, missed)
+  await hearAgain(line)
+  // The line is on its card, so then there is no caption. 'next' is the flower saying "Now you!".
+  expect(shown).toEqual(['2-start', '2-trick', 'off', 'next', '2-stuck', 'off', 'next', 'together', 'together'])
 })

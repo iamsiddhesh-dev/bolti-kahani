@@ -1,9 +1,11 @@
 import { create } from 'zustand'
+import type { PageName } from './pages/names'
+import { useProgress } from './progress'
 import type { Screen } from './scenes'
 import type { Words } from './scenes/scene'
 
-/** What the flower mic shows. It must always be true. */
-export type Mic = 'off' | 'ready' | 'speak' | 'hearing' | 'missed' | 'together' | 'done'
+/** What the flower mic shows. It must always be true. 'next' is while the narrator says that it's the child's turn next. */
+export type Mic = 'off' | 'next' | 'ready' | 'speak' | 'hearing' | 'missed' | 'together' | 'done'
 
 /** The free talk with Dada ji. */
 export type Talk = {
@@ -21,6 +23,12 @@ type Game = {
   /** The people are loaded and the story can start. */
   ready: boolean
   screen: Screen
+  /** What is shown over the village while no story plays. */
+  page: PageName
+  /** Today's new flower is on its way to the tail of the kite. */
+  blooming: boolean
+  /** The big kite flies off, and the story starts. */
+  leaving: boolean
   /** The part of the scene we are in. Every scene has its own, but 'line' and 'end' mean the same in all. */
   beat: string
   /** What the narrator says when the child is stuck. It takes the place of the line for a moment. */
@@ -32,12 +40,14 @@ type Game = {
   said: boolean
   talk: Talk
   help: boolean
-  hindi: boolean
 }
 
 export const useGame = create<Game>(() => ({
   ready: false,
   screen: 'home',
+  page: useProgress.getState().welcomed ? 'home' : 'open',
+  blooming: false,
+  leaving: false,
   beat: 'intro',
   aside: null,
   mic: 'off',
@@ -45,5 +55,4 @@ export const useGame = create<Game>(() => ({
   said: false,
   talk: NO_TALK,
   help: false,
-  hindi: true,
 }))

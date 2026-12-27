@@ -7,7 +7,7 @@ import { callOut, SIDES } from '../callOut'
 import { SEAT_Z, sitBored } from '../sitting'
 import { T } from './timeline'
 
-/** Bored on his stone, he gets an idea, stands up, waits, shouts, jumps with joy, then laughs at everyone. */
+/** Bored on his stone, he gets an idea, stands up, waits, shouts, waves to them, then laughs at everyone. */
 export function moveBoy({ boy, face }: Company, t: number, now: number, dt: number) {
   const { root } = boy
   const size = boy.person.height!
@@ -15,17 +15,17 @@ export function moveBoy({ boy, face }: Company, t: number, now: number, dt: numb
   const sitting = 1 - standing
 
   const z = lerp(SEAT_Z, BOY_SPOT.z, standing)
-  const hopUp = Math.sin(clamp((t - T.ready + 0.35) / 0.5) * Math.PI) * 0.22
+  const hopUp = Math.sin(clamp((t - T.ready + 0.35) / 0.5) * Math.PI) * 0.1
   root.position.set(BOY_SPOT.x, heightAt(BOY_SPOT.x, z) + hopUp - sitting * 0.3, z)
   root.scale.setScalar(1)
   root.rotation.y = Math.PI - lerp(0.15, 0.42, standing)
-  if (t > T.arrive) root.rotation.y = Math.PI - 0.1 + Math.sin(now * 0.9) * 0.25
+  if (t > T.arrive) root.rotation.y = Math.PI - 0.1 + Math.sin(now * 0.7) * 0.15
   face.openMouth(0)
   face.shutEyes(now % 3.7 < 0.13)
 
   if (t < T.heard) boy.play('Idle', { fade: 0.3, speed: t > T.ready ? 1.4 : 0.8 })
-  else if (t < T.arrive - 0.4) boy.play('Wave', { fade: 0.3, speed: 1.5 })
-  else boy.play('Idle', { fade: 0.3, speed: 1.6 })
+  else if (t < T.arrive - 0.4) boy.play('Wave', { fade: 0.3, speed: 1 })
+  else boy.play('Idle', { fade: 0.3, speed: 1 })
   boy.update(dt)
 
   const idea = smooth(T.idea, T.idea + 0.25, t)
@@ -36,8 +36,6 @@ export function moveBoy({ boy, face }: Company, t: number, now: number, dt: numb
   }
   lookAround()
   callOut({ boy, face }, t, now, { speak: T.speak, heard: T.heard, done: T.follow + 0.2 })
-  const jumping = t > T.climb - 1 && t < T.arrive
-  if (jumping) root.position.y += Math.abs(Math.sin(now * 7)) * 0.2
   laugh()
   return { sitting }
 
@@ -67,11 +65,11 @@ export function moveBoy({ boy, face }: Company, t: number, now: number, dt: numb
   function laugh() {
     const laughing = smooth(T.arrive + 0.6, T.arrive + 1.1, t)
     if (laughing <= 0) return
-    const shake = Math.abs(Math.sin(now * 8.5)) * laughing
-    root.position.y += shake * 0.06
-    root.scale.set(1 + shake * 0.02, 1 - shake * 0.035, 1 + shake * 0.02)
-    boy.turnHead(Math.sin(now * 2) * 0.15, -0.2 * laughing + shake * 0.1)
-    face.openMouth(laughing * (0.55 + shake * 0.5), 1)
+    const shake = Math.abs(Math.sin(now * 6)) * laughing
+    root.position.y += shake * 0.02
+    root.scale.set(1 + shake * 0.01, 1 - shake * 0.015, 1 + shake * 0.01)
+    boy.turnHead(Math.sin(now * 2) * 0.15, -0.2 * laughing + shake * 0.05)
+    face.openMouth(laughing * (0.5 + shake * 0.3), 1)
     if (laughing > 0.5) face.shutEyes(true)
     // Both hands on his belly.
     for (const { arm, side } of SIDES) {

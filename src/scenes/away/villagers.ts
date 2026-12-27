@@ -5,34 +5,30 @@ import type { Rig } from '../../cast/rig'
 import { smooth } from '../../math'
 import { heightAt } from '../../world/ground'
 import { BOY_SPOT } from '../../world/places'
-import { angleTo, clipOffset, handsOnHips, turnTo } from '../crowd'
+import { angleTo, clapOnce, clipOffset, handsOnHips, nod, turnTo } from '../crowd'
 import { BEHIND_BOY, BESIDE_BOY, END_CROWD, TO_WOLF } from './spots'
 import { T } from './timeline'
 
 const DADA_JI = 0
 const AUNTY = 1
 
-/** They stand behind him, cheer when the wolf is gone, and say well done. */
+/** They stand behind him, are glad when the wolf is gone, and say well done. */
 export function makeVillagers({ villagers, faces, boy }: Company) {
   const cup = makeCups(1)
   const hand = new Vector3()
 
-  function cheer(villager: Rig, i: number, now: number, amount: number) {
-    if (amount <= 0) return
-    const height = villager.person.height ?? 1
-    villager.root.position.y += Math.abs(Math.sin(now * 6 + i * 1.3)) * 0.2 * amount
-    for (const side of [1, -1]) {
-      if (side < 0 && i % 3 === 2) continue
-      const up = new Vector3(side * 0.36, (1.95 + Math.sin(now * 9 + i + side) * 0.08) * height, 0.18)
-      villager.reach(side > 0 ? 'ArmL' : 'ArmR', up, new Vector3(side * 1.1, 1.5, 0), amount)
-    }
+  /** Some clap once and the others nod, not all in the same moment. */
+  function beGlad(villager: Rig, i: number, t: number) {
+    const since = t - T.gone - 0.2 - ((i * 0.37) % 0.6)
+    if (i !== DADA_JI && i % 2) clapOnce(villager, since)
+    else nod(villager, since)
   }
 
   function patHead(dada: Rig, now: number, amount: number) {
     if (amount <= 0) return
     dada.root.updateWorldMatrix(true, false)
     boy.bones.Head.getWorldPosition(hand)
-    hand.y += 0.3 + Math.abs(Math.sin(now * 6)) * 0.06
+    hand.y += 0.3 + Math.sin(now * 3) * 0.03
     dada.root.worldToLocal(hand)
     dada.bend(0.18 * amount)
     dada.reach(hand.x > 0 ? 'ArmL' : 'ArmR', hand, new Vector3(Math.sign(hand.x) * 0.9, 1.1, 0.2), amount)
@@ -56,7 +52,7 @@ export function makeVillagers({ villagers, faces, boy }: Company) {
       const toBoy = angleTo(BOY_SPOT.x - place.x, BOY_SPOT.z - place.z)
       const looks = smooth(T.well - 0.5 + i * 0.05, T.well + i * 0.05, t)
       root.rotation.y = atEnd ? -0.1 - place.x * 0.08 : turnTo(TO_WOLF, toBoy, looks)
-      const waving = t > T.bye + i * 0.12 && i % 3 !== 1
+      const waving = t > T.bye + 0.4 && isDada
       villager.play(waving ? 'Wave' : i % 3 === 2 ? 'Idle' : 'Idle_Neutral', { fade: 0.25, offset: clipOffset(i) })
       villager.update(dt)
 
@@ -64,8 +60,8 @@ export function makeVillagers({ villagers, faces, boy }: Company) {
       const joy = smooth(T.gone, T.gone + 0.15, t) * (1 - smooth(T.well - 0.6 + i * 0.08, T.well - 0.2 + i * 0.08, t))
       if (t < T.gone && i % 2 === 0) handsOnHips(villager, 1)
       villager.bend(0.14 * shouting)
-      if (!isDada) cheer(villager, i, now, joy)
-      else cheer(villager, i, now, joy * (1 - smooth(T.well - 0.6, T.well - 0.4, t)))
+      beGlad(villager, i, t)
+      nod(villager, t - T.bye - 0.6 - ((i * 0.37) % 1.2))
       if (isDada) patHead(villager, now, smooth(T.well - 0.2, T.well + 0.2, t) * (1 - smooth(T.safe - 0.1, T.safe, t)))
       if (i === AUNTY) drinkTea(villager, t, now)
 
@@ -73,7 +69,7 @@ export function makeVillagers({ villagers, faces, boy }: Company) {
         (isDada && ((t > T.gone + 0.1 && t < T.gone + 2.9) || (t > T.well && t < T.well + 2))) ||
         (i === AUNTY && t > T.tea && t < T.tea + 1.4)
       const chatter = 0.2 + Math.abs(Math.sin(now * 11) * Math.sin(now * 4.3 + 1)) * 0.6
-      faces[i].openMouth(talks ? chatter : joy * 0.8, talks ? 0 : 0.5)
+      faces[i].openMouth(talks ? chatter : joy * 0.2, talks ? 0 : 0.8)
       faces[i].shutEyes((now + i * 0.7) % 3.9 < 0.13)
     })
   }

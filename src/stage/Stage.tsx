@@ -3,12 +3,15 @@ import { useEffect, useMemo, useRef } from 'react'
 import { NeutralToneMapping, PCFShadowMap, Vector3, type DirectionalLight, type PerspectiveCamera } from 'three'
 import { Cast } from '../cast/Cast'
 import { light } from '../look'
-import { SCENES, storyOf } from '../scenes'
+import { SCENES, storyOf, type Screen } from '../scenes'
 import { advanceClock, clock as storyClock } from '../scenes/clock'
 import { playTurnSounds } from '../scenes/turnSounds'
 import { followVoice } from '../speech/voice'
+import { isPaper, type PageName } from '../pages/names'
 import { useGame } from '../store'
 import { buildWorld } from '../world/world'
+import { makeDawn } from './dawn'
+import { findOnScreen } from './onScreen'
 import { BEST_SHARPNESS, makeQualityWatcher } from './quality'
 import { aimCamera, type Shot } from './shot'
 
@@ -17,9 +20,10 @@ const toSun = new Vector3(...light.sun.direction).normalize()
 const sunPosition = MIDDLE.clone().addScaledVector(toSun, 90)
 
 function World() {
-  const { gl } = useThree()
+  const { gl, scene } = useThree()
   const world = useMemo(buildWorld, [])
   const watchQuality = useMemo(() => makeQualityWatcher(gl, world.grass), [gl, world])
+  const riseSun = useMemo(() => makeDawn(gl, scene, world.dome), [gl, scene, world])
   const sun = useRef<DirectionalLight>(null!)
 
   useEffect(() => {
@@ -31,8 +35,12 @@ function World() {
   }, [gl])
 
   useFrame(({ clock, camera, size }, dt) => {
+    const isHome = useGame.getState().screen === 'home'
+    world.liftBirds(isHome)
     world.update(clock.elapsedTime, camera)
-    watchQuality(dt, size)
+    riseSun(Math.min(dt, 0.1))
+    if (isHome) findOnScreen(camera, size)
+    if (!isBehindPaper(useGame.getState())) watchQuality(dt, size) // a slow background is not a slow phone
   })
 
   const { sky, haze, ambient, fill } = light
@@ -84,14 +92,49 @@ function Director() {
   return null
 }
 
+const isBehindPaper = ({ screen, page }: { screen: Screen; page: PageName }) => screen === 'home' && isPaper(page)
+
+const GLIDE_MS = 1500
+const BACKGROUND_FRAME_MS = 50
+
+/**
+ * Asks for every frame. Behind a paper page the village is only a background, so there it is drawn 20 times a second,
+ * once the camera has glided into place. Changing `frameloop` instead would restart the clock, and everything would jump.
+ */
+function Pace() {
+  const { invalidate } = useThree()
+  const isCovered = useGame(isBehindPaper)
+  const isSlow = useRef(false)
+  useEffect(() => {
+    invalidate()
+    if (!isCovered) return
+    let frames = 0
+    const glide = setTimeout(() => {
+      isSlow.current = true
+      frames = window.setInterval(() => invalidate(), BACKGROUND_FRAME_MS)
+    }, GLIDE_MS)
+    return () => {
+      clearTimeout(glide)
+      clearInterval(frames)
+      isSlow.current = false
+    }
+  }, [invalidate, isCovered])
+  useFrame(() => {
+    if (!isSlow.current) invalidate()
+  })
+  return null
+}
+
 export function Stage() {
   return (
     <Canvas
+      frameloop="demand"
       shadows={{ type: PCFShadowMap }}
       dpr={[1, BEST_SHARPNESS]}
       camera={{ fov: 40, near: 0.2, far: 460, position: [3, 12, 8] }}
       gl={{ antialias: true, powerPreference: 'high-performance', toneMapping: NeutralToneMapping }}
     >
+      <Pace />
       <Director />
       <World />
       <Cast />

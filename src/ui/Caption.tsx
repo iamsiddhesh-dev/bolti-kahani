@@ -1,11 +1,12 @@
-import { useGame } from '../store'
+import { useLanguage } from '../progress'
+import { meaningOf, type Words } from '../scenes/scene'
 
-export function Caption({ en, hi }: { en: string; hi: string }) {
-  const hindi = useGame((game) => game.hindi)
-  return (
-    <div className="caption">
-      <p>{en}</p>
-      {hindi && <p lang="hi">{hi}</p>}
-    </div>
-  )
+/** What is being said comes first and big, and what it means under it. */
+export function Caption(words: Words) {
+  const language = useLanguage()
+  const english = <p key="en" lang="en">{words.en}</p>
+  const meaning = language !== 'en' && meaningOf(words, language)
+  if (!meaning) return <div className="caption">{english}</div>
+  const own = <p key="own" lang={language}>{meaning}</p>
+  return <div className="caption">{words.told ? [own, english] : [english, own]}</div>
 }

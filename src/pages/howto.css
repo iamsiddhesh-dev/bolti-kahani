@@ -1,0 +1,294 @@
+/* One big card, so this page has one column and nothing to scroll. */
+.is-howto .page-body {
+  flex-flow: column;
+  align-items: center;
+  justify-content: safe center;
+}
+.is-howto .panel {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  max-height: 540px;
+}
+.is-howto .panel h2 {
+  margin: 4px 0 10px;
+  padding: 0 14px;
+  font-size: 23px;
+  line-height: 1.25;
+  text-wrap: pretty;
+}
+.is-howto .garland {
+  width: auto;
+  gap: 16px;
+}
+
+/* The picture fills the sheet down to its edge: the sun over two hills. */
+.howto-show {
+  position: relative;
+  flex: 1;
+  min-height: 150px;
+  margin: 0 calc(var(--side) * -1) calc(var(--under) * -1);
+  border-radius: 0 0 5px 5px;
+  overflow: hidden;
+  background:
+    radial-gradient(60% 34% at 18% 70%, #8d9a55 98%, transparent) no-repeat,
+    radial-gradient(70% 40% at 88% 72%, #a3a75c 98%, transparent) no-repeat,
+    linear-gradient(transparent 66%, #8aa548 66.3%, #6f8f3d) no-repeat,
+    radial-gradient(circle at 74% 34%, #fff6d0 0 7%, rgba(255, 240, 190, 0.5) 7.4% 13%, transparent 30%),
+    linear-gradient(#7db4cf, #fbdca6 70%);
+}
+.howto-tag {
+  position: absolute;
+  z-index: 3;
+  left: 10px;
+  top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 12px 1px;
+  border-radius: 99px;
+  background: rgba(58, 20, 38, 0.82);
+  color: #fff;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.howto-tag::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  margin-bottom: 3px;
+  border-radius: 50%;
+  background: #f7cf2e;
+}
+
+/* listen: the voice reaches his ear */
+.howto-story {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 0;
+  height: 78%;
+}
+.howto-story img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: 50% 100%;
+}
+.howto-story em {
+  position: absolute;
+  left: 50%;
+  top: 6%;
+  width: 34px;
+  height: 34px;
+  margin-left: -17px;
+  border: 4px solid transparent;
+  border-top-color: #fff4dd;
+  border-radius: 50%;
+  rotate: 180deg;
+  opacity: 0;
+  animation: hear 2.4s ease-out infinite;
+}
+.howto-story em:nth-of-type(2) {
+  animation-delay: 0.3s;
+}
+.howto-story em:nth-of-type(3) {
+  animation-delay: 0.6s;
+}
+
+/* speak: he says the line when the flower is open */
+.howto-boy {
+  position: absolute;
+  left: 5%;
+  bottom: 0;
+  height: 66%;
+  aspect-ratio: 160 / 362;
+}
+.howto-boy > i {
+  display: block;
+  height: 100%;
+  background: 0 100% / 312% auto no-repeat;
+}
+.howto-bubble {
+  position: absolute;
+  left: 92%;
+  top: -14%;
+  width: max-content;
+  padding: 10px 18px 7px;
+  border-radius: 20px;
+  background: var(--lime);
+  font-size: 28px;
+  line-height: 1.1;
+  box-shadow: 0 5px 0 var(--geru);
+  transform-origin: 0 60%;
+  animation: pop 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.howto-bubble::before {
+  content: '';
+  position: absolute;
+  left: -9px;
+  top: 26px;
+  border: 9px solid transparent;
+  border-right-color: var(--lime);
+  border-left: 0;
+}
+.howto-bubble .lit {
+  color: var(--marigold-deep);
+}
+.howto-bubble .both i {
+  font-size: 17px;
+}
+.howto-flower {
+  position: absolute;
+  right: 6%;
+  bottom: 8%;
+}
+.howto-flower .marigold {
+  width: 128px;
+  height: 128px;
+}
+
+/* the sheep come when the words are said */
+.howto-sheep {
+  position: absolute;
+  right: 2%;
+  bottom: 5%;
+  display: flex;
+}
+.howto-sheep img {
+  width: 70px;
+  margin-left: -18px;
+  opacity: 0;
+  translate: 90px 0;
+  transition:
+    opacity 0.3s,
+    translate 1s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.howto-sheep.is-here img {
+  opacity: 1;
+  translate: 0 0;
+}
+.howto-sheep img:nth-child(2) {
+  transition-delay: 0.12s;
+}
+.howto-sheep img:nth-child(3) {
+  transition-delay: 0.24s;
+}
+.howto-daily {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 13px;
+  padding-top: 10px;
+  font-size: 17px;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.howto-daily svg {
+  flex: none;
+  font-size: 44px;
+}
+
+/* small tall phones, the size most cheap phones show */
+@media (max-aspect-ratio: 1/1) and (max-height: 740px) {
+  .is-howto .panel h2 {
+    font-size: 20px;
+  }
+  .is-howto .page-body {
+    gap: 16px;
+  }
+  .howto-boy {
+    height: 74%;
+  }
+  .howto-bubble {
+    padding: 7px 14px 4px;
+    font-size: 23px;
+  }
+  .howto-bubble .both i {
+    font-size: 15px;
+  }
+  .howto-flower .marigold {
+    width: 88px;
+    height: 88px;
+  }
+}
+/* wide screens */
+@media (min-aspect-ratio: 1/1) {
+  .is-howto .page-body > * {
+    width: min(520px, 100%);
+  }
+  .is-howto .page-body > .garland {
+    width: auto;
+  }
+}
+/* phones held sideways: the card on the left, the buttons on the right */
+@media (max-height: 460px) and (min-aspect-ratio: 1/1) {
+  .is-howto .page-body {
+    display: grid;
+    grid-template: 1fr 1fr / minmax(0, 1fr) 250px;
+    gap: 14px 22px;
+    max-width: 860px;
+  }
+  .is-howto .page-body > .panel {
+    grid-row: 1 / 3;
+    width: 100%;
+    height: 100%;
+  }
+  .is-howto .page-body > .garland {
+    align-self: end;
+    justify-self: center;
+  }
+  .is-howto .page-body > .foot {
+    align-self: start;
+    flex-direction: column-reverse;
+    width: 100%;
+  }
+  .is-howto .foot .main {
+    flex: none;
+    width: 100%;
+  }
+  .is-howto .panel h2 {
+    margin-top: 0;
+  }
+  .howto-show {
+    min-height: 0;
+  }
+  .howto-tag {
+    left: auto;
+    right: 10px;
+  }
+  .howto-boy {
+    height: 84%;
+  }
+  .howto-bubble {
+    top: -4%;
+    padding: 7px 14px 4px;
+    font-size: 23px;
+  }
+  .howto-flower .marigold {
+    width: 84px;
+    height: 84px;
+  }
+  .howto-daily {
+    padding-top: 0;
+    font-size: 15px;
+  }
+  .howto-daily svg {
+    font-size: 30px;
+  }
+}
+
+@keyframes hear {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}

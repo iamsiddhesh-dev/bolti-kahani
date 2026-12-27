@@ -1,0 +1,104 @@
+import type { Language } from '../languages'
+import { finishStory, useProgress } from '../progress'
+import { FIRST } from '../scenes'
+import { startScene } from '../scenes/clock'
+import { narrated } from '../scenes/scene'
+import { bell, soundIsBack, wakeSound } from '../sound'
+import { askForMic } from '../speech/listen'
+import { useGame } from '../store'
+import { STORY } from '../story'
+import { hush, say } from '../voices'
+import { FLOWER_OPENED, TOMORROW } from './homeWords'
+import type { PageName } from './names'
+import { hello } from './welcomeWords'
+
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+const chime = (...pitches: number[]) => pitches.forEach((pitch, i) => bell(pitch, 0.16, i * 0.09))
+
+/** Counts the pages, so something that had to wait can tell that the child is somewhere else by now. */
+let visit = 0
+
+export function openPage(page: PageName) {
+  hush()
+  visit++
+  if (useGame.getState().screen !== 'home') startScene('home')
+  useGame.setState({ page, blooming: false, leaving: false })
+}
+
+// These times are in the css too: `lift` in open.css, `picked` in language.css, `leave` and `arrive` in home.css.
+const KITE_LIFTS_MS = 750
+const KITE_PICKED_MS = 900
+const KITE_LEAVES_MS = 700
+/** The new flower flies up to the tail. */
+export const LANDS_AFTER_MS = 1900
+
+/** The very first tap. It wakes the sound and asks for the mic, but the next page doesn't wait for the answer. */
+export async function openGame() {
+  void wakeSound().then(() => chime(523, 659, 784, 1047))
+  void askForMic()
+  await wait(KITE_LIFTS_MS)
+  openPage('language')
+}
+
+/** The picked kite grows and the others fly off. The hello goes on over the next page. */
+export async function pickLanguage(language: Language) {
+  hush()
+  const mine = visit
+  useProgress.setState({ language })
+  await wakeSound()
+  chime(659, 988)
+  void say(narrated(hello))
+  await wait(KITE_PICKED_MS)
+  if (mine !== visit) return // they went back
+  useProgress.setState({ welcomed: true })
+  useGame.setState({ page: 'home' })
+}
+
+/** The story starts anyway if nobody answers the browser's question. It asks again when it is time to speak. */
+const MIC_ANSWER_MS = 8_000
+
+/** The big play button. Call it from a tap: browsers only allow sound and the mic after one. */
+export async function play() {
+  hush()
+  const mine = visit
+  void wakeSound()
+  const canHear = await Promise.race([askForMic(), wait(MIC_ANSWER_MS).then(() => true)])
+  if (mine !== visit) return // they went to another page while the browser asked
+  if (canHear) await startStory()
+  else openPage('mic')
+}
+
+export async function startStory() {
+  hush()
+  const mine = visit
+  await wakeSound()
+  if (useGame.getState().page === 'home') {
+    useGame.setState({ leaving: true })
+    chime(523, 784, 1047)
+    await wait(KITE_LEAVES_MS)
+  }
+  await soundIsBack() // usually over by now. The first voice comes right away
+  if (mine !== visit) return
+  useGame.setState({ page: 'home', blooming: false, leaving: false })
+  startScene(FIRST)
+}
+
+/** The words stay at least this long, also without sound. */
+const READ_MS = 3000
+
+/** The story is over. The first one of a day opens a new flower. */
+export async function endStory() {
+  const isNew = finishStory(STORY.id)
+  openPage('home')
+  if (isNew) {
+    const isOver = () => !useGame.getState().blooming
+    useGame.setState({ blooming: true })
+    await wait(LANDS_AFTER_MS)
+    if (isOver()) return
+    chime(659, 784, 988, 1319)
+    await Promise.all([say(narrated(FLOWER_OPENED)), wait(READ_MS)])
+    if (isOver()) return
+    useGame.setState({ blooming: false })
+  }
+  void say(narrated(TOMORROW))
+}

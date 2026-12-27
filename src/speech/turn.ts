@@ -1,6 +1,8 @@
+import { rememberSaid } from '../progress'
 import { useGame } from '../store'
 import { hush } from '../voices'
-import { listen, type Patience } from './listen'
+import { listen } from './listen'
+import { FOR_A_LINE, FOR_OWN_WORDS, type Patience } from './patience'
 import { setLoudness } from './voice'
 import { isSaid, lightUp, wordsIn } from './words'
 
@@ -10,7 +12,7 @@ const GET_READY_MS = 700
 let turn: ReturnType<typeof listen> | undefined
 
 /** Opens the mic and keeps the flower true. Settles when the mic is shut: did it work, or was it stopped? */
-async function openMic(onHeard: (text: string, isFinal: boolean) => void, patience?: Patience) {
+async function openMic(onHeard: (text: string, isFinal: boolean) => void, patience: Patience) {
   const openAt = performance.now() + GET_READY_MS
   const thisTurn = listen(
     {
@@ -57,11 +59,12 @@ export async function takeTurn(line: string) {
     lit = lightUp(line, text)
     if (isSaid(line, lit)) {
       endTurn()
+      rememberSaid(line)
       useGame.setState({ lit, said: true, mic: 'done' })
     } else {
       useGame.setState({ lit, mic: isFinal ? 'speak' : 'hearing' })
     }
-  })
+  }, FOR_A_LINE)
   return mic === 'worked'
 }
 
@@ -69,7 +72,7 @@ export async function takeTurn(line: string) {
  * The child says anything they like. Settles with their words, '' if there were none, or nothing if the mic failed.
  * `onWords` gets everything heard so far. `isFinal` means the child has paused, but they may go on.
  */
-export async function takeFreeTurn(patience: Patience, onWords: (words: string, isFinal: boolean) => void) {
+export async function takeFreeTurn(onWords: (words: string, isFinal: boolean) => void) {
   endTurn()
   hush()
   useGame.setState({ mic: 'ready', lit: [], said: false, help: false })
@@ -77,7 +80,7 @@ export async function takeFreeTurn(patience: Patience, onWords: (words: string, 
   const mic = await openMic((text, isFinal) => {
     words = text.trim()
     onWords(words, isFinal)
-  }, patience)
+  }, FOR_OWN_WORDS)
   return mic === 'worked' ? words : undefined
 }
 

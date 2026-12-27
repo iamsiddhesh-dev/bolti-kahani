@@ -21,7 +21,7 @@ export const BEHIND_BOY = [
 /** When it is over, Dada ji comes to pat his head. */
 export const BESIDE_BOY = spot(0.72, -0.3)
 
-/** The stone he sat on this morning. He jumps on it to shout. */
+/** The stone he sat on this morning. He steps up on it to shout. */
 export const STONE = onGround(0.02, -0.62).setY(BOY_SPOT.y + 0.36)
 
 /** The last picture: he is in front, and nobody hides anybody. */

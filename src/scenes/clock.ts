@@ -1,6 +1,7 @@
 import { skipTurn } from '../speech/turn'
 import { stopCoach } from '../speech/coach'
 import { NO_TALK, useGame, type Mic } from '../store'
+import { isTalking } from '../voices'
 import { sceneAfter, storyOf, type Screen } from '.'
 import type { Story } from './scene'
 
@@ -22,11 +23,22 @@ export function nextTime(t: number, dt: number, { speak, heard, end }: Story['ti
   return Math.max(t - dt * LET_GO, speak)
 }
 
+const HURRY = 2
+let pace = 1
+/** Silent time goes by faster in a story that has too much of it. */
+function paceOf({ hurries, times }: Story, dt: number) {
+  const isSpare = hurries && clock.t < times.speak && !isTalking()
+  pace += ((isSpare ? HURRY : 1) - pace) * (1 - Math.exp(-dt * 4))
+  return pace
+}
+
 /** Moves the clock and plays what happens on the way. A finished scene leads into the next one. */
 export function advanceClock(story: Story, dt: number) {
   const { mic, said, beat: lastBeat, screen } = useGame.getState()
   const before = clock.t
-  clock.t = nextTime(before, dt, story.times, mic, said)
+  clock.t = nextTime(before, dt * paceOf(story, dt), story.times, mic, said)
+  // Some voices are longer than the time they have. The next part waits for them.
+  if (lastBeat !== 'line' && isTalking() && story.beatAt(clock.t) !== story.beatAt(before)) clock.t = before
   if (clock.t > before) story.playSounds(before, clock.t)
 
   const next = sceneAfter(screen)
