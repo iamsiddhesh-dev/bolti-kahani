@@ -205,6 +205,9 @@
 
 /* Long words */
 .bubble [lang='ta'] {
+  font-size: 0.77em;
+}
+.nav [lang='ta'] {
   font-size: 0.8em;
 }
 
@@ -366,8 +369,8 @@
     left: calc(var(--edge) + 2px);
     top: 106px;
     bottom: 8px;
-    width: 84px;
-    margin: 0;
+    width: 104px;
+    margin: 0 0 0 -10px;
     grid-template-columns: 1fr;
     align-content: space-between;
   }
