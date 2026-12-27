@@ -5,8 +5,10 @@ import { NO_TALK, useGame } from '../store'
 import { stopCoach } from './coach'
 import { hearDadaJi, talk } from './talk'
 
-const { log, turns, early } = vi.hoisted(() => ({
+const { log, shown, turns, early } = vi.hoisted(() => ({
   log: [] as string[],
+  /** What stands on screen when each voice starts: the caption, the card, or else what the flower says. */
+  shown: [] as string[],
   /** What the child says each time the mic opens. Nothing means the mic failed. */
   turns: [] as (string | undefined)[],
   /** What the page hears before the mic shuts, and what is asked by then. */
@@ -20,6 +22,8 @@ vi.mock('../voices', () => ({
   openVoice: async (name: string) => name,
   async say(...voices: (string | Promise<string>)[]) {
     log.push((await Promise.all(voices)).join(' '))
+    const { aside, talk, mic } = useGame.getState()
+    shown.push(aside?.en ?? (mic === 'next' ? mic : (talk.hint?.en ?? mic)))
   },
 }))
 vi.mock('./turn', () => ({
@@ -53,7 +57,7 @@ const FIRST_TIME = ['hi/calm/now-you', 'mic']
 
 beforeEach(() => {
   stopCoach()
-  log.length = turns.length = asked.length = 0
+  log.length = shown.length = turns.length = asked.length = 0
   useGame.setState({ talk: NO_TALK, aside: null })
   vi.spyOn(console, 'warn').mockImplementation(() => {})
 })
@@ -68,7 +72,7 @@ test('two turns in their own words win him over', async () => {
   await talk(story)
   expect(log).toEqual([
     ...FIRST_TIME, 'new:The wolf is here? Where?',
-    '', 'mic', 'new:It is near your sheep!', 'he believes',
+    'mic', 'new:It is near your sheep!', 'he believes',
   ])
   expect(asked).toEqual([
     { said: 'wolf come', asked: 'You again? Is it another joke?', turn: 1, language: 'hi' },
@@ -91,7 +95,7 @@ test('quiet once: the narrator gives them something to say. It is not a turn', a
   turns.push('', 'the wolf is here')
   serverSays(made('The wolf is here!', true))
   await talk(story)
-  expect(log.slice(2, 5)).toEqual(['hi/calm/5-stuck', 'hi/calm/english/5-line hi/calm/now-you', 'mic'])
+  expect(log.slice(2, 6)).toEqual(['hi/calm/5-stuck', 'hi/calm/english/5-line', 'hi/calm/now-you', 'mic'])
   expect(asked[0].turn).toBe(1)
 })
 
@@ -107,7 +111,7 @@ test('no server: he has a ready-made line, and believes on the next turn', async
   turns.push('wolf', 'wolf')
   vi.stubGlobal('fetch', async () => new Response('', { status: 500 }))
   await talk(story)
-  expect(log).toEqual([...FIRST_TIME, '5-tell-more', '', 'mic', '5-face', 'he believes'])
+  expect(log).toEqual([...FIRST_TIME, '5-tell-more', 'mic', '5-face', 'he believes'])
 })
 
 test('a child in real trouble hears him in both languages, and the phone numbers stay', async () => {
@@ -144,7 +148,8 @@ test('hearing him again repeats his last words, and is not a new turn', async ()
   await vi.waitFor(() => expect(log.filter((entry) => entry === 'mic')).toHaveLength(2))
   turns.push('here')
   await hearDadaJi(story)
-  expect(log).toContain('new:Where is it? hi/calm/now-you')
+  expect(log.slice(-5)).toEqual(['new:Where is it?', 'hi/calm/now-you', 'mic', 'new:It is here!', 'he believes'])
+  expect(shown.slice(-3)).toEqual(['“Where is it?”', 'next', '“It is here!”'])
   expect(asked.map(({ turn }) => turn)).toEqual([1, 2])
 })
 
@@ -164,4 +169,10 @@ test('if the child goes on after a pause, he answers all of it', async () => {
   expect(asked.map(({ said }) => said)).toEqual(['Dada ji', 'Dada ji I saw a wolf'])
   expect(log).toContain('new:You saw a wolf!')
   expect(log).not.toContain('new:Yes, beta?')
+})
+
+test('every voice has its own words on screen, also when the child is quiet', async () => {
+  turns.push('', '')
+  await talk(story)
+  expect(shown).toEqual(['next', 'Take your time. You can say:', 'The wolf is here!', 'next', 'Let’s say it together!', 'The wolf is here!'])
 })

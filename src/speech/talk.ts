@@ -4,7 +4,7 @@ import { lineVoice, meaningOf, narrated, type FreeTalk, type Words } from '../sc
 import { soundIsBack } from '../sound'
 import { useGame, type Talk } from '../store'
 import { openVoice, say, voicesDone, type Voice } from '../voices'
-import { newRun, NOW_YOU, stopCoach, TOGETHER } from './coach'
+import { newRun, sayNowYou, stopCoach, TOGETHER } from './coach'
 import { skipTurn, takeFreeTurn } from './turn'
 
 /** "Hmm" takes a second. If his answer comes this soon after the mic shuts, it is better to wait for it. */
@@ -29,18 +29,30 @@ export async function talk(story: FreeTalk) {
   last = [ready(story.opening)]
   const isOver = newRun()
   await voicesDone()
-  if (!isOver()) await childSpeaks(story, [narrated(NOW_YOU)])
+  if (!isOver()) await childSpeaks(story, { nowYou: true })
 }
 
 /** The child wants to hear what Dada ji said last. */
-export const hearDadaJi = (story: FreeTalk) => childSpeaks(story, [...last.map(({ voice }) => voice), narrated(NOW_YOU)])
+export const hearDadaJi = (story: FreeTalk) => childSpeaks(story, { again: last, nowYou: true })
 
-async function childSpeaks(story: FreeTalk, first: Voice[]): Promise<void> {
+type Before = {
+  /** What Dada ji said, once more. */
+  again?: Spoken[]
+  /** What stands on the card. */
+  card?: Words
+  nowYou?: boolean
+}
+
+async function childSpeaks(story: FreeTalk, { again = [], card, nowYou }: Before = {}): Promise<void> {
   stopCoach()
   const isOver = newRun()
   setTalk({ dadaJi: 'waiting' })
   useGame.setState({ mic: 'off', said: false, help: false })
-  await say(...first)
+  if (!(await sayAll(again, isOver))) return
+  useGame.setState({ aside: null })
+  if (card) await say(lineVoice(card))
+  if (isOver()) return
+  if (nowYou) await sayNowYou()
   if (isOver()) return
   const asked = last.map(({ words }) => words.en).join(' ').replace(/[“”]/g, '')
   const thought = thinkAhead(asked, turn)
@@ -65,15 +77,21 @@ async function childSpeaks(story: FreeTalk, first: Voice[]): Promise<void> {
   const { answers, helpline } = useGame.getState().talk
   const inTrouble = 'recorded' in answer && answer.recorded.includes('soundsHard')
   setTalk({ dadaJi: 'talking', answers: answers + 1, helpline: helpline || inTrouble })
-  for (const { words, voice } of last) {
-    useGame.setState({ aside: quoted(words) })
-    await say(voice)
-    if (isOver()) return
-  }
+  if (!(await sayAll(last, isOver))) return
   if (answer.believes) return believe()
   turn++
   useGame.setState({ aside: null })
-  return childSpeaks(story, [])
+  return childSpeaks(story)
+}
+
+/** Each voice comes with its own words on screen. Gives false if something newer has started. */
+async function sayAll(spoken: Spoken[], isOver: () => boolean) {
+  for (const { words, voice } of spoken) {
+    useGame.setState({ aside: quoted(words) })
+    await say(voice)
+    if (isOver()) return false
+  }
+  return true
 }
 
 const quoted = (words: Words): Words => ({
@@ -93,7 +111,7 @@ async function helpThem(story: FreeTalk, isOver: () => boolean) {
   if (isOver()) return
   setTalk({ hint: story.line })
   useGame.setState({ aside: null })
-  if (isFirst) return childSpeaks(story, [lineVoice(story.line), narrated(NOW_YOU)])
+  if (isFirst) return childSpeaks(story, { card: story.line, nowYou: true })
 
   useGame.setState({ mic: 'together' })
   await say(lineVoice(story.line))
