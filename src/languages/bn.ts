@@ -15,7 +15,7 @@ export const bn: Translations = {
 
   // scene 2
   'The boy was bored.': 'ছেলেটির একঘেয়ে লাগছিল।',
-  '“I will play a trick!”': '“চলো, একটা দুষ্টুমি করি!”',
+  '“I will play a trick!”': '“একটা দুষ্টুমি করা যাক!”',
   '“We are coming!”': '“আমরা আসছি!”',
   'There was no wolf. But someone heard him…': 'নেকড়ে ছিলই না। কিন্তু কেউ একজন শুনে ফেলল…',
   'Wolf! Wolf!': 'নেকড়ে! নেকড়ে!',

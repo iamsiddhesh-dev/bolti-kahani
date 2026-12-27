@@ -13,7 +13,7 @@ export const hi = {
 
   // scene 2
   'The boy was bored.': 'लड़का ऊब गया था।',
-  '“I will play a trick!”': '“चलो, एक शरारत करते हैं!”',
+  '“I will play a trick!”': '“मैं एक शरारत करता हूँ!”',
   '“We are coming!”': '“हम आ रहे हैं!”',
   'There was no wolf. But someone heard him…': 'भेड़िया था ही नहीं। पर किसी ने सुन लिया…',
   'Wolf! Wolf!': 'भेड़िया! भेड़िया!',

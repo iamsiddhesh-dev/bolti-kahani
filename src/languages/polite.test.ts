@@ -29,7 +29,10 @@ const DADA_JI: English[] = [
 const CHILD: English[] = ['Come here!', 'Help! Help!', 'Go away, wolf!']
 /** Here the Marathi word is “game”, and the Gujarati one is about the child, not to them. */
 const FINE: English[] = ['All day, only sheep. No friends. No games.', 'The child acts in a story and speaks whole sentences.']
-const isFine = (en: string) => en.startsWith('“') || [...DADA_JI, ...CHILD, ...FINE].includes(en as English)
+/** The boy thinks this, but it is the storyteller who says it. */
+const THOUGHT: English = '“I will play a trick!”'
+const isFine = (en: string) =>
+  (en.startsWith('“') && en !== THOUGHT) || [...DADA_JI, ...CHILD, ...FINE].includes(en as English)
 
 test.each(FAMILY)('the storyteller and the screens are polite in %s', (_, words, family) => {
   const names = new Set(family.split(' '))
