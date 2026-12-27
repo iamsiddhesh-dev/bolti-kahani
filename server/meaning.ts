@@ -8,8 +8,9 @@ type Explained = Exclude<Language, 'en' | 'hi'>
 const EXAMPLES = [
   'The wolf wants to eat your sheep!',
   'It is not a joke? What did you see?',
-  'You want me to come up the hill!',
+  'I must come up the hill!',
   'You like mangoes? I like tea!',
+  'You want my help?',
 ]
 
 type Home = {
@@ -34,8 +35,9 @@ export const HOMES: Record<Explained, Home> = {
     examples: [
       'लांडग्याला तुझ्या मेंढ्या खायच्या आहेत!',
       'ही गंमत नाही? तू काय पाहिलंस?',
-      'मी डोंगरावर यावं, असं तुला वाटतं!',
+      'मला डोंगरावर यायला हवं!',
       'तुला आंबे आवडतात? मला चहा आवडतो!',
+      'तुला माझी मदत हवी आहे?',
     ],
   },
   bn: {
@@ -47,8 +49,9 @@ export const HOMES: Record<Explained, Home> = {
     examples: [
       'নেকড়ে তোমার ভেড়া খেতে চায়!',
       'এটা ঠাট্টা নয়? তুমি কী দেখেছ?',
-      'তুমি চাও আমি পাহাড়ে আসি!',
+      'আমাকে পাহাড়ে আসতে হবে!',
       'তোমার আম ভালো লাগে? আমার চা ভালো লাগে!',
+      'তুমি আমার সাহায্য চাও?',
     ],
   },
   ta: {
@@ -60,8 +63,9 @@ export const HOMES: Record<Explained, Home> = {
     examples: [
       'ஓநாய் உன் ஆடுகளைச் சாப்பிட நினைக்கிறது!',
       'இது விளையாட்டு இல்லையா? நீ என்ன பார்த்தாய்?',
-      'நான் மலைக்கு வர வேண்டும் என்கிறாய்!',
+      'நான் மலைக்கு வர வேண்டும்!',
       'உனக்கு மாம்பழம் பிடிக்குமா? எனக்கு டீ பிடிக்கும்!',
+      'உனக்கு என் உதவி வேண்டுமா?',
     ],
   },
   gu: {
@@ -73,8 +77,9 @@ export const HOMES: Record<Explained, Home> = {
     examples: [
       'વરુ તારાં ઘેટાં ખાવા માગે છે!',
       'આ મજાક નથી? તેં શું જોયું?',
-      'તું ઇચ્છે છે કે હું ટેકરી પર આવું!',
+      'મારે ટેકરી પર આવવું પડશે!',
       'તને કેરી ગમે છે? મને ચા ગમે છે!',
+      'તને મારી મદદ જોઈએ છે?',
     ],
   },
   te: {
@@ -86,8 +91,9 @@ export const HOMES: Record<Explained, Home> = {
     examples: [
       'తోడేలు నీ గొర్రెలను తినాలనుకుంటోంది!',
       'ఇది తమాషా కాదా? నువ్వు ఏం చూశావు?',
-      'నేను కొండ మీదికి రావాలని నువ్వు అనుకుంటున్నావు!',
+      'నేను కొండ మీదికి రావాలి!',
       'నీకు మామిడిపండ్లు ఇష్టమా? నాకు టీ ఇష్టం!',
+      'నీకు నా సహాయం కావాలా?',
     ],
   },
   kn: {
@@ -99,8 +105,9 @@ export const HOMES: Record<Explained, Home> = {
     examples: [
       'ತೋಳ ನಿನ್ನ ಕುರಿಗಳನ್ನು ತಿನ್ನಲು ನೋಡುತ್ತಿದೆ!',
       'ಇದು ತಮಾಷೆ ಅಲ್ಲವಾ? ನೀನು ಏನು ನೋಡಿದೆ?',
-      'ನಾನು ಬೆಟ್ಟಕ್ಕೆ ಬರಬೇಕು ಅಂತ ನಿನಗೆ ಆಸೆ!',
+      'ನಾನು ಬೆಟ್ಟಕ್ಕೆ ಬರಬೇಕು!',
       'ನಿನಗೆ ಮಾವಿನಹಣ್ಣು ಇಷ್ಟವಾ? ನನಗೆ ಟೀ ಇಷ್ಟ!',
+      'ನಿನಗೆ ನನ್ನ ಸಹಾಯ ಬೇಕಾ?',
     ],
   },
   or: {
@@ -112,8 +119,9 @@ export const HOMES: Record<Explained, Home> = {
     examples: [
       'ଗଧିଆ ତୋ ମେଣ୍ଢାଙ୍କୁ ଖାଇବାକୁ ଚାହୁଁଛି!',
       'ଏହା ମଜା ନୁହେଁ? ତୁ କ’ଣ ଦେଖିଲୁ?',
-      'ତୁ ଚାହୁଁଛୁ, ମୁଁ ପାହାଡ଼କୁ ଆସେ!',
+      'ମୋତେ ପାହାଡ଼କୁ ଆସିବାକୁ ହେବ!',
       'ତୋତେ ଆମ୍ବ ଭଲ ଲାଗେ? ମୋତେ ଚା ଭଲ ଲାଗେ!',
+      'ତୁ ମୋ ସାହାଯ୍ୟ ଚାହୁଁଛୁ?',
     ],
   },
   pa: {
@@ -125,13 +133,17 @@ export const HOMES: Record<Explained, Home> = {
     examples: [
       'ਬਘਿਆੜ ਤੇਰੀਆਂ ਭੇਡਾਂ ਖਾਣਾ ਚਾਹੁੰਦਾ ਹੈ!',
       'ਇਹ ਮਜ਼ਾਕ ਨਹੀਂ? ਤੂੰ ਕੀ ਦੇਖਿਆ?',
-      'ਤੂੰ ਚਾਹੁੰਦਾ ਹੈਂ, ਮੈਂ ਪਹਾੜੀ ’ਤੇ ਆਵਾਂ!',
+      'ਮੈਨੂੰ ਪਹਾੜੀ ’ਤੇ ਆਉਣਾ ਚਾਹੀਦਾ ਹੈ!',
       'ਤੈਨੂੰ ਅੰਬ ਪਸੰਦ ਹਨ? ਮੈਨੂੰ ਚਾਹ ਪਸੰਦ ਹੈ!',
+      'ਤੈਨੂੰ ਮੇਰੀ ਮਦਦ ਚਾਹੀਦੀ ਹੈ?',
     ],
   },
 }
 
 export const isExplained = (language: Language): language is Explained => language in HOMES
+
+/** “You want me to save your sheep” was turned around in some languages: “I want you to save my sheep”. */
+const simply = (en: string) => en.replace(/\b(do )?you want me to\b/gi, 'I must')
 
 export function askForMeaning(en: string, language: Explained) {
   const { name, examples } = HOMES[language]
@@ -148,7 +160,7 @@ export function askForMeaning(en: string, language: Explained) {
         { role: 'user', content: example },
         { role: 'assistant', content: JSON.stringify({ meaning: examples[i] }) },
       ]),
-      { role: 'user', content: en },
+      { role: 'user', content: simply(en) },
     ],
     response_format: {
       type: 'json_schema',
