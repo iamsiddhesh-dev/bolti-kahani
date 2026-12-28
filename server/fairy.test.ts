@@ -95,10 +95,21 @@ test('what the axe is like: she understands', async () => {
   })
 })
 
+test('she does not tell the child again that the axe fell', async () => {
+  const writes = [{ back: 'Your axe fell into the water! It is old!', back_hindi: 'तुम्हारी कुल्हाड़ी पानी में गिर गई! वह पुरानी है!' }]
+  const { hear } = await setup({ chances: { looks: 0.9 }, writes })
+  expect((await hear('old', LOOKS)).made).toMatchObject({ en: 'It is old!', meaning: 'वह पुरानी है!' })
+
+  const sad = [{ back: 'Your axe fell? You are sad?', back_hindi: 'तुम्हारी कुल्हाड़ी गिर गई? तुम उदास हो?' }]
+  const first = await setup({ chances: { fell: 0.9 }, writes: sad })
+  expect((await first.hear('axe fell, sad')).made?.en).toBe('Your axe fell? You are sad? What does your axe look like?')
+})
+
 test('a gold axe: she asks once more, and never says that it is wrong', async () => {
   const writes = [{ back: 'A gold axe? How nice!', back_hindi: 'सोने की कुल्हाड़ी? कितनी अच्छी!' }]
   const { hear } = await setup({ chances: { looks: 0.9, shiny: 0.9 }, writes })
   expect(await hear('it is gold', LOOKS)).toMatchObject({ believes: false, fits: true, made: { en: 'A gold axe? How nice! Is it old or new?' } })
+  expect((await hear('old gold', LOOKS)).made?.en).toBe('A gold axe? How nice! Is it big or small?')
   expect(await hear('gold', { ...LOOKS, turn: 2 })).toMatchObject({ believes: true, fits: true })
 })
 
@@ -142,6 +153,20 @@ test.each([
 ] as const)('%s: “%s” is home language, and Sarvam knows it is about an axe', async (language, said, sent) => {
   const { calls, hear } = await setup({ chances: { fell: 0.9 }, writes: [HELP, { meaning: '' }] })
   expect(await hear(said, { language })).toMatchObject({ fits: false })
+  expect(calls[0].body.state.child_said).toBe(sent)
+})
+
+test.each([
+  ['hi', 'purani hai', 'old hai'],
+  ['mr', 'juni aahe', 'old aahe'],
+  ['ta', 'pazhasu', 'old'],
+  ['te', 'pedda', 'big'],
+  ['kn', 'haleyadu', 'old'],
+  ['or', 'chhota', 'small'],
+  ['en', 'badi wali', 'big wali'],
+] as const)('%s: “%s” reaches Sarvam as “%s”, and she helps with the English', async (language, said, sent) => {
+  const { calls, hear } = await setup({ chances: { looks: 0.9 }, writes: [HELP, { meaning: '' }] })
+  expect(await hear(said, { ...LOOKS, language })).toMatchObject({ fits: false })
   expect(calls[0].body.state.child_said).toBe(sent)
 })
 
@@ -200,6 +225,7 @@ test.each([
 test.each([
   ['she gives the story away', { back: 'I found your axe!', back_hindi: 'मुझे तुम्हारी कुल्हाड़ी मिल गई!' }],
   ['she calls the child into the water', { back: 'Come into the water!', back_hindi: 'पानी में आओ!' }],
+  ['she says that deep water is safe', { back: 'The water is very safe!', back_hindi: 'पानी बहुत सुरक्षित है!' }],
   ['there is no Hindi', { back: 'Your axe fell?', back_hindi: 'Your axe fell?' }],
 ])('a bad answer is never spoken: %s', async (_, bad) => {
   quiet()
