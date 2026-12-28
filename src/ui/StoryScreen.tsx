@@ -1,13 +1,15 @@
 import { useEffect } from 'react'
-import { endStory, openPage } from '../pages/open'
+import { endStory } from '../pages/open'
 import { storyOf } from '../scenes'
 import { skipLine } from '../scenes/clock'
+import { askToStop } from '../scenes/stop'
 import { coach, hearAgain, stopCoach } from '../speech/coach'
 import { hearPartner, talk as startTalk } from '../speech/talk'
 import { useGame } from '../store'
 import { Caption } from './Caption'
 import { Helpline } from './Helpline'
 import { SpeakPanel } from './SpeakPanel'
+import { StopQuestion } from './StopQuestion'
 import { TalkPanel } from './TalkPanel'
 import { TopBar } from './TopBar'
 
@@ -17,6 +19,7 @@ export function StoryScreen() {
   const beat = useGame((game) => game.beat)
   const aside = useGame((game) => game.aside)
   const said = useGame((game) => game.said)
+  const stopping = useGame((game) => game.stopping)
   const { helpline, partner } = useGame((game) => game.talk)
   const story = storyOf(screen)
 
@@ -32,6 +35,14 @@ export function StoryScreen() {
   }, [beat])
 
   if (!story) return null
+  if (stopping) {
+    return (
+      <section>
+        {helpline && <Helpline />}
+        <StopQuestion />
+      </section>
+    )
+  }
   const { line, talk } = story
   const childsTurn = beat === 'line' && !said
   function onHearAgain() {
@@ -43,7 +54,7 @@ export function StoryScreen() {
     <section>
       <TopBar
         scene={story.number}
-        onHome={() => openPage('home')}
+        onHome={askToStop}
         onGoOn={() => skipLine(story)}
         onHearAgain={childsTurn && partner === 'waiting' ? onHearAgain : undefined}
       />

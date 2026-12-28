@@ -25,6 +25,9 @@ let tries = 0
 /** What Dada ji or the fairy said last. The child answers it, and can hear it again. */
 let last: Spoken[] = []
 let asked = ''
+/** What starts again if the child stops the story here and then keeps playing. */
+let goOn: () => Promise<void> = async () => {}
+export const goOnTalking = () => void goOn()
 
 const setTalk = (talk: Partial<Talk>) => useGame.setState((game) => ({ talk: { ...game.talk, ...talk } }))
 
@@ -35,6 +38,7 @@ export async function talk(story: FreeTalk) {
   startPart(0)
   last = [ready(story.opening)]
   asked = englishOf(last)
+  goOn = () => hearPartner(story)
   const isOver = newRun()
   await voicesDone()
   if (!isOver()) await childSpeaks(story, { nowYou: true })
@@ -59,6 +63,7 @@ type Before = {
 
 async function childSpeaks(story: FreeTalk, { again = [], card, nowYou }: Before = {}): Promise<void> {
   stopCoach()
+  goOn = () => hearPartner(story)
   const isOver = newRun()
   setTalk({ partner: 'waiting' })
   useGame.setState({ mic: 'off', said: false, help: false })
@@ -75,7 +80,7 @@ async function childSpeaks(story: FreeTalk, { again = [], card, nowYou }: Before
   if (!said) {
     // The first help is for a child who already talks.
     tries = Math.max(tries + 1, 2)
-    return helpThem(story, isOver)
+    return helpThem(story)
   }
 
   setTalk({ partner: 'thinking', hint: null })
@@ -93,7 +98,14 @@ async function childSpeaks(story: FreeTalk, { again = [], card, nowYou }: Before
   asked = englishOf(last)
   const { answers, helpline } = useGame.getState().talk
   const inTrouble = 'recorded' in answer && answer.recorded.includes('soundsHard')
-  setTalk({ partner: 'talking', answers: answers + 1, helpline: helpline || inTrouble })
+  setTalk({ answers: answers + 1, helpline: helpline || inTrouble })
+  return partnerAnswers(story, answer)
+}
+
+async function partnerAnswers(story: FreeTalk, answer: Answer): Promise<void> {
+  goOn = () => partnerAnswers(story, answer)
+  const isOver = newRun()
+  setTalk({ partner: 'talking' })
   if (!(await sayAll(last, isOver))) return
   if (answer.believes) return finish()
   turn++
@@ -104,7 +116,7 @@ async function childSpeaks(story: FreeTalk, { again = [], card, nowYou }: Before
     return childSpeaks(story)
   }
   tries++
-  return helpThem(story, isOver, 'made' in answer ? answer.made.say : undefined)
+  return helpThem(story, 'made' in answer ? answer.made.say : undefined)
 }
 
 /** Each voice comes with its own words on screen. Gives false if something newer has started. */
@@ -130,12 +142,14 @@ const quoted = (words: Words): Words => ({
  * First Dada ji or the fairy has something they can say. `meant` is what the child just meant, in English, and it is said already.
  * Then the storyteller has something shorter. Then they say it together, and the story goes on.
  */
-async function helpThem(story: FreeTalk, isOver: () => boolean, meant?: string): Promise<void> {
+async function helpThem(story: FreeTalk, meant?: string): Promise<void> {
+  goOn = () => helpThem(story, meant)
+  const isOver = newRun()
   const now = story.parts[part]
   if (tries === 1) {
     if (!meant) {
       const idea = ready(now.idea)
-      last = [...last, idea]
+      if (last.every(({ words }) => words !== now.idea)) last = [...last, idea]
       if (!(await sayAll([idea], isOver))) return
     }
     setTalk({ hint: meant ? { voice: '', en: meant, meaning: '' } : now.ideaLine })
@@ -159,6 +173,7 @@ async function helpThem(story: FreeTalk, isOver: () => boolean, meant?: string):
   startPart(part + 1)
   last = [ready(next.ask)]
   asked = englishOf(last)
+  goOn = () => hearPartner(story)
   setTalk({ hint: null, partner: 'talking' })
   if (await sayAll(last, isOver)) return childSpeaks(story, { nowYou: true })
 }

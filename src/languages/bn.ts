@@ -87,6 +87,9 @@ export const bn: Translations = {
   'Well said!': 'শাবাশ!',
 
   // help in the story
+  'Do you want to stop the story?': 'আপনি কি গল্পটা থামাতে চান?',
+  'Keep playing': 'খেলতে থাকুন',
+  'Go home': 'হোমে যান',
   'Hear it again': 'আবার শুনুন',
   'Mic not working? Go on': 'মাইক কাজ করছে না? এগিয়ে যান',
   'Need help? You can call.': 'সাহায্য দরকার? ফোন করুন।',
@@ -119,7 +122,8 @@ export const bn: Translations = {
   day: 'দিন',
   days: 'দিন',
   'You spoke, and a flower opened!': 'আপনার গলার আওয়াজে একটা ফুল ফুটেছে!',
-  'See you tomorrow!': 'কাল আবার দেখা হবে!',
+  'See you in the next story!': 'পরের গল্পে আবার দেখা হবে!',
+  'Start again': 'শুরু থেকে খেলুন',
   'Play today, or your flowers will fall!': 'আজ খেলুন, না হলে ফুল ঝরে যাবে!',
   'Your flowers fell. Let’s grow new ones!': 'ফুলগুলো ঝরে গেছে। চলুন, নতুন ফুল ফোটাই!',
 

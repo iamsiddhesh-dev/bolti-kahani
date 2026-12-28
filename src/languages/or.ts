@@ -86,6 +86,9 @@ export const or: Translations = {
   'Well said!': 'ସାବାସ!',
 
   // help in the story
+  'Do you want to stop the story?': 'ଆପଣ ଗପଟି ବନ୍ଦ କରିବାକୁ ଚାହାଁନ୍ତି କି?',
+  'Keep playing': 'ଖେଳି ଚାଲନ୍ତୁ',
+  'Go home': 'ହୋମକୁ ଯାଆନ୍ତୁ',
   'Hear it again': 'ଆଉ ଥରେ ଶୁଣନ୍ତୁ',
   'Mic not working? Go on': 'ମାଇକ୍ କାମ କରୁନି? ଆଗକୁ ଯାଆନ୍ତୁ',
   'Need help? You can call.': 'ସାହାଯ୍ୟ ଦରକାର? ଫୋନ୍ କରନ୍ତୁ।',
@@ -118,7 +121,8 @@ export const or: Translations = {
   day: 'ଦିନ',
   days: 'ଦିନ',
   'You spoke, and a flower opened!': 'ଆପଣଙ୍କ ସ୍ୱରରେ ଗୋଟିଏ ଫୁଲ ଫୁଟିଲା!',
-  'See you tomorrow!': 'କାଲି ଦେଖା ହେବ!',
+  'See you in the next story!': 'ପରବର୍ତ୍ତୀ ଗପରେ ଦେଖା ହେବ!',
+  'Start again': 'ଆରମ୍ଭରୁ ଖେଳନ୍ତୁ',
   'Play today, or your flowers will fall!': 'ଆଜି ଖେଳନ୍ତୁ, ନହେଲେ ଫୁଲ ଝଡ଼ିଯିବ!',
   'Your flowers fell. Let’s grow new ones!': 'ଫୁଲ ଝଡ଼ିଗଲା। ଆସନ୍ତୁ, ନୂଆ ଫୁଲ ଫୁଟାଇବା!',
 

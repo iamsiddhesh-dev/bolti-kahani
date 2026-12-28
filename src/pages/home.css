@@ -117,17 +117,23 @@
   width: 52px;
   height: 60px;
 }
-/* Today's story is done, so playing again is the smaller thing. */
-.is-done .big-go {
-  scale: 0.74;
-  background: var(--lime);
-  color: var(--geru);
-  box-shadow:
-    0 5px 0 var(--geru),
-    0 12px 16px rgba(40, 10, 20, 0.3);
-}
-.is-done .big-name {
+.is-good-news .big-name {
   background: var(--leaf-dark);
+}
+/* They left the story in the middle. The small button plays it from the beginning. */
+.again {
+  position: absolute;
+  z-index: 2;
+  left: min(var(--left) + var(--size) * 0.23, 100vw - 114px);
+  top: calc(var(--top) + var(--size) * 0.72);
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 108px;
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.1;
+  animation: pop 0.35s 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) both;
 }
 
 /* its tail, with a flower for every day of the week */
@@ -244,6 +250,7 @@
 .bubble [lang='ta'] {
   font-size: 0.77em;
 }
+.again [lang='ta'],
 .nav [lang='ta'] {
   font-size: 0.8em;
 }
@@ -269,11 +276,13 @@
   font-size: 15px;
   line-height: 1.1;
 }
+.again .t,
 .nav .t {
   color: #fff4dd;
   -webkit-text-stroke: 0.26em var(--geru-dark);
   paint-order: stroke fill;
 }
+.again em,
 .nav em {
   width: 58px;
   height: 58px;
@@ -290,9 +299,17 @@
     translate 0.12s,
     box-shadow 0.12s;
 }
+.again:active em,
 .nav button:active em {
   translate: 0 3px;
   box-shadow: 0 1px 0 var(--geru);
+}
+
+/* The step back is smaller than the way on. */
+.again em {
+  width: 48px;
+  height: 48px;
+  font-size: 28px;
 }
 
 /* The story starts. The same time as KITE_LEAVES_MS in open.ts. */

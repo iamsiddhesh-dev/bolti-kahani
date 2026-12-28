@@ -1,30 +1,53 @@
 import { beforeEach, expect, test } from 'vitest'
-import { finishStory, useProgress } from './progress'
-import { firstScene, storyWith } from './scenes'
-import { storyFor } from './story'
+import { finishStory, forgetPlace, rememberPlace, useProgress } from './progress'
+import { firstScene, scenesOf, storyWith } from './scenes'
+import { sceneLeft, sceneToPlay, storyFor, type StoryId } from './story'
 
-beforeEach(() => useProgress.setState({ days: [], stories: {}, last: undefined, said: [] }))
-const storyOn = (day: string) => storyFor(useProgress.getState(), day)
+beforeEach(() => useProgress.setState({ days: [], stories: {}, last: undefined, left: undefined, said: [] }))
+const next = () => storyFor(useProgress.getState())
+const leftOn = (day: string) => sceneLeft(useProgress.getState(), day)
 
-test('the wolf comes first. The next day has the woodcutter, and then they take turns', () => {
-  expect(storyOn('2026-12-28')).toBe('wolf')
+test('the wolf comes first. After a story the other one is there at once, also on the same day', () => {
+  expect(next()).toBe('wolf')
+  expect(finishStory('wolf', '2026-12-28')).toBe(true)
+  expect(next()).toBe('woodcutter')
+  expect(finishStory('woodcutter', '2026-12-28')).toBe(false)
+  expect(next()).toBe('wolf')
   finishStory('wolf', '2026-12-28')
-  expect(storyOn('2026-12-28')).toBe('wolf') // again on the same day
-  expect(storyOn('2026-12-29')).toBe('woodcutter')
-  finishStory('woodcutter', '2026-12-29')
-  expect(storyOn('2026-12-29')).toBe('woodcutter')
-  expect(storyOn('2027-01-03')).toBe('wolf')
+  expect(next()).toBe('woodcutter')
+  expect(useProgress.getState().days).toEqual(['2026-12-28']) // one flower
+  expect(finishStory('woodcutter', '2026-12-29')).toBe(true)
 })
 
-test('the wolf stays until it is finished once', () => {
-  expect(storyOn('2026-12-28')).toBe('wolf')
-  expect(storyOn('2026-12-29')).toBe('wolf')
-})
-
-test('a child who played before there were two stories gets the woodcutter on the next day', () => {
+test('a child who played before there were two stories gets the woodcutter', () => {
   useProgress.setState({ days: ['2026-12-27'], stories: { wolf: 2 } })
-  expect(storyOn('2026-12-27')).toBe('wolf')
-  expect(storyOn('2026-12-28')).toBe('woodcutter')
+  expect(next()).toBe('woodcutter')
+})
+
+const PLACES = (['wolf', 'woodcutter'] as StoryId[]).flatMap((story) => scenesOf(story).map((scene) => ({ story, scene })))
+
+test.each(PLACES)('they leave $story in "$scene" and come back to the start of it, but not on a new day', ({ story, scene }) => {
+  if (story === 'woodcutter') finishStory('wolf', '2026-12-28')
+  rememberPlace(scene, '2026-12-28')
+  // The first scene is the beginning, so there is nothing to start again.
+  expect(leftOn('2026-12-28')).toBe(scene === firstScene(story) ? undefined : scene)
+  expect(leftOn('2026-12-29')).toBeUndefined()
+})
+
+test('the big button goes on where they left, until they start again or finish the story', () => {
+  rememberPlace('truth')
+  expect(sceneToPlay()).toBe('truth')
+  forgetPlace()
+  expect(sceneToPlay()).toBe('morning')
+  rememberPlace('doubt')
+  finishStory('wolf')
+  expect(sceneToPlay()).toBe('fell')
+  expect(useProgress.getState().left).toBeUndefined()
+})
+
+test('only the scene and the day are kept', () => {
+  rememberPlace('tell', '2026-12-28')
+  expect(useProgress.getState().left).toEqual({ screen: 'tell', day: '2026-12-28' })
 })
 
 test('each story has its own first scene', () => {

@@ -84,6 +84,9 @@ export const hi = {
   'Well said!': 'शाबाश!',
 
   // help in the story
+  'Do you want to stop the story?': 'क्या आप कहानी रोकना चाहते हैं?',
+  'Keep playing': 'खेलते रहिए',
+  'Go home': 'होम पर जाइए',
   'Hear it again': 'फिर से सुनिए',
   'Mic not working? Go on': 'माइक नहीं चल रहा? आगे बढ़िए',
   'Need help? You can call.': 'मदद चाहिए? फ़ोन कीजिए।',
@@ -116,7 +119,8 @@ export const hi = {
   day: 'दिन',
   days: 'दिन',
   'You spoke, and a flower opened!': 'आपकी आवाज़ से एक फूल खिल गया!',
-  'See you tomorrow!': 'कल मिलते हैं!',
+  'See you in the next story!': 'अगली कहानी में मिलते हैं!',
+  'Start again': 'शुरू से खेलिए',
   'Play today, or your flowers will fall!': 'आज खेलिए, नहीं तो फूल गिर जाएँगे!',
   'Your flowers fell. Let’s grow new ones!': 'फूल गिर गए। चलिए, नए खिलाते हैं!',
 

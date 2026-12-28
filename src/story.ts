@@ -2,6 +2,7 @@ import type { English } from './languages'
 import wolf from './pages/pictures/wolf-story.webp'
 import woodcutter from './pages/pictures/woodcutter-story.webp'
 import { dayName, useProgress } from './progress'
+import { firstScene, storyWith } from './scenes'
 
 export type StoryId = 'wolf' | 'woodcutter'
 
@@ -11,17 +12,20 @@ export const STORIES: Record<StoryId, { en: English; picture: string }> = {
   woodcutter: { en: 'The Honest Woodcutter', picture: woodcutter },
 }
 
-type Played = Pick<ReturnType<typeof useProgress.getState>, 'days' | 'stories' | 'last'>
+type Played = Pick<ReturnType<typeof useProgress.getState>, 'stories' | 'last' | 'left'>
 
-/**
- * The child never has to choose. The wolf comes first, until it is finished once. Then the stories take turns:
- * a new day has the one they did not play last, and the same day has the same one again.
- */
-export function storyFor({ days, stories, last }: Played, today = dayName()): StoryId {
+/** The child never has to choose. The wolf comes first, until it is finished once. Then the stories take turns, also on the same day. */
+export function storyFor({ stories, last }: Pick<Played, 'stories' | 'last'>): StoryId {
   if (!stories.wolf) return 'wolf'
-  // Someone who played before there was a second story has no `last`. It was the wolf.
-  const { story, day } = last ?? { story: 'wolf', day: days.at(-1) }
-  if (day === today) return story
-  return story === 'wolf' ? 'woodcutter' : 'wolf'
+  return last?.story === 'woodcutter' ? 'wolf' : 'woodcutter'
 }
-export const todaysStory = () => storyFor(useProgress.getState())
+
+/** The scene they left today. A new day starts the story from the beginning. */
+export function sceneLeft({ left, ...played }: Played, today = dayName()) {
+  const story = storyFor(played)
+  const isHere = left?.day === today && storyWith(left.screen) === story && left.screen !== firstScene(story)
+  return isHere ? left.screen : undefined
+}
+
+/** Where the big button leads. */
+export const sceneToPlay = (played: Played = useProgress.getState()) => sceneLeft(played) ?? firstScene(storyFor(played))

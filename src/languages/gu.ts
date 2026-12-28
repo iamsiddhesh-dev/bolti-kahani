@@ -86,6 +86,9 @@ export const gu: Translations = {
   'Well said!': 'શાબાશ!',
 
   // help in the story
+  'Do you want to stop the story?': 'શું તમારે વાર્તા અટકાવવી છે?',
+  'Keep playing': 'રમતા રહો',
+  'Go home': 'હોમ પર જાઓ',
   'Hear it again': 'ફરીથી સાંભળો',
   'Mic not working? Go on': 'માઇક ચાલતું નથી? આગળ વધો',
   'Need help? You can call.': 'મદદ જોઈએ છે? ફોન કરો.',
@@ -118,7 +121,8 @@ export const gu: Translations = {
   day: 'દિવસ',
   days: 'દિવસ',
   'You spoke, and a flower opened!': 'તમારા અવાજથી એક ફૂલ ખીલ્યું!',
-  'See you tomorrow!': 'કાલે મળીએ!',
+  'See you in the next story!': 'હવે પછીની વાર્તામાં મળીએ!',
+  'Start again': 'શરૂઆતથી રમો',
   'Play today, or your flowers will fall!': 'આજે રમો, નહીં તો ફૂલ ખરી જશે!',
   'Your flowers fell. Let’s grow new ones!': 'ફૂલ ખરી ગયાં. ચાલો, નવાં ખીલવીએ!',
 

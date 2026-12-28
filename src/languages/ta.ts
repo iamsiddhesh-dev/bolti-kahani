@@ -91,6 +91,9 @@ export const ta: Translations = {
   'Well said!': 'சபாஷ்!',
 
   // help in the story
+  'Do you want to stop the story?': 'கதையை நிறுத்த வேண்டுமா?',
+  'Keep playing': 'தொடர்ந்து விளையாடுங்கள்',
+  'Go home': 'முகப்புக்குச் செல்லுங்கள்',
   'Hear it again': 'மறுபடியும் கேளுங்கள்',
   'Mic not working? Go on': 'மைக் வேலை செய்யவில்லையா? கதையைத் தொடருங்கள்',
   'Need help? You can call.': 'உதவி வேண்டுமா? ஃபோன் செய்யுங்கள்.',
@@ -123,7 +126,8 @@ export const ta: Translations = {
   day: 'நாள்',
   days: 'நாட்கள்',
   'You spoke, and a flower opened!': 'உங்கள் குரலால் ஒரு பூ மலர்ந்தது!',
-  'See you tomorrow!': 'நாளை பார்க்கலாம்!',
+  'See you in the next story!': 'அடுத்த கதையில் பார்க்கலாம்!',
+  'Start again': 'முதலிலிருந்து',
   'Play today, or your flowers will fall!': 'இன்று விளையாடுங்கள், இல்லையென்றால் பூக்கள் உதிர்ந்துவிடும்!',
   'Your flowers fell. Let’s grow new ones!': 'பூக்கள் உதிர்ந்துவிட்டன. வாருங்கள், புதிய பூக்களை மலரவைக்கலாம்!',
 

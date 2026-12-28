@@ -1,0 +1,137 @@
+.stop {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: end center; /* the people of the story stay in view */
+  padding: 60px var(--edge) calc(var(--foot) + 24px);
+  background: rgba(42, 29, 58, 0.5);
+  pointer-events: auto;
+  animation: fade-in 0.2s;
+}
+.stop .panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  width: 100%;
+  max-width: 400px;
+  padding: 30px 22px 24px;
+  text-align: center;
+}
+.stop p {
+  padding: 0 14px;
+  font-size: 27px;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.stop p [lang]:not([lang='en']) {
+  line-height: 1.35;
+}
+.stop .play.main {
+  min-height: 104px;
+  font-size: 66px;
+}
+.go-home {
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 64px;
+  padding: 6px 26px 4px 20px;
+  border-radius: 20px;
+  background: var(--lime);
+  color: var(--geru);
+  font-size: 42px;
+  box-shadow:
+    inset 0 0 0 2.5px var(--geru),
+    0 4px 0 var(--geru);
+}
+.go-home:active {
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 0 0 2.5px var(--geru),
+    0 1px 0 var(--geru);
+}
+.go-home svg,
+.stop .play svg {
+  flex: none;
+}
+.go-home .t {
+  font-size: 20px;
+  line-height: 1.2;
+}
+/* The phone numbers stay over it. */
+.helpline:has(~ .stop) {
+  z-index: 5;
+}
+/* small tall phones, the size most cheap phones show */
+@media (max-aspect-ratio: 1/1) and (max-height: 740px) {
+  .stop {
+    padding-bottom: calc(var(--foot) + 4px);
+  }
+  .stop .panel {
+    gap: 14px;
+    padding: 22px 16px 18px;
+  }
+  .stop p {
+    font-size: 23px;
+  }
+  .stop .play.main {
+    min-height: 88px;
+    padding-inline: 14px;
+    font-size: 54px;
+  }
+  .stop .play.main .t {
+    font-size: 23px;
+  }
+  .stop .play.main .t[lang='ta'] {
+    font-size: 17px;
+  }
+  .stop p :is([lang='ta'], [lang='te']) {
+    font-size: 0.85em;
+  }
+  .go-home {
+    min-height: 56px;
+    font-size: 36px;
+  }
+}
+/* phones held sideways */
+@media (max-height: 460px) and (min-aspect-ratio: 1/1) {
+  .stop {
+    padding-block: 8px calc(var(--foot) + 4px);
+  }
+  .stop .panel {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 14px 18px;
+    max-width: 600px;
+    padding: 20px 26px 20px;
+  }
+  .stop p {
+    grid-column: 1 / -1;
+    font-size: 24px;
+  }
+  .stop .play.main {
+    min-height: 80px;
+    padding-inline: 14px;
+    font-size: 54px;
+  }
+  .stop .play.main .t {
+    font-size: 22px;
+  }
+  .go-home {
+    width: 100%;
+    justify-content: center;
+    padding-inline: 10px;
+    font-size: 36px;
+  }
+  .go-home .t {
+    font-size: 18px;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}

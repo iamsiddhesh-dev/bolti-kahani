@@ -34,7 +34,8 @@ function paceOf({ hurries, times }: Story, dt: number) {
 
 /** Moves the clock and plays what happens on the way. A finished scene leads into the next one. */
 export function advanceClock(story: Story, dt: number) {
-  const { mic, said, beat: lastBeat, screen } = useGame.getState()
+  const { mic, said, beat: lastBeat, screen, stopping } = useGame.getState()
+  if (stopping) return
   const before = clock.t
   clock.t = nextTime(before, dt * paceOf(story, dt), story.times, mic, said)
   // Some voices are longer than the time they have. The next part waits for them.
@@ -54,7 +55,7 @@ export function startScene(screen: Screen) {
   // The phone numbers stay until the story is over, so a grown-up has time to see them.
   const { screen: last, talk } = useGame.getState()
   const helpline = talk.helpline && storyWith(last) === storyWith(screen)
-  useGame.setState({ screen, beat, mic: 'off', lit: [], said: false, talk: { ...NO_TALK, helpline }, help: false })
+  useGame.setState({ screen, beat, mic: 'off', lit: [], said: false, talk: { ...NO_TALK, helpline }, help: false, stopping: false })
 }
 
 /** For a child whose mic doesn't work. */

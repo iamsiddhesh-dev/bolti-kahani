@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { LANGUAGES, type Language } from './languages'
+import type { Screen } from './scenes'
 import type { StoryId } from './story'
 
 /** We tell the story, in the voice the child likes. Both speak every language. */
@@ -18,6 +19,8 @@ type Progress = {
   stories: Partial<Record<StoryId, number>>
   /** The story they finished last, and the day. */
   last?: { story: StoryId; day: string }
+  /** The scene they left before the end, and the day. */
+  left?: { screen: Screen; day: string }
   /** Lines from the stories that were heard right. Never anything from the free talk. */
   said: string[]
 }
@@ -78,9 +81,14 @@ export function finishStory(id: StoryId, today = dayName()) {
     days: isNew ? [...days, today].sort() : days,
     stories: { ...stories, [id]: (stories[id] ?? 0) + 1 },
     last: { story: id, day: today },
+    left: undefined,
   })
   return isNew
 }
+
+/** They went home before the end. */
+export const rememberPlace = (screen: Screen, today = dayName()) => useProgress.setState({ left: { screen, day: today } })
+export const forgetPlace = () => useProgress.setState({ left: undefined })
 
 export function rememberSaid(line: string) {
   const { said } = useProgress.getState()
