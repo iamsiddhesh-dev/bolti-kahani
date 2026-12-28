@@ -17,29 +17,39 @@
 @import '@fontsource/baloo-paaji-2/gurmukhi-600.css';
 @import '@fontsource/baloo-paaji-2/gurmukhi-800.css';
 
+/* The one small set of parts that every screen is made of: five sizes of letters, one paper, one mic. */
 /* Colours from painted village walls and marigold strings: lime wash, geru red, marigold, indigo. */
 :root {
   --lime: #fff4dd;
-  --lime2: #f6e2bb;
+  --lime-dark: #f6e2bb;
   --geru: #7d2a1f;
   --geru-dark: #571a17;
   --ink: #3b1720;
-  --soft: #8a5a4c;
+  --soft: #7a4a3d;
   --marigold: #ffa01f;
-  --marigold-deep: #e06a10;
+  --marigold-edge: #b8480b;
+  --said: #c2540a;
   --leaf: #2f8f4e;
   --leaf-dark: #1d6a38;
   --indigo: #2f3f7a;
   --night: #2a1d3a;
-  --petal-outer: #f07f13;
-  --petal-middle: #ffa01f;
-  --petal-inner: #ffc341;
-  --edge: max(14px, env(safe-area-inset-left));
-  --foot: max(14px, env(safe-area-inset-bottom));
   --bamboo: linear-gradient(#e9c67a, #c9973f 55%, #9c6d2a);
+  --small: 15px;
+  --text: 18px;
+  --title: 22px;
+  --line: 34px;
+  --big: 44px;
+  --mic: 132px;
+  --spring: cubic-bezier(0.2, 1.35, 0.4, 1);
+  --soft-in: cubic-bezier(0.2, 0.9, 0.3, 1);
+  --away: cubic-bezier(0.6, 0, 0.9, 0.4);
+  --side: max(14px, env(safe-area-inset-left), env(safe-area-inset-right));
+  --head: max(12px, env(safe-area-inset-top));
+  --foot: max(14px, env(safe-area-inset-bottom));
 }
 * {
   box-sizing: border-box;
+  min-width: 0;
   -webkit-tap-highlight-color: transparent;
 }
 html,
@@ -52,17 +62,14 @@ body,
   background: var(--night);
 }
 body {
-  font:
-    600 17px/1.25 'Baloo 2',
-    system-ui,
-    sans-serif;
+  font: 600 var(--text) / 1.25 'Baloo 2', system-ui, sans-serif;
   color: var(--ink);
   user-select: none;
   -webkit-user-select: none;
 }
 /* One family for all scripts. Our letters have marks above and below, so the lines need more room. */
 [lang]:not(html, [lang='en']) {
-  line-height: 1.4;
+  line-height: 1.35;
 }
 [lang='bn'] {
   font-family: 'Baloo Da 2', 'Baloo 2', sans-serif;
@@ -96,32 +103,44 @@ button {
 }
 button:focus-visible {
   outline: 4px solid #fff;
-  outline-offset: 3px;
-  box-shadow: 0 0 0 8px var(--indigo);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 7px var(--indigo);
 }
 p,
-h1 {
+h1,
+h2,
+ol,
+ul {
   margin: 0;
-}
-i {
-  font-style: normal;
+  padding: 0;
+  list-style: none;
 }
 b {
   font-weight: 800;
 }
+i,
+em {
+  font-style: normal;
+}
+/* The size of the screen is asked from here, because a phone hides its address bar. */
 .game {
   position: relative;
+  container: game / size;
 }
-.game > .view {
-  position: absolute;
-  inset: 0;
-}
+.village,
+.view,
 section {
   position: absolute;
   inset: 0;
+}
+.village {
+  will-change: transform;
+}
+.game > section {
+  z-index: 1;
   pointer-events: none;
 }
-section button {
+section :is(button, .page-body) {
   pointer-events: auto;
 }
 .view::after {
@@ -131,587 +150,406 @@ section button {
   pointer-events: none;
   background: radial-gradient(120% 95% at 50% 42%, transparent 62%, rgba(52, 16, 40, 0.34));
 }
-
-/* top bar */
-.top {
-  position: absolute;
-  top: max(12px, env(safe-area-inset-top));
-  left: var(--edge);
-  right: var(--edge);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  z-index: 3;
-}
-.round {
-  width: 54px;
-  height: 54px;
-  border-radius: 50%;
-  background: var(--lime);
-  color: var(--geru);
-  font-size: 28px;
+/* petals and flowers that fly over everything */
+.flying {
+  position: fixed;
+  z-index: 50;
+  width: 0;
+  height: 0;
   display: grid;
   place-items: center;
-  box-shadow:
-    0 4px 0 var(--geru),
-    0 9px 16px rgba(40, 10, 20, 0.28);
-  transition:
-    transform 0.12s,
-    box-shadow 0.12s;
+  pointer-events: none;
 }
+.flying svg {
+  flex: none;
+}
+
+/* a round button: a page, or a way out */
+.round {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 27px;
+  color: var(--geru);
+  background: var(--lime);
+  box-shadow: 0 4px 0 var(--geru), 0 8px 14px rgba(40, 10, 20, 0.25);
+  transition: translate 0.12s, box-shadow 0.12s;
+}
+button:active > .round,
 .round:active {
-  transform: translateY(3px);
+  translate: 0 3px;
   box-shadow: 0 1px 0 var(--geru);
 }
-.garland {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  position: relative;
-  padding: 0 4px;
-}
-.garland::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  height: 3px;
-  margin-top: -1.5px;
-  background: var(--geru-dark);
-  opacity: 0.75;
-  border-radius: 2px;
-}
-.garland i {
-  position: relative;
-  width: 17px;
-  height: 17px;
-  border-radius: 50%;
-  background: var(--lime);
-  border: 3px solid var(--geru);
-}
-.garland .past,
-.garland .now {
-  border: 0;
-  background: repeating-conic-gradient(var(--marigold-deep) 0 15deg, var(--marigold) 15deg 30deg);
-  width: 21px;
-  height: 21px;
-}
-.garland .now {
-  width: 32px;
-  height: 32px;
-  box-shadow: 0 0 0 4px rgba(255, 244, 221, 0.95);
-  animation: bob 1.8s ease-in-out infinite;
-}
-.help-menu {
-  position: absolute;
-  right: 0;
-  top: 68px;
-  width: min(330px, calc(100vw - 28px));
-  background: var(--lime);
-  border-radius: 22px;
-  padding: 8px;
-  box-shadow:
-    0 6px 0 var(--geru),
-    0 18px 40px rgba(40, 10, 20, 0.4);
-  animation: pop 0.22s cubic-bezier(0.2, 1.4, 0.4, 1);
-  transform-origin: 90% 0;
-}
-.help-menu button {
-  display: flex;
-  gap: 13px;
-  align-items: center;
-  width: 100%;
-  padding: 10px 12px;
-  text-align: left;
-  border-radius: 15px;
+.round b {
   font-size: 26px;
-  color: var(--geru);
+  line-height: 1.1;
 }
-.help-menu button + button {
-  border-top: 2px solid var(--lime2);
-  border-radius: 0;
-}
-.help-menu button:hover {
-  background: var(--lime2);
-}
-.help-menu em {
-  font-style: normal;
-  font-weight: 800;
-  width: 26px;
-  text-align: center;
-}
-.help-menu .t {
-  font-size: 17px;
-  line-height: 1.2;
-  color: var(--ink);
-}
-
-/* story caption */
-.caption {
-  position: absolute;
-  left: 50%;
-  bottom: calc(var(--foot) + 12px);
-  transform: translateX(-50%);
-  width: min(680px, calc(100vw - 28px));
-  text-align: center;
-  color: #fff;
-  padding: 14px 22px 13px;
-  border-radius: 20px;
-  background: rgba(58, 20, 38, 0.82);
-  animation: rise 0.5s cubic-bezier(0.2, 0.9, 0.3, 1);
-}
-.caption p {
-  font-size: clamp(19px, 2.4vw, 26px);
-  font-weight: 800;
-  text-wrap: balance;
-}
-.caption p + p {
-  font-size: clamp(15px, 1.7vw, 18px);
-  font-weight: 600;
-  color: #ffd99a;
-  margin-top: 2px;
-}
-
-/* the line to say */
-.say {
-  position: absolute;
-  left: 50%;
-  bottom: calc(var(--foot) + 6px);
-  transform: translateX(-50%);
+/* the main button: the one thing to do */
+.main {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 6px;
-  width: min(880px, calc(100vw - 28px));
-}
-.card {
-  position: relative;
-  flex: 1;
-  background: var(--lime);
-  border-radius: 26px;
-  padding: 14px 74px 12px 30px;
-  box-shadow:
-    0 7px 0 var(--geru),
-    0 20px 36px rgba(40, 10, 20, 0.34);
-  transition:
-    transform 0.25s cubic-bezier(0.2, 1.6, 0.4, 1),
-    background 0.2s;
-}
-.card::before {
-  content: '';
-  position: absolute;
-  left: 20px;
-  right: 20px;
-  top: -9px;
-  height: 10px;
-  background:
-    linear-gradient(135deg, var(--geru) 50%, transparent 50.5%) 0 0/14px 10px,
-    linear-gradient(225deg, var(--geru) 50%, transparent 50.5%) 0 0/14px 10px;
-  transform: scaleY(-1);
-}
-.meaning {
-  font-size: clamp(17px, 2.2vw, 22px);
-  color: var(--soft);
-}
-.hear {
-  position: absolute;
-  right: 14px;
-  top: 50%;
-  margin-top: -24px;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-size: 25px;
-  color: var(--geru);
-  background: var(--lime2);
-}
-.line {
-  font-weight: 800;
-  font-size: clamp(42px, 7.2vw, 74px);
-  line-height: 0.98;
-  letter-spacing: -0.01em;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 0.28em;
-}
-/* a whole sentence of the child's own */
-.line.is-long {
-  display: block;
-  font-size: clamp(28px, 4.4vw, 46px);
-  line-height: 1.06;
-  white-space: normal;
-  text-wrap: balance;
-}
-.line span {
-  transition:
-    color 0.12s,
-    opacity 0.25s;
-}
-.line .lit {
-  color: var(--marigold-deep);
-  animation: hop 0.42s cubic-bezier(0.2, 1.7, 0.4, 1);
-}
-.is-off .line,
-.is-next .line,
-.is-ready .line {
-  opacity: 0.38;
-}
-.is-ready .card {
-  transform: scale(0.965);
-  background: #f0e3d0;
-}
-.is-speak .card {
-  transform: scale(1.015);
-}
-.is-done .line span {
-  color: var(--leaf);
-}
-
-/* the free talk: only the flower, in the middle */
-.is-free {
   justify-content: center;
-}
-.is-free .mic {
-  width: 250px;
-}
-.is-free .hear {
-  top: 40%;
-  right: calc(50% - 128px);
-  box-shadow: 0 3px 0 var(--geru);
-}
-
-/* phone numbers for a child in real trouble */
-.helpline {
-  position: absolute;
-  left: 50%;
-  top: 86px; /* under the garland, where no words of his or theirs can cover it */
-  transform: translateX(-50%);
-  display: flex;
-  gap: 6px 22px;
-  align-items: baseline;
-  padding: 9px 20px 7px;
-  border-radius: 16px;
-  background: var(--lime);
-  font-size: 15px;
-  line-height: 1.25;
-  width: max-content;
-  max-width: calc(100vw - 28px);
-  box-shadow: 0 6px 18px rgba(40, 10, 20, 0.25);
-  animation: rise 0.6s ease-out;
-}
-.helpline p {
-  display: flex;
-  gap: 8px;
-  align-items: baseline;
-}
-.helpline strong {
-  font-size: 21px;
-  color: var(--geru);
-}
-
-/* mic flower */
-.mic {
-  flex: none;
-  width: 212px;
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-  text-align: center;
-}
-.marigold {
-  overflow: visible;
-  transition:
-    transform 0.3s cubic-bezier(0.2, 1.7, 0.4, 1),
-    filter 0.3s;
-  filter: drop-shadow(0 7px 8px rgba(40, 10, 20, 0.36));
-}
-.marigold .core {
-  fill: var(--geru);
-  transition: fill 0.2s;
-}
-.marigold .halo {
-  fill: none;
-  opacity: 0;
-}
-.marigold .count {
-  fill: none;
-  opacity: 0;
-}
-.is-ready .marigold {
-  --petal-outer: #6b74a8;
-  --petal-middle: #8189b8;
-  --petal-inner: #9ba1c9;
-  transform: scale(0.86);
-}
-.is-ready .core {
-  fill: var(--indigo);
-}
-.is-ready .count {
-  opacity: 1;
-  stroke: #fff;
-  stroke-width: 6;
-  stroke-linecap: round;
-  stroke-dasharray: 1;
-  transform: rotate(-90deg);
-  animation: fill 0.65s linear both;
-}
-.is-off .marigold,
-.is-next .marigold {
-  --petal-outer: #a8909a;
-  --petal-middle: #bda6ac;
-  --petal-inner: #cfbabd;
-  transform: scale(0.8);
-}
-.is-off .core,
-.is-next .core {
-  fill: #7a5a66;
-}
-.is-speak .marigold {
-  transform: scale(1.12);
-}
-.is-speak .core {
-  fill: var(--leaf);
-}
-.is-speak .halo {
-  stroke: #8dff9f;
-  stroke-width: 5;
-  animation: halo 1.25s ease-out infinite;
-}
-.is-speak .halo.two {
-  animation-delay: 0.62s;
-}
-.is-hearing .marigold {
-  transform: scale(1.06);
-}
-.is-hearing .core {
-  fill: var(--marigold-deep);
-}
-.is-missed .marigold {
-  --petal-outer: #7f9ac0;
-  --petal-middle: #9db3d2;
-  --petal-inner: #b9c9e0;
-  animation: shake 0.5s;
-}
-.is-missed .core {
-  fill: var(--indigo);
-}
-.is-done .core {
-  fill: var(--leaf);
-}
-.is-done .marigold {
-  animation: hop 0.5s cubic-bezier(0.2, 1.7, 0.4, 1);
-}
-.mic-text {
-  display: grid;
-  background: var(--night);
-  color: #fff;
-  border-radius: 15px;
-  padding: 5px 15px 4px;
-  margin-top: 3px;
-  animation: pop 0.22s cubic-bezier(0.2, 1.5, 0.4, 1);
-  text-wrap: balance;
-}
-.mic-text b {
-  font-size: 18px;
-  line-height: 1.15;
-}
-.is-speak .mic-text {
-  background: var(--leaf-dark);
-}
-.is-next .mic-text b,
-.is-speak .mic-text b {
-  font-size: 22px;
-}
-.is-missed .mic-text {
-  background: var(--indigo);
-}
-.is-done .mic-text {
-  background: var(--leaf-dark);
-}
-
-/* the main button of a page. More in pages.css */
-.play {
-  display: inline-grid;
-  justify-items: center;
-  align-content: center;
-  padding: 11px 44px 9px;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  padding: 8px 20px 6px;
   border-radius: 26px;
   background: var(--marigold);
   color: var(--geru-dark);
-  box-shadow:
-    0 7px 0 #b8480b,
-    0 18px 30px rgba(50, 10, 20, 0.4);
-  transition:
-    transform 0.12s,
-    box-shadow 0.12s;
-}
-.play b {
+  font-size: var(--title);
+  line-height: 1.15;
+  text-align: center;
   text-wrap: balance;
-  font-size: clamp(25px, 3.6vmin, 34px);
-  line-height: 1.12;
+  box-shadow: 0 6px 0 var(--marigold-edge), 0 14px 22px rgba(50, 10, 20, 0.3);
+  transition: translate 0.12s, box-shadow 0.12s;
 }
-.play:active {
-  transform: translateY(5px);
-  box-shadow: 0 2px 0 #b8480b;
+.main:active {
+  translate: 0 4px;
+  box-shadow: 0 2px 0 var(--marigold-edge);
 }
-.play:disabled {
+.main:disabled {
   filter: grayscale(0.7);
 }
+.main svg {
+  flex: none;
+  font-size: 34px;
+}
+/* the other way, next to it */
+.second {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 6px 22px 4px;
+  border-radius: 26px;
+  color: var(--geru);
+  font-size: var(--text);
+  box-shadow: inset 0 0 0 2.5px var(--geru);
+}
+.second svg {
+  flex: none;
+  font-size: 28px;
+}
+/* a line of a sheet that can be tapped */
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 6px 2px;
+  text-align: left;
+  line-height: 1.2;
+}
+.row + .row {
+  border-top: 2px solid var(--lime-dark);
+}
+.row em {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  color: var(--geru);
+  background: var(--lime-dark);
+}
 
-/* tall phones */
-@media (max-aspect-ratio: 1/1) {
-  .say {
-    flex-direction: column;
-    gap: 14px;
-  }
-  .card {
-    width: 100%;
-    text-align: center;
-    padding: 14px 60px 12px;
-  }
-  .line {
-    justify-content: center;
-    font-size: clamp(44px, 14.5vw, 80px);
-  }
-  .mic {
-    width: 100%;
-  }
-  .helpline {
-    display: grid;
-  }
-  .is-free .hear {
-    top: 34%;
-  }
-  .garland {
-    gap: 5px;
-  }
-  .garland i {
-    width: 13px;
-    height: 13px;
+/* A sheet of kite paper with coloured corners, on a bamboo stick. All words stand on one. */
+.paper {
+  --corner: 20px;
+  position: relative;
+  border: 3px solid var(--geru-dark);
+  border-radius: 8px;
+  padding: 18px 18px 14px;
+  background: linear-gradient(135deg, #e2407c 49%, transparent 50%) 0 0 / var(--corner) var(--corner) no-repeat, linear-gradient(225deg, #1ba39c 49%, transparent 50%) 100% 0 / var(--corner) var(--corner) no-repeat, linear-gradient(45deg, #f7cf2e 49%, transparent 50%) 0 100% / var(--corner) var(--corner) no-repeat, linear-gradient(315deg, #d93a2b 49%, transparent 50%) 100% 100% / var(--corner) var(--corner) no-repeat, linear-gradient(112deg, #fffaf0 50%, #fff1d8 50.15%);
+  box-shadow: 0 12px 22px rgba(40, 10, 20, 0.28);
+}
+.paper::before {
+  content: '';
+  position: absolute;
+  left: -9px;
+  right: -9px;
+  top: -9px;
+  height: 11px;
+  border-radius: 9px;
+  background: var(--bamboo);
+  box-shadow: 0 2px 3px rgba(40, 10, 20, 0.3);
+}
+.paper h2 {
+  margin-bottom: 10px;
+  font-size: var(--title);
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--geru);
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* the name of the game */
+.logo {
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #ffc53d;
+  -webkit-text-stroke: 0.14em var(--geru-dark);
+  paint-order: stroke fill;
+}
+
+/* buds on a string that open into marigolds */
+.garland {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+  width: max-content;
+  height: 44px;
+  padding: 0 10px;
+}
+.garland > svg {
+  position: absolute;
+  left: -10px;
+  top: 5px;
+  width: calc(100% + 20px);
+  height: 22px;
+  overflow: visible;
+}
+.garland i {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  font-size: 22px;
+}
+.garland .is-open {
+  font-size: 28px;
+  animation: bloom 0.7s var(--spring);
+}
+.garland .is-next {
+  font-size: 28px;
+  animation: bob 2.4s ease-in-out infinite;
+}
+
+/* the mic */
+.mic {
+  --outer: #cdb39b;
+  --middle: #dbc6b0;
+  --inner: #e8d9c6;
+  --core: #8a6a58;
+  display: grid;
+  place-items: center;
+  width: 104px;
+  height: 104px;
+}
+.mic svg {
+  grid-area: 1 / 1;
+  width: var(--mic);
+  height: var(--mic);
+  margin: -14px;
+  overflow: visible;
+}
+.mic path {
+  transition: fill 0.3s;
+}
+.mic-core {
+  fill: var(--core);
+  transition: fill 0.3s;
+}
+.mic-sign,
+.mic-tick {
+  transition: scale 0.35s var(--spring), opacity 0.2s;
+}
+.mic-tick,
+.mic.is-done .mic-sign {
+  scale: 0.2;
+  opacity: 0;
+}
+.mic.is-done .mic-tick {
+  scale: 1;
+  opacity: 1;
+}
+.mic:is(.is-speak, .is-hearing, .is-together, .is-done) {
+  --outer: #f07f13;
+  --middle: #ffa01f;
+  --inner: #ffc341;
+  --core: var(--geru);
+}
+.mic:is(.is-speak, .is-done) {
+  --core: var(--leaf);
+}
+.mic.is-hearing {
+  --core: #e06a10;
+}
+.mic.is-missed {
+  --outer: #7f9ac0;
+  --middle: #9db3d2;
+  --inner: #b9c9e0;
+  --core: var(--indigo);
+}
+/* The ring opens petal by petal, breathes while it waits, and then moves with the voice. */
+.mic-ring g {
+  transform: scale(0.62);
+  transition: transform 0.35s cubic-bezier(0.2, 1.2, 0.4, 1);
+}
+.is-ready .mic-ring g {
+  animation: open-petal 0.5s calc(var(--i) * 55ms) cubic-bezier(0.2, 1.5, 0.4, 1) forwards;
+}
+.is-speak .mic-ring {
+  animation: breathe 2.2s ease-in-out infinite;
+  will-change: transform;
+}
+.is-speak .mic-ring g {
+  transform: none;
+}
+.is-hearing .mic-ring g {
+  transform: scale(calc(0.86 + var(--voice, 0) * 0.3));
+  transition-duration: 0.12s;
+}
+.is-done .mic-ring g {
+  transform: scale(1.06);
+}
+
+/* The hand that shows where to tap. The tip of its finger is at the middle of what it is in. */
+.hand {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.hand[hidden] {
+  display: none;
+}
+.hand svg {
+  position: absolute;
+  left: -35.4px;
+  top: -5px;
+  width: 92px;
+  height: 114px;
+  overflow: visible;
+  transform-origin: 35.4px 5px;
+  animation: press 2.4s infinite;
+}
+.hand b {
+  position: absolute;
+  width: 104px;
+  height: 104px;
+  margin: -52px;
+  border: 7px solid #fff;
+  border-radius: 50%;
+  opacity: 0;
+  animation: ring 2.4s infinite;
+}
+
+/* kites */
+.paper-kite {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  overflow: visible;
+}
+.string {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.string path {
+  fill: none;
+  stroke: #fff4dd;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.small-kite {
+  position: relative;
+  width: 92px;
+  height: 92px;
+  display: grid;
+  justify-items: center;
+  animation: sway 5s calc(var(--i, 0) * -1.7s) ease-in-out infinite;
+}
+.small-kite > :not(.paper-kite) {
+  position: absolute;
+}
+.small-kite img {
+  top: 24%;
+  width: 56%;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 20px;
   }
 }
-/* small tall phones, the size most cheap phones show */
-@media (max-aspect-ratio: 1/1) and (max-height: 740px) {
-  .say {
-    gap: 6px;
+@keyframes unroll {
+  from {
+    clip-path: inset(-14px -14px 100% -14px);
+    translate: 0 26px;
   }
-  .card {
-    padding: 9px 14px 5px;
-  }
-  .line {
-    font-size: min(12vw, 52px);
-    flex-wrap: nowrap;
-    white-space: nowrap;
-    gap: 0.22em;
-  }
-  /* four words or more */
-  .line:has(:nth-child(4)) {
-    font-size: min(10.6vw, 52px);
-  }
-  /* On the corner of the card, so a long line keeps all its room. */
-  .hear {
-    top: -14px;
-    right: 8px;
-    margin: 0;
-    width: 42px;
-    height: 42px;
-    font-size: 23px;
-    box-shadow: 0 3px 0 var(--geru);
-  }
-  .marigold {
-    width: 96px;
-    height: 96px;
-  }
-  .play b {
-    font-size: 24px;
-  }
-}
-/* phones held sideways */
-@media (max-height: 460px) and (min-aspect-ratio: 1/1) {
-  .helpline {
-    top: 62px;
-  }
-  .top {
-    top: 8px;
-  }
-  .round {
-    width: 44px;
-    height: 44px;
-    font-size: 23px;
-  }
-  .marigold {
-    width: 84px;
-    height: 84px;
-  }
-  .mic {
-    width: 168px;
-  }
-  .mic-text b {
-    font-size: 15px;
-  }
-  .is-next .mic-text b,
-  .is-speak .mic-text b {
-    font-size: 18px;
-  }
-  .card {
-    padding-top: 9px;
-    padding-bottom: 7px;
-  }
-  .line {
-    font-size: 44px;
-  }
-  .meaning {
-    font-size: 15px;
-  }
-  .play {
-    padding: 6px 34px 4px;
-  }
-  .play b {
-    font-size: 21px;
+  to {
+    clip-path: inset(-14px -14px -30px -14px);
   }
 }
 @keyframes pop {
   from {
     opacity: 0;
-    scale: 0.7;
+    scale: 0.5;
   }
 }
-@keyframes rise {
+@keyframes down {
   from {
     opacity: 0;
-    translate: 0 26px;
+    translate: 0 -40px;
+  }
+}
+@keyframes drop {
+  from {
+    transform: translateY(-120px) rotate(-5deg);
   }
 }
 @keyframes hop {
-  30% {
-    translate: 0 -10px;
-    scale: 1.1;
+  40% {
+    translate: 0 -7px;
   }
 }
 @keyframes bob {
   50% {
-    rotate: 14deg;
-    scale: 1.07;
+    rotate: 8deg;
   }
 }
-@keyframes halo {
+@keyframes bloom {
   from {
-    opacity: 0.95;
-    transform: scale(0.82);
-  }
-  to {
-    opacity: 0;
-    transform: scale(1.42);
+    scale: 0.3;
   }
 }
-@keyframes fill {
-  from {
-    stroke-dashoffset: 1;
+@keyframes sway {
+  0%, 100% {
+    transform: rotate(-1.8deg);
   }
+  50% {
+    transform: rotate(1.8deg) translateY(-6px);
+  }
+}
+@keyframes breathe {
+  50% {
+    transform: scale(0.9) rotate(11deg);
+  }
+}
+@keyframes open-petal {
   to {
-    stroke-dashoffset: 0;
+    transform: none;
   }
 }
 @keyframes shake {
@@ -722,11 +560,45 @@ section button {
     translate: 7px 0;
   }
 }
+@keyframes press {
+  0%, 24% {
+    transform: translate(26px, 34px) rotate(-22deg) scale(1.02);
+  }
+  38%, 52% {
+    transform: rotate(-22deg) scale(0.92);
+  }
+  72%, 100% {
+    transform: translate(26px, 34px) rotate(-22deg) scale(1.02);
+  }
+}
+@keyframes ring {
+  0%, 36% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  38% {
+    transform: scale(0.35);
+    opacity: 1;
+  }
+  72%, 100% {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+}
+@container game (max-width: 370px) {
+  .sheet,
+  .home,
+  .page {
+    --line: 31px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01s !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
+    transition-duration: 0.01s !important;
   }
 }

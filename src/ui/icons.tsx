@@ -15,6 +15,9 @@ const Icon = ({ path }: { path: string }) => (
 )
 
 export const HomeIcon = () => <Icon path="M4 11 L12 4 L20 11 M6.5 10 V19.5 H17.5 V10" />
+export const KitesIcon = () => (
+  <Icon path="M8 3 L13 8 L8 13 L3 8Z M17 8.5 L21 12.5 L17 16.5 L13 12.5Z M8 16 L10.8 18.8 L8 21.6 L5.2 18.8Z" />
+)
 export const HelpIcon = () => (
   <Icon path="M8.5 9 a3.6 3.6 0 1 1 5.2 3.2 c-1.2.6-1.7 1.2-1.7 2.5 M12 19 v.01" />
 )
@@ -38,6 +41,12 @@ export const PlayIcon = () => (
       fill="currentColor"
     />
   </svg>
+)
+export const CallIcon = () => (
+  <Icon path="M6 4 H9.2 L10.8 8.2 L8.7 9.8 a11 11 0 0 0 5.5 5.5 L15.8 13.2 L20 14.8 V18 a2 2 0 0 1-2.2 2 A15.5 15.5 0 0 1 4 6.2 A2 2 0 0 1 6 4Z" />
+)
+export const PeopleIcon = () => (
+  <Icon path="M9 4.5 a3 3 0 1 0 0 6 a3 3 0 0 0 0-6 M3.5 20 V17.5 a5.5 5.5 0 0 1 11 0 V20 M17.2 10.5 a2.2 2.2 0 1 0 0 4.4 a2.2 2.2 0 0 0 0-4.4 M17.5 17.5 a3 3 0 0 1 3 2.5" />
 )
 export const SunIcon = () => (
   <Icon path="M12 7.8 a4.2 4.2 0 1 0 0 8.4 a4.2 4.2 0 0 0 0-8.4 M12 2.5 V4 M12 20 V21.5 M2.5 12 H4 M20 12 H21.5 M5.3 5.3 L6.3 6.3 M17.7 17.7 L18.7 18.7 M18.7 5.3 L17.7 6.3 M6.3 17.7 L5.3 18.7" />

@@ -2,16 +2,17 @@ import { useState, type CSSProperties } from 'react'
 import type { English } from '../languages'
 import { monthName, weekLetters } from '../languages/months'
 import { dayName, garlandOf, garlandToday, longestGarland, useLanguage, useProgress } from '../progress'
-import { SCENES, storyOf, type Screen } from '../scenes'
 import { lineVoice, type Line } from '../scenes/scene'
 import { wakeSound } from '../sound'
 import { STORIES } from '../story'
 import { NextIcon, PlayIcon, ShareIcon, SpeakerIcon } from '../ui/icons'
-import { Both, Finger, MainButton, Page, Panel, RowButton, T } from '../ui/kit'
-import { BudIcon, Flower, FlowerIcon } from '../ui/Flower'
+import { HandAfter } from '../ui/Hand'
+import { Both, MainButton, Page, Panel, RowButton, T } from '../ui/kit'
+import { BudIcon, FLOWER, FlowerIcon, Pieces } from '../ui/Flower'
 import { say } from '../voices'
 import './flowers.css'
 import { openPage } from './open'
+import { allLines } from './practiceLines'
 
 /** The child's own page: the count, every day they played, and every line they can say. */
 export function FlowersPage() {
@@ -38,7 +39,7 @@ const StringIcon = () => (
     <path d="M-68,-12 Q0,14 68,-12" fill="none" stroke="#571a17" strokeWidth="4" />
     {[-44, 0, 44].map((x) => (
       <g key={x} transform={`translate(${x} ${x ? -3 : 1}) scale(.46) rotate(${x})`}>
-        <Flower />
+        <Pieces of={FLOWER} />
       </g>
     ))}
   </svg>
@@ -92,7 +93,7 @@ function FirstFlower() {
         <p className="kind"><T en={KIND_WORDS.none} /></p>
       </Panel>
       <MainButton icon={<PlayIcon />} en="Play today’s story" onClick={() => openPage('home')}>
-        <Finger />
+        <HandAfter />
       </MainButton>
     </>
   )
@@ -144,12 +145,6 @@ function Month() {
       </ol>
     </Panel>
   )
-}
-
-/** The lines of all scenes, each one once. A function, because the scenes and the pages import each other. */
-function allLines() {
-  const lines = (Object.keys(SCENES) as Screen[]).flatMap((name) => storyOf(name)?.line ?? [])
-  return [...new Map(lines.map((line) => [line.en, line])).values()]
 }
 
 function Said() {

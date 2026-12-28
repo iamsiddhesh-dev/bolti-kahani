@@ -6,6 +6,7 @@ import { soundIsBack } from '../sound'
 import { useGame, type Talk } from '../store'
 import { openVoice, say, voicesDone, type Voice } from '../voices'
 import { newRun, sayNowYou, stopCoach, TOGETHER } from './coach'
+import { openHelpline } from './helpline'
 import { skipTurn, takeFreeTurn } from './turn'
 
 /** "Hmm" takes a second. If the answer comes this soon after the mic shuts, it is better to wait for it. */
@@ -38,6 +39,7 @@ export async function talk(story: FreeTalk) {
   startPart(0)
   last = [ready(story.opening)]
   asked = englishOf(last)
+  setTalk({ question: quoted(story.opening) })
   goOn = () => hearPartner(story)
   const isOver = newRun()
   await voicesDone()
@@ -65,7 +67,8 @@ async function childSpeaks(story: FreeTalk, { again = [], card, nowYou }: Before
   stopCoach()
   goOn = () => hearPartner(story)
   const isOver = newRun()
-  setTalk({ partner: 'waiting' })
+  const question = last.at(-1)
+  setTalk({ partner: 'waiting', question: question ? quoted(question.words) : null })
   useGame.setState({ mic: 'off', said: false, help: false })
   if (!(await sayAll(again, isOver))) return
   useGame.setState({ aside: null })
@@ -97,16 +100,22 @@ async function childSpeaks(story: FreeTalk, { again = [], card, nowYou }: Before
       : answer.recorded.flatMap((name) => story.recorded[name] ?? []).map(ready)
   asked = englishOf(last)
   const { answers, helpline } = useGame.getState().talk
-  const inTrouble = 'recorded' in answer && answer.recorded.includes('soundsHard')
-  setTalk({ answers: answers + 1, helpline: helpline || inTrouble })
+  setTalk({ answers: answers + 1, helpline: helpline || isTrouble(answer) })
   return partnerAnswers(story, answer)
 }
+
+const isTrouble = (answer: Answer) => 'recorded' in answer && answer.recorded.includes('soundsHard')
 
 async function partnerAnswers(story: FreeTalk, answer: Answer): Promise<void> {
   goOn = () => partnerAnswers(story, answer)
   const isOver = newRun()
   setTalk({ partner: 'talking' })
   if (!(await sayAll(last, isOver))) return
+  if (isTrouble(answer)) {
+    // The phone numbers come right after these words. The story waits until the child goes on.
+    goOn = async () => finish()
+    return openHelpline()
+  }
   if (answer.believes) return finish()
   turn++
   useGame.setState({ aside: null })
@@ -131,11 +140,13 @@ async function sayAll(spoken: Spoken[], isOver: () => boolean) {
 
 const englishOf = (spoken: Spoken[]) => spoken.map(({ words }) => words.en).join(' ').replace(/[“”]/g, '')
 
+/** The first question comes from the story, and there it has its quotes already. */
+const inQuotes = (text: string) => (text.startsWith('“') ? text : `“${text}”`)
 const quoted = (words: Words): Words => ({
   voice: words.voice,
   told: words.told,
-  en: `“${words.en}”`,
-  meaning: `“${meaningOf(words, pickedLanguage())}”`,
+  en: inQuotes(words.en),
+  meaning: inQuotes(meaningOf(words, pickedLanguage())),
 })
 
 /**

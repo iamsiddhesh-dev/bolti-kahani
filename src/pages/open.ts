@@ -1,12 +1,13 @@
 import type { Language } from '../languages'
-import { finishStory, forgetPlace, useProgress } from '../progress'
+import { finishStory, forgetPlace, openFlower, useProgress } from '../progress'
 import { storyWith } from '../scenes'
 import { startScene } from '../scenes/clock'
 import { narrated } from '../scenes/scene'
 import { bell, soundIsBack, wakeSound } from '../sound'
 import { askForMic, micWillAsk } from '../speech/listen'
 import { useGame } from '../store'
-import { sceneToPlay } from '../story'
+import { sceneToPlay, type StoryId } from '../story'
+import { dipKite, FLOWER_LANDS_MS, flyKite } from '../ui/air/engine'
 import { hush, say } from '../voices'
 import { FLOWER_OPENED, MIC_QUESTION, NEXT_STORY } from './homeWords'
 import type { PageName } from './names'
@@ -22,15 +23,19 @@ export function openPage(page: PageName) {
   hush()
   visit++
   if (useGame.getState().screen !== 'home') startScene('home')
-  useGame.setState({ page, blooming: false, goodbye: false, asking: false, leaving: false })
+  useGame.setState({ page, ...NOTHING_HAPPENS })
+}
+const NOTHING_HAPPENS = { blooming: false, goodbye: false, asking: false, starting: false, leaving: false, flying: false }
+
+/** The child picked a story on the page with all of them. Its kite comes to the front. */
+export function showStory(picked: StoryId) {
+  useProgress.setState({ picked })
+  openPage('home')
 }
 
-// These times are in the css too: `lift` in open.css, `picked` in language.css, `leave` and `arrive` in home.css.
+// These times are in the css too: `lift` in open.css and `picked` in language.css.
 const KITE_LIFTS_MS = 750
 const KITE_PICKED_MS = 900
-const KITE_LEAVES_MS = 700
-/** The new flower flies up to the tail. */
-export const LANDS_AFTER_MS = 1900
 
 /** The very first tap. It only wakes the sound. The mic comes later, when the child knows what it is for. */
 export async function openGame() {
@@ -59,10 +64,13 @@ const MIC_ANSWER_MS = 8_000
 /** The words stay at least this long, also without sound. */
 const READ_MS = 3000
 
-/** The big play button. Call it from a tap: browsers only allow sound and the mic after one. */
+/** The kite was let go. Call it from a tap: browsers only allow sound and the mic after one. */
 export async function play() {
+  if (useGame.getState().starting) return
   hush()
   const mine = visit
+  useGame.setState({ starting: true, goodbye: false })
+  dipKite()
   void wakeSound()
   if (await micWillAsk()) {
     if (mine !== visit) return
@@ -87,13 +95,15 @@ export async function startStory() {
   const mine = visit
   await wakeSound()
   if (useGame.getState().page === 'home') {
-    useGame.setState({ asking: false, leaving: true })
+    const flight = flyKite()
+    useGame.setState({ asking: false, leaving: true, flying: !!flight })
     chime(523, 784, 1047)
-    await wait(KITE_LEAVES_MS)
+    await flight
   }
   await soundIsBack() // usually over by now. The first voice comes right away
   if (mine !== visit) return
-  useGame.setState({ page: 'home', blooming: false, goodbye: false, leaving: false })
+  const { flying } = useGame.getState()
+  useGame.setState({ page: 'home', ...NOTHING_HAPPENS, flying })
   startScene(sceneToPlay())
 }
 
@@ -101,20 +111,33 @@ export async function startStory() {
 export async function endStory() {
   const story = storyWith(useGame.getState().screen)
   if (!story) return
+  const { left } = useProgress.getState()
   const isNew = finishStory(story)
+  // They may have left the other story in the middle.
+  if (left && storyWith(left.screen) !== story) useProgress.setState({ left })
+  // Its own kite brings the flower. Then the next one comes to the front.
+  useProgress.setState({ picked: story })
+  await comeHome(isNew)
+  if (useProgress.getState().picked === story) useProgress.setState({ picked: undefined })
+}
+
+/** The practice is over. It opens the flower of the day too, if the child has spoken. */
+export const endPractice = (hasSpoken: boolean) => (hasSpoken ? comeHome(openFlower()) : openPage('home'))
+
+/** Home, with a new flower or without one. It always invites them to the next story. */
+async function comeHome(isNew: boolean) {
   openPage('home')
   const mine = visit
   if (isNew) {
     const isOver = () => !useGame.getState().blooming
     useGame.setState({ blooming: true })
-    await wait(LANDS_AFTER_MS)
+    await wait(FLOWER_LANDS_MS)
     if (isOver()) return
     chime(659, 784, 988, 1319)
     await Promise.all([say(narrated(FLOWER_OPENED)), wait(READ_MS)])
     if (isOver()) return
     useGame.setState({ blooming: false })
   }
-  // The kite shows the next story already.
   useGame.setState({ goodbye: true })
   await Promise.all([say(narrated(NEXT_STORY)), wait(READ_MS)])
   if (mine === visit) useGame.setState({ goodbye: false })

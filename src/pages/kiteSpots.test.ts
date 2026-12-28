@@ -13,9 +13,9 @@ test.each(COUNTS)('%i kites have a place each, and never lie on each other', (co
   }
 })
 
-test('the first kite is at the top in the middle, and no row is wider than three', () => {
+test('the first three stand at the top from the left, and no row is wider than three', () => {
   for (const count of COUNTS) {
-    expect(inRows(count)[0]).toEqual({ x: 1, y: 0 })
+    expect(inRows(count).slice(0, 3)).toEqual([{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 2, y: 0 }])
     expect(Math.max(...inRows(count).map(({ x }) => x))).toBe(2)
   }
 })

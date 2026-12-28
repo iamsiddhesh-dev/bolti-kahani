@@ -6,8 +6,10 @@ import { wakeSound } from '../sound'
 import { STORIES } from '../story'
 import { FlowerIcon } from '../ui/Flower'
 import { NextIcon } from '../ui/icons'
-import { Both, Finger, MainButton, Page, Panel, T } from '../ui/kit'
-import { Marigold } from '../ui/Marigold'
+import { Garland } from '../ui/Garland'
+import { HandAfter } from '../ui/Hand'
+import { Both, MainButton, Page, Panel, T } from '../ui/kit'
+import { MicFlower } from '../ui/MicFlower'
 import { say } from '../voices'
 import './howto.css'
 import { listen, move, speak } from './howtoWords'
@@ -59,7 +61,7 @@ const STEPS: Step[] = [
       <>
         <Boy>{moment >= 2 && <Bubble lit={moment - 1} />}</Boy>
         <div className="howto-flower">
-          <Marigold mic={moment === 0 ? 'off' : moment < 4 ? 'speak' : 'done'} />
+          <MicFlower mic={moment === 0 ? 'off' : moment < 4 ? 'speak' : 'done'} />
         </div>
       </>
     ),
@@ -131,14 +133,10 @@ export function HowtoPage() {
           </p>
         )}
       </Panel>
-      <div className="garland" role="img" aria-label={`Step ${at + 1} of ${STEPS.length}`}>
-        {STEPS.map(({ words }, i) => (
-          <i key={words.en} className={i < at ? 'past' : i === at ? 'now' : ''} />
-        ))}
-      </div>
+      <Garland count={STEPS.length} open={at + 1} label={`Step ${at + 1} of ${STEPS.length}`} />
       <div className="foot">
         {at > 0 && (
-          <button className="round is-back" aria-label="Go back" onClick={() => setAt(at - 1)}>
+          <button className="round back" aria-label="Go back" onClick={() => setAt(at - 1)}>
             <NextIcon />
           </button>
         )}
@@ -146,7 +144,7 @@ export function HowtoPage() {
           <MainButton en="Got it!" onClick={close} />
         ) : (
           <MainButton icon={<NextIcon />} en="Next" onClick={() => setAt(at + 1)}>
-            {told && <Finger />}
+            {told && <HandAfter />}
           </MainButton>
         )}
       </div>

@@ -1,57 +1,89 @@
-const COLORS = ['#ffa01f', '#ffc341', '#f07f13', '#ffc341', '#ffa01f', '#fff4dd']
-const wantsCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+import { drawingAsText, FLOWER, petal } from './Flower'
 
-type Petal = {
-  /** Where it starts on the screen, and how far it goes. */
-  from: { x: number; y: number }
-  by: { x: number; y: number }
-  turn: number
-  size: number
-  ms: number
-  delay?: number
+const COLORS = ['#f07f13', '#ffa01f', '#ffc341']
+const PETAL = petal(20, 9)
+export const wantsCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/** A slow phone gets fewer petals. The kite measures it. */
+export const pace = { isSlow: false }
+
+type Spot = { x: number; y: number }
+
+/** Something small that flies over the page and is gone. Only whole layers move, so it stays light. */
+function fly(picture: string, { x, y }: Spot, frames: Keyframe[], timing: KeyframeAnimationOptions) {
+  const layer = document.createElement('i')
+  layer.className = 'flying'
+  layer.innerHTML = picture
+  layer.style.left = `${x}px`
+  layer.style.top = `${y}px`
+  document.body.append(layer)
+  const flight = layer.animate(frames, { fill: 'both', ...timing })
+  flight.onfinish = flight.oncancel = () => layer.remove()
+  return flight
 }
 
-/** One petal that flies, fades and is gone. Only whole layers move, so it stays light. */
-function drop({ from, by, turn, size, ms, delay = 0 }: Petal, i: number) {
-  const petal = document.createElement('i')
-  petal.className = 'petal'
-  Object.assign(petal.style, {
-    left: `${from.x}px`,
-    top: `${from.y}px`,
-    width: `${size}px`,
-    height: `${size * 1.5}px`,
-    background: COLORS[i % COLORS.length],
-  })
-  document.body.append(petal)
-  const flight = petal.animate(
-    [
-      { transform: `rotate(${turn * 0.3}deg) scale(.4)`, opacity: 0 },
-      { opacity: 1, offset: 0.15 },
-      { opacity: 1, offset: 0.65 },
-      { transform: `translate(${by.x}px, ${by.y}px) rotate(${turn}deg)`, opacity: 0 },
-    ],
-    { duration: ms, delay, easing: 'cubic-bezier(.15, .7, .4, 1)', fill: 'both' },
-  )
-  flight.onfinish = flight.oncancel = () => petal.remove()
-}
+const petalOf = (i: number, size: number) =>
+  `<svg viewBox="-8 -22 16 24" width="${size}" height="${size * 1.5}"><path d="${PETAL}" fill="${COLORS[i % COLORS.length]}"/></svg>`
 
-/** Five petals jump from every button that is tapped. */
-export function petalsFromTaps({ target, clientX: x, clientY: y }: { target: EventTarget; clientX: number; clientY: number }) {
-  const isButton = target instanceof Element && target.closest('button')
-  if (!isButton || (!x && !y) || wantsCalm()) return // a key has no place on the screen
-  for (let i = 0; i < 5; i++) {
-    const angle = -Math.PI / 2 + (i - 2) * 0.62
-    const by = { x: Math.cos(angle) * 58, y: Math.sin(angle) * 50 + 14 }
-    drop({ from: { x, y }, by, turn: (i - 2) * 70, size: 10, ms: 620 }, i)
+/** Petals jump out all around, and then fall. */
+export function burst({ x, y }: Spot, count = 14, wide = 1) {
+  if (wantsCalm()) return
+  const petals = pace.isSlow ? count >> 1 : count
+  for (let i = 0; i < petals; i++) {
+    const angle = (i / petals) * Math.PI * 2 + Math.random() * 0.5
+    const far = (55 + Math.random() * 60) * wide
+    const [dx, dy, turn] = [Math.cos(angle) * far, Math.sin(angle) * far - 40, angle * 60]
+    fly(petalOf(i, 13), { x, y }, [
+      { transform: 'scale(.3)', easing: 'cubic-bezier(.1, .8, .3, 1)' },
+      { transform: `translate(${dx}px, ${dy}px) rotate(${turn}deg)`, offset: 0.3, easing: 'cubic-bezier(.45, 0, .8, .6)' },
+      { transform: `translate(${dx * 1.25 - 26}px, ${dy + 130}px) rotate(${turn + 220}deg) scale(.8)`, opacity: 0 },
+    ], { duration: 1250 + Math.random() * 500 })
   }
 }
 
-/** Today's flower is open: petals come down once, slowly. */
-export function rainPetals() {
-  if (wantsCalm()) return
-  for (let i = 0; i < 16; i++) {
-    const from = { x: ((i * 0.618) % 1) * innerWidth, y: -20 }
-    const by = { x: (i % 2 ? 40 : -40) + (i % 5) * 8, y: innerHeight * (0.75 + (i % 4) * 0.1) }
-    drop({ from, by, turn: 260 + i * 40, size: 9 + (i % 3) * 3, ms: 3000 + (i % 5) * 260, delay: i * 80 }, i)
+export function middleOf(element: Element): Spot {
+  const { left, top, width, height } = element.getBoundingClientRect()
+  return { x: left + width / 2, y: top + height / 2 }
+}
+
+/** A few petals jump from every button that is tapped. */
+export function petalsFromTaps({ target, clientX: x, clientY: y }: { target: EventTarget; clientX: number; clientY: number }) {
+  const isButton = target instanceof Element && target.closest('button')
+  if (isButton && (x || y)) burst({ x, y }, 6, 0.5) // a key has no place on the screen
+}
+
+/** The garland fell: a few petals come down along the top. */
+export function petalsFall() {
+  for (let i = 0; i < 5; i++) burst({ x: innerWidth * (0.1 + i * 0.2), y: innerHeight * 0.12 }, 5, 0.9)
+}
+
+const FLIES_MS = 820
+const FLIES_AFTER_MS = 260
+const FLOWER_PX = 34
+
+/** A flower flies in a bow from the mic to its place. `done` comes when it lands, or at once if there is no way to fly. */
+export function flyFlower(place: Element | undefined, done: () => void) {
+  const mic = document.querySelector('.turn .mic')
+  if (!mic || !place || wantsCalm()) return done()
+  const [from, to] = [middleOf(mic), middleOf(place)]
+  burst(from)
+  const [dx, dy] = [to.x - from.x, to.y - from.y]
+  const frames = Array.from({ length: 13 }, (_, i) => {
+    const u = i / 12
+    const v = 1 - u
+    const x = -180 * v * u + u * u * dx
+    const y = (1.5 * v * u + u * u) * dy
+    return { transform: `translate(${x}px, ${y}px) scale(${2.6 * v * v + 4 * v * u + 0.85 * u * u}) rotate(${u * 300}deg)` }
+  })
+  let isOver = false
+  const flower = fly(drawingAsText(FLOWER, FLOWER_PX), from, frames, { duration: FLIES_MS, delay: FLIES_AFTER_MS, easing: 'cubic-bezier(.45, .05, .35, 1)', fill: 'backwards' })
+  void flower.finished.catch(() => {}).then(() => {
+    if (isOver) return
+    burst(to, 6, 0.4)
+    done()
+  })
+  return () => {
+    isOver = true
+    flower.cancel()
   }
 }

@@ -50,4 +50,6 @@ export function stayAwakeInStories() {
   })
   document.addEventListener('visibilitychange', () => void update())
   document.addEventListener('click', () => void onTap(), { capture: true })
+  // A kite that is pulled and let go is no click.
+  document.addEventListener('pointerup', () => void onTap(), { capture: true })
 }

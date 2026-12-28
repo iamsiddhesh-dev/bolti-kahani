@@ -4,7 +4,7 @@ import { firstScene, scenesOf, storyOf, storyWith } from './scenes'
 import { firstWords } from './scenes/scene'
 import { sceneLeft, sceneToPlay, storyFor, type StoryId } from './story'
 
-beforeEach(() => useProgress.setState({ days: [], stories: {}, last: undefined, left: undefined, said: [] }))
+beforeEach(() => useProgress.setState({ days: [], stories: {}, last: undefined, left: undefined, picked: undefined, said: [] }))
 const next = () => storyFor(useProgress.getState())
 const leftOn = (day: string) => sceneLeft(useProgress.getState(), day)
 
@@ -23,6 +23,22 @@ test('the wolf comes first. After a story the other one is there at once, also o
 test('a child who played before there were two stories gets the woodcutter', () => {
   useProgress.setState({ days: ['2026-12-27'], stories: { wolf: 2 } })
   expect(next()).toBe('woodcutter')
+})
+
+test('any story opens at any time, on its kite', () => {
+  useProgress.setState({ picked: 'woodcutter' })
+  expect(sceneToPlay()).toBe('fell')
+  useProgress.setState({ picked: 'wolf' })
+  expect(sceneToPlay()).toBe('morning')
+})
+
+test('the story they left stays where it was while they look at the other kite', () => {
+  rememberPlace('gold')
+  expect(next()).toBe('woodcutter')
+  useProgress.setState({ picked: 'wolf' })
+  expect(sceneToPlay()).toBe('morning')
+  useProgress.setState({ picked: 'woodcutter' })
+  expect(sceneToPlay()).toBe('gold')
 })
 
 const PLACES = (['wolf', 'woodcutter'] as StoryId[]).flatMap((story) => scenesOf(story).map((scene) => ({ story, scene })))

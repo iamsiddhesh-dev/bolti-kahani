@@ -1,5 +1,5 @@
 import { beforeEach, expect, test } from 'vitest'
-import { dayName, finishStory, garlandOf, garlandToday, longestGarland, rememberSaid, useProgress } from './progress'
+import { dayName, finishStory, garlandOf, garlandToday, longestGarland, openFlower, rememberSaid, useProgress } from './progress'
 
 beforeEach(() => useProgress.setState({ days: [], stories: {}, said: [] }))
 
@@ -10,6 +10,13 @@ test('one flower a day, however often they play', () => {
   const { days, stories } = useProgress.getState()
   expect(days).toEqual(['2026-12-27', '2026-12-28'])
   expect(stories).toEqual({ wolf: 3 })
+})
+
+test('a practice opens the flower of the day too, but never a second one', () => {
+  expect(openFlower('2026-12-27')).toBe(true)
+  expect(finishStory('wolf', '2026-12-27')).toBe(false)
+  expect(openFlower('2026-12-27')).toBe(false)
+  expect(useProgress.getState().days).toEqual(['2026-12-27'])
 })
 
 test('the garland holds on through one missed day, and falls after two, also over a new year', () => {

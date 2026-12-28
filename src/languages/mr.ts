@@ -92,9 +92,16 @@ export const mr: Translations = {
   'Go home': 'होमवर जा',
   'Hear it again': 'पुन्हा ऐका',
   'Mic not working? Go on': 'माइक चालत नाही? पुढे जा',
-  'Need help? You can call.': 'मदत हवी आहे? फोन करा.',
-  'Help right now': 'लगेच मदत',
-  'Children’s helpline': 'मुलांची हेल्पलाइन',
+  'You are not alone.': 'तुम्ही एकटे नाही आहात.',
+  'Please tell a grown-up you trust.': 'ज्या मोठ्या माणसावर तुमचा विश्वास आहे, त्यांना सांगा.',
+  'You did nothing wrong.': 'तुमची काहीही चूक नाही.',
+  'In danger right now?': 'आत्ता काही धोका आहे?',
+  'Please call the police, an ambulance or the fire brigade. Say where you are.':
+    'पोलीस, अ‍ॅम्ब्युलन्स किंवा अग्निशमन दलाला फोन करा. तुम्ही कुठे आहात ते सांगा.',
+  'Sad, hurt or afraid?': 'वाईट वाटतंय, लागलंय किंवा भीती वाटतेय?',
+  'Please call the children’s helpline and say what happened. It is free, day and night.':
+    'मुलांच्या हेल्पलाइनला फोन करा आणि काय झालं ते सांगा. ती दिवसरात्र मोफत आहे.',
+  'Phone numbers for help': 'मदतीचे फोन नंबर',
 
   // first steps
   'Hello! Let’s speak English in a story!': 'नमस्कार! चला, गोष्टीत इंग्रजी बोलूया!',
@@ -119,6 +126,9 @@ export const mr: Translations = {
   'Opening…': 'उघडतंय…',
   'My flowers': 'माझी फुलं',
   Settings: 'सेटिंग्ज',
+  'Today’s practice': 'आजचा सराव',
+  'All stories': 'सगळ्या गोष्टी',
+  'More stories are coming soon!': 'आणखी गोष्टी लवकरच येत आहेत!',
   day: 'दिवस',
   days: 'दिवस',
   'You spoke, and a flower opened!': 'तुमच्या आवाजाने एक फूल उमललं!',

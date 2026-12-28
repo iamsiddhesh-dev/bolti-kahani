@@ -5,10 +5,12 @@ import { narrated } from '../scenes/scene'
 import { wakeSound } from '../sound'
 import { stopTryMic, tryMic, type MicAnswer } from '../speech/tryMic'
 import type { Mic } from '../store'
-import { HelpIcon, MicIcon, SpeakerIcon } from '../ui/icons'
-import { Kite, MARIGOLD_KITE } from '../ui/Kite'
+import { HelpSteps } from '../ui/Helpline'
+import { CallIcon, HelpIcon, MicIcon, SpeakerIcon } from '../ui/icons'
+import { Kite } from '../ui/Kite'
+import { MARIGOLD_KITE } from '../ui/kiteColors'
 import { MicSteps, Page, Panel, RowButton, T, VoiceChoice } from '../ui/kit'
-import { Marigold } from '../ui/Marigold'
+import { looksLike, MicFlower } from '../ui/MicFlower'
 import { hush, say } from '../voices'
 import { openPage } from './open'
 import './settings.css'
@@ -85,11 +87,9 @@ function TryMic() {
 
   return (
     <Panel title="Try the mic">
-      <button className={`mic is-${mic}`} onClick={start}>
-        <Marigold mic={mic} />
-        <span className="mic-text" key={check} role="status">
-          <T en={en} />
-        </span>
+      <button className={`turn try-mic is-${looksLike(mic)}`} onClick={start}>
+        <MicFlower mic={mic} />
+        <span className="turn-label" role="status"><T key={check} en={en} /></span>
       </button>
       {check === 'blocked' && <MicSteps />}
     </Panel>
@@ -112,8 +112,9 @@ const ABOUT_THE_VOICE: English[] = [
 function ForParents() {
   return (
     <Panel title="For parents">
-      <Answer icon={<SpeakerIcon />} en="How children learn here" lines={HOW_THEY_LEARN} />
-      <Answer icon={<MicIcon />} en="What happens to the voice" lines={ABOUT_THE_VOICE} />
+      <Answer icon={<SpeakerIcon />} en="How children learn here">{inLines(HOW_THEY_LEARN)}</Answer>
+      <Answer icon={<MicIcon />} en="What happens to the voice">{inLines(ABOUT_THE_VOICE)}</Answer>
+      <Answer icon={<CallIcon />} en="Phone numbers for help"><HelpSteps /></Answer>
       <RowButton icon={<HelpIcon />} onClick={() => openPage('howto')}>
         <T en="How to play" />
       </RowButton>
@@ -121,20 +122,22 @@ function ForParents() {
   )
 }
 
-function Answer({ icon, en, lines }: { icon: ReactNode; en: English; lines: English[] }) {
+const inLines = (lines: English[]) => (
+  <div className="answer">
+    {lines.map((line) => (
+      <p key={line}><T en={line} /></p>
+    ))}
+  </div>
+)
+
+function Answer({ icon, en, children }: { icon: ReactNode; en: English; children: ReactNode }) {
   const [open, setOpen] = useState(false)
   return (
     <>
       <RowButton icon={icon} open={open} onClick={() => setOpen(!open)}>
         <T en={en} />
       </RowButton>
-      {open && (
-        <div className="answer">
-          {lines.map((line) => (
-            <p key={line}><T en={line} /></p>
-          ))}
-        </div>
-      )}
+      {open && children}
     </>
   )
 }

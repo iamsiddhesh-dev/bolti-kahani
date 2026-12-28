@@ -91,9 +91,16 @@ export const gu: Translations = {
   'Go home': 'હોમ પર જાઓ',
   'Hear it again': 'ફરીથી સાંભળો',
   'Mic not working? Go on': 'માઇક ચાલતું નથી? આગળ વધો',
-  'Need help? You can call.': 'મદદ જોઈએ છે? ફોન કરો.',
-  'Help right now': 'તરત મદદ',
-  'Children’s helpline': 'બાળકોની હેલ્પલાઇન',
+  'You are not alone.': 'તમે એકલા નથી.',
+  'Please tell a grown-up you trust.': 'જે મોટા પર તમને ભરોસો છે, તેમને કહો.',
+  'You did nothing wrong.': 'તમારો કોઈ વાંક નથી.',
+  'In danger right now?': 'અત્યારે કોઈ જોખમ છે?',
+  'Please call the police, an ambulance or the fire brigade. Say where you are.':
+    'પોલીસ, એમ્બ્યુલન્સ કે ફાયર બ્રિગેડને ફોન કરો. તમે ક્યાં છો તે કહો.',
+  'Sad, hurt or afraid?': 'દુઃખી છો, વાગ્યું છે કે ડર લાગે છે?',
+  'Please call the children’s helpline and say what happened. It is free, day and night.':
+    'બાળકોની હેલ્પલાઇનને ફોન કરો અને શું થયું તે કહો. તે દિવસ-રાત મફત છે.',
+  'Phone numbers for help': 'મદદના ફોન નંબર',
 
   // first steps
   'Hello! Let’s speak English in a story!': 'નમસ્તે! ચાલો, વાર્તામાં અંગ્રેજી બોલીએ!',
@@ -118,6 +125,9 @@ export const gu: Translations = {
   'Opening…': 'ખૂલે છે…',
   'My flowers': 'મારાં ફૂલ',
   Settings: 'સેટિંગ્સ',
+  'Today’s practice': 'આજનો અભ્યાસ',
+  'All stories': 'બધી વાર્તાઓ',
+  'More stories are coming soon!': 'વધુ વાર્તાઓ જલદી આવી રહી છે!',
   day: 'દિવસ',
   days: 'દિવસ',
   'You spoke, and a flower opened!': 'તમારા અવાજથી એક ફૂલ ખીલ્યું!',

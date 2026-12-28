@@ -92,9 +92,16 @@ export const bn: Translations = {
   'Go home': 'হোমে যান',
   'Hear it again': 'আবার শুনুন',
   'Mic not working? Go on': 'মাইক কাজ করছে না? এগিয়ে যান',
-  'Need help? You can call.': 'সাহায্য দরকার? ফোন করুন।',
-  'Help right now': 'এখনই সাহায্য',
-  'Children’s helpline': 'শিশুদের হেল্পলাইন',
+  'You are not alone.': 'আপনি একা নন।',
+  'Please tell a grown-up you trust.': 'যে বড় মানুষকে আপনি বিশ্বাস করেন, তাঁকে বলুন।',
+  'You did nothing wrong.': 'আপনার কোনো দোষ নেই।',
+  'In danger right now?': 'এখনই কোনো বিপদ আছে?',
+  'Please call the police, an ambulance or the fire brigade. Say where you are.':
+    'পুলিশ, অ্যাম্বুলেন্স বা দমকলকে ফোন করুন। আপনি কোথায় আছেন, বলুন।',
+  'Sad, hurt or afraid?': 'মন খারাপ, ব্যথা পেয়েছেন বা ভয় করছে?',
+  'Please call the children’s helpline and say what happened. It is free, day and night.':
+    'শিশুদের হেল্পলাইনে ফোন করে বলুন কী হয়েছে। দিনরাত বিনা খরচে।',
+  'Phone numbers for help': 'সাহায্যের ফোন নম্বর',
 
   // first steps
   'Hello! Let’s speak English in a story!': 'নমস্কার! চলুন, গল্পের ভেতরে ইংরেজি বলি!',
@@ -119,6 +126,9 @@ export const bn: Translations = {
   'Opening…': 'খুলছে…',
   'My flowers': 'আমার ফুল',
   Settings: 'সেটিংস',
+  'Today’s practice': 'আজকের অনুশীলন',
+  'All stories': 'সব গল্প',
+  'More stories are coming soon!': 'আরও গল্প শিগগিরই আসছে!',
   day: 'দিন',
   days: 'দিন',
   'You spoke, and a flower opened!': 'আপনার গলার আওয়াজে একটা ফুল ফুটেছে!',

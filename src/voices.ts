@@ -31,6 +31,9 @@ export async function openVoice(base64: string) {
   }
 }
 
+/** If this file is really there. */
+export const hasVoice = async (name: string) => Boolean(await get(name))
+
 export const loadVoices = (names: string[]) => Promise.all(names.map(get))
 
 let turn = 0

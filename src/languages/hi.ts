@@ -89,9 +89,16 @@ export const hi = {
   'Go home': 'होम पर जाइए',
   'Hear it again': 'फिर से सुनिए',
   'Mic not working? Go on': 'माइक नहीं चल रहा? आगे बढ़िए',
-  'Need help? You can call.': 'मदद चाहिए? फ़ोन कीजिए।',
-  'Help right now': 'तुरंत मदद',
-  'Children’s helpline': 'बच्चों की हेल्पलाइन',
+  'You are not alone.': 'आप अकेले नहीं हैं।',
+  'Please tell a grown-up you trust.': 'जिस बड़े पर आपको भरोसा है, उन्हें बताइए।',
+  'You did nothing wrong.': 'आपकी कोई गलती नहीं है।',
+  'In danger right now?': 'अभी कोई खतरा है?',
+  'Please call the police, an ambulance or the fire brigade. Say where you are.':
+    'पुलिस, एम्बुलेंस या फ़ायर ब्रिगेड को फ़ोन कीजिए। बताइए कि आप कहाँ हैं।',
+  'Sad, hurt or afraid?': 'उदास हैं, चोट लगी है या डर लग रहा है?',
+  'Please call the children’s helpline and say what happened. It is free, day and night.':
+    'बच्चों की हेल्पलाइन को फ़ोन कीजिए और बताइए कि क्या हुआ। यह दिन-रात मुफ़्त है।',
+  'Phone numbers for help': 'मदद के फ़ोन नंबर',
 
   // first steps
   'Hello! Let’s speak English in a story!': 'नमस्ते! चलिए, कहानी में अंग्रेज़ी बोलते हैं!',
@@ -116,6 +123,9 @@ export const hi = {
   'Opening…': 'खुल रहा है…',
   'My flowers': 'मेरे फूल',
   Settings: 'सेटिंग्स',
+  'Today’s practice': 'आज का अभ्यास',
+  'All stories': 'सारी कहानियाँ',
+  'More stories are coming soon!': 'और कहानियाँ जल्द आ रही हैं!',
   day: 'दिन',
   days: 'दिन',
   'You spoke, and a flower opened!': 'आपकी आवाज़ से एक फूल खिल गया!',
