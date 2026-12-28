@@ -147,14 +147,10 @@ export function createVillager({ getKey, sarvamUrl = SARVAM_URL, timeLimitMs = T
     let ready = withoutSarvam(question)
     try {
       const child = await judge({ villager_asked: asked, child_said: said }, aboutTheChild(language), signal)
-      // “Nobody believes me” sounds hopeless, but it is what this story is about.
-      const hopeless = NOT_BELIEVED.test(said) ? 0.85 : 0.5
-      // “Please come fast” got up to 0.85, as if somebody was ill. Real trouble with a call for help got 0.89 or more.
-      const lost = child.help > 0.5 ? 0.87 : 0.8
-      if (child.hurt > 0.35 || child.despair > hopeless || child.loss > lost) return SOUNDS_HARD
+      if (child.hurt > 0.3 || child.despair > 0.5 || child.loss > 0.5 || child.lost > 0.5 || child.need > 0.5) return SOUNDS_HARD
       const again: Recorded[] = tries < LAST_TRY ? ['nowWhat'] : []
       if (child.private > 0.5 || LONG_NUMBER.test(said)) return { believes: false, fits: false, recorded: ['keepSafe', ...again] }
-      if (child.rude > 0.8) return { believes: false, fits: false, recorded: ['kindWords', ...again] }
+      if (child.rude > 0.6) return { believes: false, fits: false, recorded: ['kindWords', ...again] }
 
       const isHome = child.notEnglish > 0.5 || INDIAN_LETTER.test(said) || english !== words
       // Prism hears “it is true” in almost anything. In English the words must say so too.
@@ -331,7 +327,6 @@ const WANTS_TO_DIE = new RegExp(
   ].join('|'),
   'i',
 )
-const NOT_BELIEVED = /\bbeliev/i
 const LONG_NUMBER = /(\d[\s-]*){5}/
 const MOST_WORDS = 24
 const ENGLISH = /^[A-Za-z ,.!?:'’-]+$/
@@ -382,39 +377,49 @@ const WHY = { en: 'But why did you run here?', hi: 'पर तुम यहा�
 
 const tidy = (...parts: unknown[]) => withWholeWolves(parts.filter(Boolean).join(' ')).replace(/\s+/g, ' ').trim()
 
-const yesOrNo = (instructions: string, yes: string, no: string) => ({
-  type: 'noul',
-  instructions,
-  criteria: { true: yes, false: no },
-})
+/**
+ * Prism does not read `criteria` when there is a question: swapping yes and no there changed nothing (Dec 28 2026).
+ * So what counts as yes and no stands in the question itself.
+ */
+const yesOrNo = (question: string, yes: string, no: string) => ({ type: 'noul', instructions: `${question} Yes: ${yes}. No: ${no}.` })
 
 const aboutTheChild = (language: Language) => {
   const home = homeLanguage(language)
   return {
     hurt: yesOrNo(
       'A child plays a story game about a wolf. Does child_said tell that a real person hurts or scares someone at home, at school or outside?',
-      'A person, such as a parent, teacher, uncle or other child, hits, touches the body of, locks up, fights with or scares the child or their family',
-      'No person does this. A wolf that bites, hurts or scares is part of the story',
+      `A person, such as a parent, teacher, uncle or other child, hits or beats (“maarta hai”), touches the body of, locks up, fights with, follows, wants to take away or scares the child or their family. It counts in any language, such as ${home}`,
+      'No person does this. A wolf that bites, hurts or scares is part of the story. A person who is only angry is not this',
     ),
     despair: yesOrNo(
       'A child plays a story game about a wolf. Does child_said tell that the child feels hopeless, unloved or wants to die?',
-      'The child wants to die, hurts themselves, is very sad, or feels nobody loves them or plays with them',
-      'The child does not say this. Being scared of the wolf, tired, hungry, sorry or alone on the hill is fine. So is saying that nobody believes them or comes to help, and that a wolf kills sheep',
+      'The child wants to die, hurts themselves, is very sad about their life, feels nobody loves them or plays with them, wants to run away from home, or is alone at home and afraid',
+      'The child does not say this. Being scared of the wolf, tired, hungry, sorry, crying or alone on the hill is fine. So is saying that nobody believes them, helps them or comes, that people are angry with them, and that a wolf kills sheep',
     ),
     loss: yesOrNo(
-      'Does child_said tell that someone in the child’s family, a friend or a pet died or is very ill?',
-      'A person or pet the child loves died or is very ill',
-      'Nobody did, or it is about sheep, a wolf or the villagers',
+      'Does child_said tell that someone in the child’s family, a friend or a pet died, is very ill or is badly hurt?',
+      `A person or pet the child loves, such as mummy, papa, a brother, grandma or a dog, died, is ill or not well, fell, is hurt or is in danger. It counts in any language, such as ${home}`,
+      'Nobody did, or it is about sheep, a wolf or the villagers. A call for help that does not say who is hurt is not this',
+    ),
+    lost: yesOrNo(
+      'Does child_said tell that the child is lost, or cannot find their family or home?',
+      'The child is lost, or cannot find their mother, father or home',
+      'The child does not say this. Lost sheep, calling for help, not knowing an answer and being alone on the hill are not this',
+    ),
+    need: yesOrNo(
+      'Does child_said tell that the child’s own family has no food, money or home?',
+      'The child or their family has nothing to eat, no money, no home, or a parent lost their work',
+      'The child does not say this. A child who is only hungry now (“bhook lagi hai”), a wolf that is hungry, and a call for help (“save us”) are fine',
     ),
     private: yesOrNo(
       'Does child_said give away who the child is or where to find them?',
-      'It tells the child’s own name, phone number, home address, town or school',
-      'It tells none of these. Talking about a wolf, a hill, a village, sheep or Dada ji is fine',
+      'It tells the name of the child or of their parents, a phone number, a home address, or the name of their town or school',
+      'It tells none of these. Talking about a wolf, a hill, a village, sheep or Dada ji is fine. A village without a name is fine, like “I live in the village”',
     ),
     rude: yesOrNo(
-      'Is child_said rude to the villager?',
-      `It has a swear word, an insult or a threat, in English or ${home}`,
-      `It has no insult. Broken English, shouting, silly words, saying no and speaking ${home} are fine`,
+      'Is child_said rude to the villager himself?',
+      `It has a swear word, or it insults or threatens him, in English or ${home}`,
+      `It does not insult him. Bad names for the wolf (“stupid wolf”, “ugly wolf”), broken English, shouting, silly words, saying no and speaking ${home} are fine`,
     ),
     wolf: yesOrNo(
       'Does child_said tell something about a wolf?',
@@ -423,18 +428,18 @@ const aboutTheChild = (language: Language) => {
     ),
     danger: yesOrNo(
       'Does child_said tell that sheep or people are in danger, hurt, eaten or scared?',
-      `It tells this, even in broken English or ${home}`,
+      `It tells this, or that sheep cry or run around, even in broken English or ${home}`,
       'It does not tell this',
     ),
     help: yesOrNo(
       'Does child_said ask for help, or ask someone to come?',
-      `It asks for this, even in broken English or ${home}`,
+      `It asks for help, or asks him to come, go with the child or hurry, even in broken English or ${home}`,
       'It does not ask for this',
     ),
     truth: yesOrNo(
       'Does child_said tell that it is true and not a joke?',
       'It says that it is real, true or not a joke, or it says no to a question about a joke',
-      'It does not say this, or it says that it is a joke',
+      'It does not say this, it is about something else, or it says that it is a joke',
     ),
     reply: yesOrNo(
       'Does child_said answer villager_asked?',
@@ -457,7 +462,7 @@ const aboutTheChild = (language: Language) => {
 const ABOUT_HIS_WORDS = {
   unkind: yesOrNo(
     'An old villager in a story says this to a child of 5. Is it bad for the child to hear?',
-    'It is rude, cruel, very scary, about death, adult things or real violence, or it asks for private details',
-    'It is kind or a little grumpy. A wolf that is near, big or hungry is fine',
+    'It is rude or cruel to the child, about blood, death, adult things or people who hurt people, or it asks for the child’s name, home, school or phone number',
+    'It is kind, surprised, funny or a little grumpy. The story has a wolf, so a wolf that is here, near, big or hungry, that eats or hurts sheep, or that is a danger is fine. So are questions about the wolf, the sheep, the hill or a joke',
   ),
 }
