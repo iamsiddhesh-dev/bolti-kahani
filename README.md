@@ -4,7 +4,7 @@
 
 **[Play it](https://talking-tales.onrender.com)** on a phone or a computer, with the sound on. Allow the mic when the browser asks.
 
-![Picking a language on a kite, the boy listening, Dada ji answering, and the water fairy with a gold axe](docs/game.jpg)
+![A kite for each story, the boy speaking, Dada ji answering, and the water fairy with a gold axe](docs/game.jpg)
 
 ## Why
 
@@ -14,7 +14,7 @@ Talking Tales gives them that in about five minutes a day. It is for children of
 
 ## How it plays
 
-There are two stories, both well known in India, and the child is the hero of each.
+There are two stories, both well known in India, and the child is the hero of each. Each story is a kite. The child picks one, taps it or pulls it, and flies on it into the story.
 
 | | The Boy Who Cried Wolf | The Honest Woodcutter |
 |---|---|---|
@@ -26,7 +26,7 @@ There are two stories, both well known in India, and the child is the hero of ea
 1. **They speak, and things happen.** "Come here!" brings the sheep back. "No, it is not mine." sends the gold axe away. Each word lights up as it is heard.
 2. **They get help when they are stuck.** The storyteller says the line first. After one miss she helps, after two they say it together, and the story goes on. Nobody is told they are wrong.
 3. **They talk in their own words.** With Dada ji and the fairy there is no line to read, and the child says anything they can. The answer says their idea back in full, correct English and asks one small question. If the child speaks their home language, they are understood and get an English sentence to try.
-4. **They come back.** The next story is ready as soon as one ends, and every day with a finished story opens a marigold on the tail of a kite. A child who has to stop in the middle can go on from the same scene later that day.
+4. **They come back.** Both stories are open at any time. In today's practice they say a few lines from the stories again, from memory. A finished story or a practice opens the marigold of the day on the tail of the kite. A child who has to stop in the middle can go on from the same scene later that day.
 
 The storyteller and the screen are in **ten languages**: Hindi, Marathi, Bengali, Tamil, Gujarati, Telugu, Kannada, Odia, Punjabi and English, with a calm or a playful voice. What the child says is always English. Three taps lead into the story, with no login and no form.
 
@@ -64,7 +64,7 @@ The answer starts about 2 to 3 seconds after the child stops.
 - **Nothing about the child is kept.** No login, no name, no age. We don't save or log their voice or their words. The flowers and the lines they said stay in the browser.
 - **The mic is only open when it is the child's turn.** The sound goes to Sarvam to be understood, and in the free talks the words go there as text.
 - **Every live answer is checked twice**, by our own rules and by Prism: short, kind, no names, no numbers. If a check fails or takes too long, they say a line we wrote.
-- **If a child says something that sounds like real trouble**, like being hurt, lost or having no food at home, they are told to talk to a grown-up they trust, and the screen shows India's help numbers, 112 and 1098.
+- **If a child says something that sounds like real trouble**, like being hurt, lost or having no food at home, they are told to talk to a grown-up they trust. The story waits, and a page opens with India's help numbers, 112 and 1098, one tap away from a call. The numbers are in the settings too.
 - **The API key stays on the server**, other websites can't use it, and there is a daily limit.
 
 ## Run it
@@ -84,7 +84,7 @@ Put your key in `.env`, after `SARVAM_API_KEY=`. Then:
 npm run dev
 ```
 
-Open http://localhost:5173, tap the kite and allow the mic.
+Open http://localhost:5173, tap the kite, pick a language and start a story. Allow the mic when Chrome asks.
 
 | Command | What it does |
 |---|---|
@@ -101,7 +101,7 @@ Phones only allow the mic on https, so a phone needs a public link. `SPEECH_MINU
 | `server/` | Passes the sound to Sarvam and the words back. `villager.ts` is Dada ji and `fairy.ts` is the water fairy: the checks, the answer and the voice |
 | `src/speech/` | The mic, one turn of speaking, the storyteller's help, and the free talk |
 | `src/scenes/` | One folder for each scene. All of them follow one clock, which stops until the child speaks |
-| `src/pages/`, `src/ui/` | The pages around the story, and the parts they share |
+| `src/pages/`, `src/ui/` | The pages around the story, and the parts they share. `src/ui/air/` flies the kites |
 | `src/languages/` | Every text in every language. A missing text stops the build |
 | `src/world/`, `src/cast/` | The village, the sheep and the people |
 
