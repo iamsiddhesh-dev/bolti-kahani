@@ -6,13 +6,14 @@ export const ta: Translations = {
   'This is a small village. And this is a boy.': 'இது ஒரு சின்ன கிராமம். இவன் ஒரு சிறுவன்.',
   'Every day, he takes his sheep up the hill.': 'அவன் தினமும் தன் ஆடுகளை மலைக்கு அழைத்துப் போவான்.',
   'Today, you are the boy! When you speak, the story moves.':
-    'இன்று அந்தச் சிறுவன் நீதான்! நீ ஆங்கிலத்தில் பேசினால், கதை நகரும்.',
-  'The sheep went too far. Call them!': 'ஆடுகள் ரொம்ப தூரம் போய்விட்டன. அவற்றைக் கூப்பிடு!',
-  'Here they come! Even the sleepy one.': 'பார், எல்லா ஆடுகளும் வந்துவிட்டன! தூங்கிக்கொண்டிருந்த ஆடும் வந்துவிட்டது!',
+    'இன்று அந்தச் சிறுவன் நீங்கள்தான்! நீங்கள் ஆங்கிலத்தில் பேசினால், கதை நகரும்.',
+  'The sheep went too far. Please call them!': 'ஆடுகள் ரொம்ப தூரம் போய்விட்டன. அவற்றைக் கூப்பிடுங்கள்!',
+  'Here they come! Even the sleepy one.':
+    'பாருங்கள், எல்லா ஆடுகளும் வந்துவிட்டன! தூங்கிக்கொண்டிருந்த ஆடும் வந்துவிட்டது!',
   'All day, only sheep. No friends. No games.':
     'நாள் முழுவதும் ஆடுகள் மட்டும்தான். நண்பர்கள் இல்லை, விளையாட்டும் இல்லை.',
   'Come here!': 'இங்கே வாருங்கள்!',
-  'The sheep are still eating. Let’s call again.': 'ஆடுகள் இன்னும் சாப்பிடுகின்றன. வா, மறுபடியும் கூப்பிடலாம்.',
+  'The sheep are still eating. Let’s call again.': 'ஆடுகள் இன்னும் சாப்பிடுகின்றன. வாருங்கள், மறுபடியும் கூப்பிடலாம்.',
 
   // scene 2
   'The boy was bored.': 'சிறுவனுக்குச் சலிப்பாக இருந்தது.',
@@ -20,39 +21,39 @@ export const ta: Translations = {
   '“We are coming!”': '“நாங்கள் வருகிறோம்!”',
   'There was no wolf. But someone heard him…': 'ஓநாய் இல்லவே இல்லை. ஆனால் யாரோ அவன் குரலைக் கேட்டுவிட்டார்கள்…',
   'Wolf! Wolf!': 'ஓநாய்! ஓநாய்!',
-  'Take a big breath. Let’s try again.': 'நன்றாக மூச்சை இழுத்துக்கொள். வா, மறுபடியும் சொல்லலாம்.',
+  'Take a big breath. Let’s try again.': 'நன்றாக மூச்சை இழுத்துக்கொள்ளுங்கள். வாருங்கள், மறுபடியும் சொல்லலாம்.',
 
   // scene 3
   '“Where is the wolf?”': '“ஓநாய் எங்கே?”',
-  'Uh-oh! Tell them the truth.': 'ஐயோ! அவர்களிடம் உண்மையைச் சொல்.',
+  'Uh-oh! Please tell them the truth.': 'ஐயோ! அவர்களிடம் உண்மையைச் சொல்லுங்கள்.',
   '“A joke? I ran all the way!”': '“விளையாட்டா? நான் இவ்வளவு தூரம் ஓடி வந்தேன்!”',
   '“And my tea is cold now!”': '“என் டீயும் ஆறிவிட்டது!”',
   'They were not happy. They all went home.': 'அவர்களுக்கு அது பிடிக்கவில்லை. எல்லோரும் வீட்டுக்குப் போய்விட்டார்கள்.',
   'It was a joke.': 'அது சும்மா விளையாட்டு.',
-  'They are waiting. Let’s tell them.': 'அவர்கள் காத்திருக்கிறார்கள். வா, அவர்களிடம் சொல்லலாம்.',
+  'They are waiting. Let’s tell them.': 'அவர்கள் காத்திருக்கிறார்கள். வாருங்கள், அவர்களிடம் சொல்லலாம்.',
 
   // scene 4
-  'Look! Now there is a real wolf! Call the village!':
-    'பார்! இப்போது நிஜமாகவே ஓநாய் வந்துவிட்டது! ஊர்க்காரர்களைக் கூப்பிடு!',
+  'Look! Now there is a real wolf! Please call the village!':
+    'பாருங்கள்! இப்போது நிஜமாகவே ஓநாய் வந்துவிட்டது! ஊர்க்காரர்களைக் கூப்பிடுங்கள்!',
   '“Is it a wolf?”': '“ஓநாயா?”',
   '“No, no. It is a joke again.”': '“இல்லை, இல்லை. மறுபடியும் விளையாட்டுதான்.”',
   'You called so well! But nobody came. They thought it was a joke.':
-    'நீ ரொம்ப நன்றாகக் கூப்பிட்டாய்! ஆனால் யாரும் வரவில்லை. இது விளையாட்டு என்று நினைத்துவிட்டார்கள்.',
+    'நீங்கள் ரொம்ப நன்றாகக் கூப்பிட்டீர்கள்! ஆனால் யாரும் வரவில்லை. இது விளையாட்டு என்று நினைத்துவிட்டார்கள்.',
   'Help! Help!': 'காப்பாற்றுங்கள்! காப்பாற்றுங்கள்!',
   'This wolf is very slow. We have time. Let’s call again.':
-    'இந்த ஓநாய் ரொம்ப மெதுவாக நடக்கிறது. இன்னும் நேரம் இருக்கிறது. வா, மறுபடியும் கூப்பிடலாம்.',
+    'இந்த ஓநாய் ரொம்ப மெதுவாக நடக்கிறது. இன்னும் நேரம் இருக்கிறது. வாருங்கள், மறுபடியும் கூப்பிடலாம்.',
 
   // scene 5
   'The boy ran to the village. Dada ji was drinking his tea.':
     'சிறுவன் கிராமத்துக்கு ஓடினான். தாத்தா டீ குடித்துக்கொண்டிருந்தார்.',
   '“You again? Is it another joke?”': '“மறுபடியும் நீயா? இதுவும் விளையாட்டா?”',
-  'He does not believe you. Tell him what you saw! Use your own words.':
-    'அவர் நம்பவில்லை. நீ என்ன பார்த்தாய் என்று ஆங்கிலத்தில் சொல்! உன் சொந்த வார்த்தைகளில்.',
+  'He does not believe you. Please tell him what you saw! Use your own words.':
+    'அவர் நம்பவில்லை. நீங்கள் என்ன பார்த்தீர்கள் என்று ஆங்கிலத்தில் சொல்லுங்கள்! உங்கள் சொந்த வார்த்தைகளில்.',
   '“I believe you!”': '“நான் உன்னை நம்புகிறேன்!”',
   '“Everyone, come to the hill!”': '“எல்லோரும் மலைக்கு வாருங்கள்!”',
-  'You did it! You used your own words!': 'அருமை! நீ உன் சொந்த வார்த்தைகளில் சொன்னாய்!',
+  'You did it! You used your own words!': 'அருமை! நீங்கள் உங்கள் சொந்த வார்த்தைகளில் சொன்னீர்கள்!',
   'Hmm…': 'ம்ம்…',
-  'Take your time. You can say:': 'மெதுவாக யோசி. ஆங்கிலத்தில் இப்படிச் சொல்:',
+  'Take your time. You can say:': 'மெதுவாக யோசியுங்கள். ஆங்கிலத்தில் இப்படிச் சொல்லுங்கள்:',
   'The wolf is here!': 'ஓநாய் வந்துவிட்டது!',
   'You can say: The wolf is near my sheep!': 'ஆங்கிலத்தில் இப்படிச் சொல்: ஓநாய் என் ஆடுகளின் அருகில் இருக்கிறது!',
   'The wolf is near my sheep!': 'ஓநாய் என் ஆடுகளின் அருகில் இருக்கிறது!',
@@ -65,41 +66,41 @@ export const ta: Translations = {
   'Your face says it is true.': 'இது உண்மை என்று உன் முகமே சொல்கிறது.',
 
   // scene 6
-  'Now the boy is not alone. Tell the wolf to go!': 'இப்போது சிறுவன் தனியாக இல்லை. ஓநாயைப் போகச் சொல்!',
+  'Now the boy is not alone. Please tell the wolf to go!': 'இப்போது சிறுவன் தனியாக இல்லை. ஓநாயைப் போகச் சொல்லுங்கள்!',
   '“The wolf is gone!”': '“ஓநாய் ஓடிவிட்டது!”',
   '“Well done!”': '“சபாஷ்!”',
   '“Can I drink my tea now?”': '“இப்போது என் டீயைக் குடிக்கலாமா?”',
   'The sheep were safe. And from that day, the boy told the truth.':
     'ஆடுகள் பத்திரமாக இருந்தன. அன்றிலிருந்து சிறுவன் உண்மையே பேசினான்.',
-  'You told this story in English! Well done!': 'நீ இந்தக் கதையை ஆங்கிலத்தில் சொன்னாய்! சபாஷ்!',
+  'You told this story in English! Well done!': 'நீங்கள் இந்தக் கதையை ஆங்கிலத்தில் சொன்னீர்கள்! சபாஷ்!',
   'Go away, wolf!': 'ஓடிப் போ, ஓநாயே!',
-  'The wolf is thinking. Let’s tell him again.': 'ஓநாய் யோசிக்கிறது. வா, மறுபடியும் சொல்லலாம்.',
+  'The wolf is thinking. Let’s tell him again.': 'ஓநாய் யோசிக்கிறது. வாருங்கள், மறுபடியும் சொல்லலாம்.',
 
   // the narrator helps
-  'Now you!': 'இப்போது நீ ஆங்கிலத்தில் சொல்!',
-  'Let’s say it together!': 'வா, சேர்ந்து சொல்லலாம்!',
+  'Now you!': 'இப்போது நீங்கள் ஆங்கிலத்தில் சொல்லுங்கள்!',
+  'Let’s say it together!': 'வாருங்கள், சேர்ந்து சொல்லலாம்!',
 
   // the mic
-  'Listen first': 'முதலில் கேள்',
-  'Get ready…': 'கொஞ்சம் பொறு, தயாராகு',
-  'Speak now!': 'இப்போது ஆங்கிலத்தில் பேசு!',
-  'Speak! Use your own words': 'ஆங்கிலத்தில் பேசு, உன் சொந்த வார்த்தைகளில்!',
+  'Please listen first': 'முதலில் கேளுங்கள்',
+  'Get ready…': 'கொஞ்சம் பொறுங்கள், தயாராகுங்கள்',
+  'Please speak now!': 'இப்போது ஆங்கிலத்தில் பேசுங்கள்!',
+  'Please speak! Use your own words': 'ஆங்கிலத்தில் பேசுங்கள், உங்கள் சொந்த வார்த்தைகளில்!',
   'I can hear you': 'கேட்கிறது',
-  'I didn’t hear you. Try again': 'கேட்கவில்லை, மறுபடியும் சொல்',
-  'Say it with me': 'என்னுடன் சேர்ந்து சொல்',
+  'I didn’t hear you. Please try again': 'கேட்கவில்லை, மறுபடியும் சொல்லுங்கள்',
+  'Please say it with me': 'என்னுடன் சேர்ந்து சொல்லுங்கள்',
   'Well said!': 'சபாஷ்!',
 
   // help in the story
-  'Hear it again': 'மறுபடியும் கேள்',
-  'Mic not working? Go on': 'மைக் வேலை செய்யவில்லையா? கதையைத் தொடர்',
-  'Need help? You can call.': 'உதவி வேண்டுமா? ஃபோன் செய்.',
+  'Hear it again': 'மறுபடியும் கேளுங்கள்',
+  'Mic not working? Go on': 'மைக் வேலை செய்யவில்லையா? கதையைத் தொடருங்கள்',
+  'Need help? You can call.': 'உதவி வேண்டுமா? ஃபோன் செய்யுங்கள்.',
   'Help right now': 'உடனடி உதவி',
   'Children’s helpline': 'குழந்தைகள் உதவி எண்',
 
   // first steps
-  'Hello! Let’s speak English in a story!': 'வணக்கம்! வா, கதைக்குள் ஆங்கிலம் பேசலாம்!',
+  'Hello! Let’s speak English in a story!': 'வணக்கம்! வாருங்கள், கதைக்குள் ஆங்கிலம் பேசலாம்!',
   'Which language do you speak at home?': 'நீங்கள் வீட்டில் எந்த மொழி பேசுவீர்கள்?',
-  'Which voice do you like?': 'உனக்கு எந்தக் குரல் பிடிக்கும்?',
+  'Which voice do you like?': 'உங்களுக்கு எந்தக் குரல் பிடிக்கும்?',
   Calm: 'அமைதி',
   Playful: 'உற்சாகம்',
   Next: 'அடுத்து',
@@ -112,7 +113,7 @@ export const ta: Translations = {
     'கதையில் பூ மலரும்போது, நீங்கள் ஆங்கிலத்தில் பேசலாம்.',
   'Your words will move the story!': 'நீங்கள் பேசினால் கதை நகரும்!',
   'Just watch': 'இப்போது பாருங்கள்',
-  'Every day you play, a flower opens.': 'தினமும் விளையாடு, தினமும் ஒரு பூ மலரும்.',
+  'Every day you play, a flower opens.': 'தினமும் விளையாடுங்கள், தினமும் ஒரு பூ மலரும்.',
 
   // home
   'The Boy Who Cried Wolf': 'ஓநாய் வருது!',
@@ -121,38 +122,39 @@ export const ta: Translations = {
   Settings: 'அமைப்புகள்',
   day: 'நாள்',
   days: 'நாட்கள்',
-  'You spoke, and a flower opened!': 'உன் குரலால் ஒரு பூ மலர்ந்தது!',
+  'You spoke, and a flower opened!': 'உங்கள் குரலால் ஒரு பூ மலர்ந்தது!',
   'See you tomorrow!': 'நாளை பார்க்கலாம்!',
-  'Play today, or your flowers will fall!': 'இன்று விளையாடு, இல்லையென்றால் பூக்கள் உதிர்ந்துவிடும்!',
-  'Your flowers fell. Let’s grow new ones!': 'பூக்கள் உதிர்ந்துவிட்டன. வா, புதிய பூக்களை மலரவைக்கலாம்!',
+  'Play today, or your flowers will fall!': 'இன்று விளையாடுங்கள், இல்லையென்றால் பூக்கள் உதிர்ந்துவிடும்!',
+  'Your flowers fell. Let’s grow new ones!': 'பூக்கள் உதிர்ந்துவிட்டன. வாருங்கள், புதிய பூக்களை மலரவைக்கலாம்!',
 
   // my flowers
   'Today’s flower is open!': 'இன்றைய பூ மலர்ந்துவிட்டது!',
-  'Today’s flower is waiting for you!': 'இன்றைய பூ உனக்காகக் காத்திருக்கிறது!',
+  'Today’s flower is waiting for you!': 'இன்றைய பூ உங்களுக்காகக் காத்திருக்கிறது!',
   longest: 'அதிகபட்சம்',
   story: 'கதை',
   stories: 'கதைகள்',
   'Finish a story, and a flower opens!': 'ஒரு கதையை முடித்தால், ஒரு பூ மலரும்!',
-  'Play today’s story': 'இன்றைய கதையை விளையாடு',
-  'Share my flowers': 'என் பூக்களைக் காட்டு',
+  'Play today’s story': 'இன்றைய கதையை விளையாடுங்கள்',
+  'Share my flowers': 'என் பூக்களைக் காட்டுங்கள்',
   'I can say': 'என்னால் சொல்ல முடியும்',
   'My card': 'என் கார்டு',
   'Your card comes with your first flower!': 'முதல் பூ மலர்ந்ததும் கார்டும் கிடைக்கும்!',
-  'Share this picture': 'இந்தப் படத்தைப் பகிர்',
+  'Share this picture': 'இந்தப் படத்தைப் பகிருங்கள்',
   'Picture saved': 'படம் சேமிக்கப்பட்டது',
 
   // settings
   Language: 'மொழி',
-  'Listen in your language. Speak in English!': 'உன் மொழியில் கேள். ஆங்கிலத்தில் பேசு!',
-  'Try the mic': 'மைக்கைச் சோதித்துப் பார்',
-  'Tap the flower': 'பூவைத் தொடு',
-  'Say “Hello!”': '“Hello!” என்று சொல்',
-  'I heard nothing. Come closer.': 'எதுவும் கேட்கவில்லை. அருகில் வந்து பேசு.',
+  'Listen in your language. Speak in English!': 'உங்கள் மொழியில் கேளுங்கள். ஆங்கிலத்தில் பேசுங்கள்!',
+  'A question about the mic is coming. Please tap “Allow”!': 'இப்போது மைக் பற்றி ஒரு கேள்வி வரும். “Allow” என்பதைத் தொடுங்கள்!',
+  'Try the mic': 'மைக்கைச் சோதித்துப் பாருங்கள்',
+  'Please tap the flower': 'பூவைத் தொடுங்கள்',
+  'Say “Hello!”': '“Hello!” என்று சொல்லுங்கள்',
+  'I heard nothing. Please come closer.': 'எதுவும் கேட்கவில்லை. அருகில் வந்து பேசுங்கள்.',
   'Your mic works!': 'மைக் வேலை செய்கிறது!',
   'The mic is off': 'மைக் அணைந்திருக்கிறது',
-  'Tap the sign next to the web address.': 'இணைய முகவரிக்கு அருகில் உள்ள சின்னத்தைத் தொடு.',
-  'Turn the microphone on.': 'மைக்ரோஃபோனை இயக்கு.',
-  'Open this page again.': 'இந்தப் பக்கத்தை மறுபடியும் திற.',
+  'Tap the sign next to the web address.': 'இணைய முகவரிக்கு அருகில் உள்ள சின்னத்தைத் தொடுங்கள்.',
+  'Turn the microphone on.': 'மைக்ரோஃபோனை இயக்குங்கள்.',
+  'Open this page again.': 'இந்தப் பக்கத்தை மறுபடியும் திறந்து பாருங்கள்.',
   'For parents': 'பெற்றோருக்கு',
   'How children learn here': 'குழந்தைகள் இங்கே எப்படிக் கற்றுக்கொள்கிறார்கள்',
   'What happens to the voice': 'குரல் என்ன ஆகிறது',

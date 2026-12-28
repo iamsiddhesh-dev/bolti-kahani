@@ -1,7 +1,7 @@
 import type { Line, Words } from '../scene'
 
 export const captions = {
-  start: { voice: '6-start', told: true, en: 'Now the boy is not alone. Tell the wolf to go!' },
+  start: { voice: '6-start', told: true, en: 'Now the boy is not alone. Please tell the wolf to go!' },
   gone: { voice: '6-gone', en: '“The wolf is gone!”' },
   well: { voice: '6-well', en: '“Well done!”' },
   tea: { voice: '6-tea', en: '“Can I drink my tea now?”' },

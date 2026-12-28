@@ -16,9 +16,6 @@ import * as truth from './truth/words'
 
 const stories = { morning, shout, truth, nobody, doubt, away }
 
-/** These are recorded together, once. Take a name out as soon as its files are there. */
-const TO_RECORD = ['howto-listen', 'howto-speak', 'howto-move', 'welcome-ask', 'welcome-name']
-
 const choices = LANGUAGES.flatMap(({ code }) => (['calm', 'playful'] as const).map((narrator) => [code, narrator] as const))
 
 test.each(choices)('there is a voice file for all words in %s, %s', (language, narrator) => {
@@ -26,7 +23,7 @@ test.each(choices)('there is a voice file for all words in %s, %s', (language, n
   const pages = [...Object.values<Words>({ ...home, ...howto, hello, ask }).map(narrated), nameVoice(language)]
   const names = [...Object.values(stories).flatMap((words) => voicesIn(words as unknown as Story)), ...pages, ...coachVoices()]
   const missing = names.filter((name) => !existsSync(`public/voices/${name}.mp3`))
-  expect(missing.sort()).toEqual(TO_RECORD.map((name) => `${language}/${narrator}/${name}`).sort())
+  expect(missing).toEqual([])
 })
 
 test('the narrator speaks only the picked language, and the people only English', () => {

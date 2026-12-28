@@ -60,12 +60,12 @@ function Language() {
 type Check = 'idle' | 'opening' | 'open' | 'hearing' | Exclude<MicAnswer, 'stopped'>
 
 const CHECKS: Record<Check, { mic: Mic; en: English }> = {
-  idle: { mic: 'together', en: 'Tap the flower' },
+  idle: { mic: 'together', en: 'Please tap the flower' },
   opening: { mic: 'ready', en: 'Get ready…' },
   open: { mic: 'speak', en: 'Say “Hello!”' },
   hearing: { mic: 'hearing', en: 'I can hear you' },
   works: { mic: 'done', en: 'Your mic works!' },
-  quiet: { mic: 'missed', en: 'I heard nothing. Come closer.' },
+  quiet: { mic: 'missed', en: 'I heard nothing. Please come closer.' },
   blocked: { mic: 'missed', en: 'The mic is off' },
 }
 

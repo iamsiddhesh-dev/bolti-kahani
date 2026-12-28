@@ -17,7 +17,7 @@ const PETALS = RINGS.flatMap((ring, ringIndex) =>
 )
 
 /** How open the flower is in each state. */
-const OPEN: Record<Mic, number> = { off: 0.55, next: 0.55, ready: 0.46, speak: 1, hearing: 0.92, missed: 0.62, together: 0.8, done: 1.12 }
+const OPEN: Record<Mic, number> = { off: 0.55, next: 0.55, ready: 0.46, speak: 1, hearing: 0.92, missed: 0.62, blocked: 0.62, together: 0.8, done: 1.12 }
 
 function petalPath(length: number, width: number) {
   const [w, l] = [width, length]
@@ -49,7 +49,7 @@ export function Marigold({ mic }: { mic: Mic }) {
       PETALS.forEach(({ angle, i, ringIndex }, index) => {
         const flutter = loudness * (0.32 + 0.3 * Math.sin(i * 2.1 + now * 17 + ringIndex))
         const length = Math.max(0.12, open.current + breath + flutter)
-        const droop = mic === 'missed' ? Math.sin((angle * Math.PI) / 180) * 16 : 0
+        const droop = mic === 'missed' || mic === 'blocked' ? Math.sin((angle * Math.PI) / 180) * 16 : 0
         petals.current[index]?.setAttribute(
           'transform',
           `rotate(${angle + droop}) scale(${0.72 + 0.28 * length} ${length})`,

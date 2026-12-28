@@ -23,7 +23,7 @@ export function TalkPanel({ talk }: { talk: FreeTalk }) {
           <p className={`line ${hint.en.length > MOST_LETTERS ? 'is-long' : ''}`}>{hint.en}</p>
         </div>
       )}
-      <MicFlower mic={mic} speak={hint ? undefined : 'Speak! Use your own words'} onTryAgain={hear} />
+      <MicFlower mic={mic} speak={hint ? undefined : 'Please speak! Use your own words'} onTryAgain={hear} />
       {!hint && (
         <button className="hear" aria-label="Hear Dada ji again" onClick={hear}>
           <SpeakerIcon />

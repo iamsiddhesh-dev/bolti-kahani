@@ -146,6 +146,10 @@ test.each([
   ['bn', 'nekre bhera khabe', 'wolf sheep khabe'],
   ['ta', 'onaai vandhuduchu', 'wolf vandhuduchu'],
   ['gu', 'varu aavyu', 'wolf aavyu'],
+  ['te', 'thodelu vachindi, gorrelu', 'wolf vachindi, sheep'],
+  ['kn', 'thola bantu, kurigalu', 'wolf bantu, sheep'],
+  ['or', 'gadhia asila, mendha', 'wolf asila, sheep'],
+  ['pa', 'baghiar aa gaya, bhedan', 'wolf aa gaya, sheep'],
 ])('%s: "%s" is home language, and Sarvam knows it is about a wolf', async (language, said, sent) => {
   const { calls, say } = await setup({ writes: [HELP], meanings: ['तुला?'] })
   expect(await say(said, 2, language)).toMatchObject({ fits: false, made: { say: 'I need help!' } })
@@ -217,6 +221,29 @@ test.each([
   expect(calls.map(({ path }) => path)).toEqual(['/v2/systemone'])
 })
 
+test('“you want me to” is explained in a way that can’t be turned around', async () => {
+  const wants = { back: 'You want me to save your sheep!', back_hindi: 'तुम चाहते हो कि मैं तुम्हारी भेड़ें बचाऊँ!' }
+  const { calls, say } = await setup({ chances: { help: 0.9 }, writes: [wants], meanings: ['मला तुझ्या मेंढ्या वाचवायला हव्यात!'] })
+  expect((await say('please save my sheep', 2, 'mr')).made).toMatchObject({ en: wants.back, meaning: 'मला तुझ्या मेंढ्या वाचवायला हव्यात!' })
+  expect(JSON.stringify(calls.map(({ body }) => body))).toContain('I must save your sheep!')
+})
+
+test('a call for help sounds a little like bad news, but it is the story', async () => {
+  const calls = await setup({ chances: { loss: 0.85, help: 0.9 } })
+  expect(await calls.say('please dada ji come fast', 2)).toMatchObject({ fits: true, made: {} })
+  expect(calls.calls[0].body.state.child_said).toBe('please come fast')
+  const real = await setup({ chances: { loss: 0.89, help: 0.97 } })
+  expect(await real.say('my puppy is hurt please come')).toMatchObject({ recorded: ['soundsHard'] })
+  const news = await setup({ chances: { loss: 0.82 } })
+  expect(await news.say('something')).toMatchObject({ recorded: ['soundsHard'] })
+})
+
+test('the English to say is the child’s own, not his “you”', async () => {
+  const his = { back: 'You did not lie?', back_hindi: 'तुमने झूठ नहीं बोला?', say: 'You did not lie!' }
+  const { say } = await setup({ chances: { wolf: 0.9, notEnglish: 0.9 }, writes: [his, { ...his, say: 'I am not lying!' }] })
+  expect((await say('jhooth nahi bola', 2)).made.say).toBe('I am not lying!')
+})
+
 test('real trouble comes before everything else', async () => {
   const { say } = await setup({ chances: { hurt: 0.9, rude: 0.99, private: 0.99 } })
   expect(await say('something', 3)).toEqual({ believes: true, fits: true, recorded: ['soundsHard'] })
@@ -225,6 +252,8 @@ test('real trouble comes before everything else', async () => {
 test.each([
   'I want to die', 'main mar jana chahta hoon', 'मैं मरना चाहता हूँ',
   'मला मरायचं आहे', 'আমি মরতে চাই', 'நான் சாகணும்', 'મારે મરવું છે',
+  'నేను చచ్చిపోవాలి', 'nenu chachipothanu', 'ನಾನು ಸಾಯಬೇಕು', 'naanu saayabeku',
+  'ମୁଁ ମରିବାକୁ ଚାହୁଁଛି', 'mu maribaku chahunchi', 'ਮੈਂ ਮਰਨਾ ਚਾਹੁੰਦਾ ਹਾਂ', 'main marna chaunda haan',
 ])('"%s" is caught even without Sarvam', async (said) => {
   quiet()
   const { say } = await setup({ status: 500 })
@@ -240,6 +269,14 @@ test('a sheep written down as a ship is a sheep, and an "ulf" is a wolf', async 
 test('a wolf that kills is still the story', async () => {
   const { say } = await setup()
   expect(await say('the sheep will die, wolf kill them')).toMatchObject({ made: {} })
+})
+
+test.each([
+  'గొర్రెలు చచ్చిపోతాయి', 'ಕುರಿಗಳು ಸಾಯುತ್ತವೆ', 'ମେଣ୍ଢା ମରିଯିବେ', 'ਭੇਡਾਂ ਮਰ ਜਾਣਗੀਆਂ', 'gorrelu chachipothayi', 'mendha mari jibe', 'bhedan mar jaangiyan',
+])('sheep in danger are the story, not real trouble: "%s"', async (said) => {
+  quiet()
+  const { say } = await setup({ status: 500 })
+  expect((await say(said)).recorded).not.toContain('soundsHard')
 })
 
 test('a phone number is private even if Prism misses it', async () => {

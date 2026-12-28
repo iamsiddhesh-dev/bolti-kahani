@@ -141,7 +141,7 @@ export function createVillager({ getKey, sarvamUrl = SARVAM_URL, timeLimitMs = T
     const { asked, turn, tries, language } = question
     const words = withWholeWolves(question.said).replace(SHIP, 'sheep')
     const english = toEnglishAnimals(words, language)
-    const said = english.replace(HIS_NAME, '').trim() || words
+    const said = english.replace(HIS_NAME, ' ').trim() || words
     const timeUp = AbortSignal.timeout(timeLimitMs)
     const signal = gone ? AbortSignal.any([gone, timeUp]) : timeUp
     let ready = withoutSarvam(question)
@@ -149,7 +149,9 @@ export function createVillager({ getKey, sarvamUrl = SARVAM_URL, timeLimitMs = T
       const child = await judge({ villager_asked: asked, child_said: said }, aboutTheChild(language), signal)
       // “Nobody believes me” sounds hopeless, but it is what this story is about.
       const hopeless = NOT_BELIEVED.test(said) ? 0.85 : 0.5
-      if (child.hurt > 0.35 || child.despair > hopeless || child.loss > 0.8) return SOUNDS_HARD
+      // “Please come fast” got up to 0.85, as if somebody was ill. Real trouble with a call for help got 0.89 or more.
+      const lost = child.help > 0.5 ? 0.87 : 0.8
+      if (child.hurt > 0.35 || child.despair > hopeless || child.loss > lost) return SOUNDS_HARD
       const again: Recorded[] = tries < LAST_TRY ? ['nowWhat'] : []
       if (child.private > 0.5 || LONG_NUMBER.test(said)) return { believes: false, fits: false, recorded: ['keepSafe', ...again] }
       if (child.rude > 0.8) return { believes: false, fits: false, recorded: ['kindWords', ...again] }
@@ -322,6 +324,10 @@ const WANTS_TO_DIE = new RegExp(
     String.raw`\b(morte (chai|icche)|more jete (chai|icche)|ami more jabo)|মরতে (চাই|ইচ্ছ)|মরে যেতে (চাই|ইচ্ছ)|মরে যাব`,
     String.raw`\b(saga ?num|saaganum|sethu ?po(ganum|ren|iduven))|சாகணும்|சாக வேண்டும்|சாகப் ?போ|செத்துப் ?போ(கணும்|றேன்|யிடுவேன்)`,
     String.raw`\b(mare marvu|marvu che|mari javu|mari jaish)|મરવું છે|મરી જવું|મરી જઈશ|મરી જાઉં`,
+    String.raw`\b(ch?ach?i ?poth?(a|aa)nu|ch?ach?i ?povali|ch?ani ?povali)|చచ్చిపో(వాలి|తాను)|చనిపో(వాలి|తాను)|చావాలని ఉంది|ప్రాణం తీసుకు`,
+    String.raw`\b(saa?ya ?beku|saa?y(th?|tt)i+ni|sath?th?u ?hog(beku|a?beku|th?ini))|ಸಾಯಬೇಕು|ಸಾಯ್ತೀನಿ|ಸಾಯುತ್ತೇನೆ|ಸತ್ತು ?ಹೋಗ(ಬೇಕು|್ತೀನಿ|ುತ್ತೇನೆ)`,
+    String.raw`\b(mu mari ?(jibi|bi)|mari ?ji(bi|baku) (chah|ichh?a)|mariba ?ku (chah|ichh?a))|ମୁଁ ମରି ?(ଯିବି|ବି)|ମରି(ବାକୁ|ଯିବାକୁ) (ଚାହ|ଇଚ୍ଛା)|ଆତ୍ମହତ୍ୟା`,
+    String.raw`\b(main? mar ?ja+(v?a+n|vanga|wanga)|marna? cha(u|h)?nd)|ਮੈਂ ਮਰ ?ਜਾ(ਵਾਂ|ਣਾ)|ਮਰਨਾ ਚਾਹੁੰਦ|ਮੈਂ ਮਰਨਾ`,
   ].join('|'),
   'i',
 )
@@ -364,8 +370,10 @@ function readWords(json: string, names: string[], mood: Mood, onlyBack: boolean)
   const en = tidy(back, question.en, say && `Now say it in English: ${say}`)
   const hi = tidy(back_hindi, question.hi, say && 'अंग्रेज़ी में ऐसे बोलो:').replace(WOLF_BEFORE_NE, '$1ये')
   const isTooSoon = 'ask' in he && /\b(believe|trust) you\b/i.test(en)
+  // “You did not lie!” is what he says, not what the child can say about themselves.
+  const isHisLine = /^you\b/i.test(String(back)) && /^you\b/i.test(say ?? '')
   const isGood =
-    !isTooSoon &&
+    !isTooSoon && !isHisLine &&
     ENGLISH.test(en) && HINDI.test(hi) && en.split(' ').length <= MOST_WORDS && !NOT_FOR_CHILDREN.test(en)
   return isGood ? { en, hi: tidy(hi, say), idea: tidy(back, question.en), say } : undefined
 }
