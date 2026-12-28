@@ -45,6 +45,11 @@ export const pa: Record<keyof typeof hi, string> = {
   '“Then is this one yours?”': '“ਤਾਂ ਕੀ ਇਹ ਤੇਰੀ ਹੈ?”',
   'That is his old axe! Please tell her!': 'ਇਹ ਤਾਂ ਉਸ ਦੀ ਪੁਰਾਣੀ ਕੁਹਾੜੀ ਹੈ! ਉਸ ਨੂੰ ਦੱਸੋ!',
   'Yes, that is mine!': 'ਹਾਂ, ਇਹ ਮੇਰੀ ਹੈ!',
-  '“You told the truth. Take all three!”': '“ਤੂੰ ਸੱਚ ਬੋਲਿਆ। ਤਿੰਨੇ ਲੈ ਜਾ!”',
-  'He told the truth, so he went home with three axes.': 'ਉਸ ਨੇ ਸੱਚ ਬੋਲਿਆ, ਇਸ ਲਈ ਉਹ ਤਿੰਨ ਕੁਹਾੜੀਆਂ ਲੈ ਕੇ ਘਰ ਗਿਆ।',
+  '“The gold axe was not yours, and you said no.”': '“ਸੋਨੇ ਦੀ ਕੁਹਾੜੀ ਤੇਰੀ ਨਹੀਂ ਸੀ, ਅਤੇ ਤੂੰ ‘ਨਹੀਂ’ ਕਿਹਾ।”',
+  '“The silver axe was not yours, and you said no again.”': '“ਚਾਂਦੀ ਵਾਲੀ ਵੀ ਤੇਰੀ ਨਹੀਂ ਸੀ, ਅਤੇ ਤੂੰ ਫਿਰ ‘ਨਹੀਂ’ ਕਿਹਾ।”',
+  'He could say yes and take the gold axe. But he did not lie!':
+    'ਉਹ ‘ਹਾਂ’ ਕਹਿ ਕੇ ਸੋਨੇ ਦੀ ਕੁਹਾੜੀ ਲੈ ਸਕਦਾ ਸੀ। ਪਰ ਉਸ ਨੇ ਝੂਠ ਨਹੀਂ ਬੋਲਿਆ!',
+  '“You are honest! So I give you all three!”': '“ਤੂੰ ਇਮਾਨਦਾਰ ਹੈਂ! ਇਸ ਲਈ ਮੈਂ ਤੈਨੂੰ ਤਿੰਨੇ ਦਿੰਦੀ ਹਾਂ!”',
+  'He told the truth, so the fairy gave him all three. He went home very happy!':
+    'ਉਸ ਨੇ ਸੱਚ ਬੋਲਿਆ, ਇਸ ਲਈ ਜਲਪਰੀ ਨੇ ਉਸ ਨੂੰ ਤਿੰਨੇ ਦੇ ਦਿੱਤੀਆਂ। ਉਹ ਬਹੁਤ ਖੁਸ਼ ਹੋ ਕੇ ਘਰ ਗਿਆ!',
 }

@@ -43,6 +43,11 @@ export const mr: Record<keyof typeof hi, string> = {
   '“Then is this one yours?”': '“मग ही तुझी आहे का?”',
   'That is his old axe! Please tell her!': 'ही तर त्याची जुनी कुऱ्हाड! तिला सांगा!',
   'Yes, that is mine!': 'हो, ही माझी आहे!',
-  '“You told the truth. Take all three!”': '“तू खरं सांगितलंस. तिन्ही घेऊन जा!”',
-  'He told the truth, so he went home with three axes.': 'तो खरं बोलला, म्हणून तीन कुऱ्हाडी घेऊन घरी गेला.',
+  '“The gold axe was not yours, and you said no.”': '“सोन्याची कुऱ्हाड तुझी नव्हती, आणि तू ‘नाही’ म्हटलंस.”',
+  '“The silver axe was not yours, and you said no again.”': '“चांदीचीही तुझी नव्हती, आणि तू पुन्हा ‘नाही’ म्हटलंस.”',
+  'He could say yes and take the gold axe. But he did not lie!':
+    'तो ‘हो’ बोलून सोन्याची कुऱ्हाड घेऊ शकला असता. पण तो खोटं बोलला नाही!',
+  '“You are honest! So I give you all three!”': '“तू प्रामाणिक आहेस! म्हणून मी तुला तिन्ही देते!”',
+  'He told the truth, so the fairy gave him all three. He went home very happy!':
+    'तो खरं बोलला, म्हणून जलपरीने त्याला तिन्ही दिल्या. तो खूप आनंदात घरी गेला!',
 }

@@ -45,7 +45,12 @@ export const ta: Record<keyof typeof hi, string> = {
   '“Then is this one yours?”': '“அப்படியென்றால் இது உன்னுடையதா?”',
   'That is his old axe! Please tell her!': 'இது அவருடைய பழைய கோடாரி! அவரிடம் சொல்லுங்கள்!',
   'Yes, that is mine!': 'ஆமாம், அது என்னுடையது!',
-  '“You told the truth. Take all three!”': '“நீ உண்மையைச் சொன்னாய். மூன்றையும் எடுத்துக்கொள்!”',
-  'He told the truth, so he went home with three axes.':
-    'அவர் உண்மையைச் சொன்னார், அதனால் மூன்று கோடாரிகளோடு வீட்டுக்குப் போனார்.',
+  '“The gold axe was not yours, and you said no.”': '“தங்கக் கோடாரி உன்னுடையது இல்லை, நீயும் ‘இல்லை’ என்று சொன்னாய்.”',
+  '“The silver axe was not yours, and you said no again.”':
+    '“வெள்ளிக் கோடாரியும் உன்னுடையது இல்லை, நீ மறுபடியும் ‘இல்லை’ என்று சொன்னாய்.”',
+  'He could say yes and take the gold axe. But he did not lie!':
+    'அவர் ‘ஆமாம்’ என்று சொல்லி தங்கக் கோடாரியை எடுத்திருக்கலாம். ஆனால் அவர் பொய் சொல்லவில்லை!',
+  '“You are honest! So I give you all three!”': '“நீ நேர்மையானவன்! அதனால் மூன்றையும் உனக்குத் தருகிறேன்!”',
+  'He told the truth, so the fairy gave him all three. He went home very happy!':
+    'அவர் உண்மையைச் சொன்னார், அதனால் நீர் தேவதை மூன்றையும் அவருக்குக் கொடுத்தார். அவர் மிகவும் மகிழ்ச்சியாக வீட்டுக்குப் போனார்!',
 }

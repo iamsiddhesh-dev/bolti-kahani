@@ -42,6 +42,11 @@ export const or: Record<keyof typeof hi, string> = {
   '“Then is this one yours?”': '“ତା’ହେଲେ ଏହା କ’ଣ ତୋର?”',
   'That is his old axe! Please tell her!': 'ଏହା ତ ତା’ର ପୁରୁଣା କୁରାଢ଼ି! ତାକୁ କୁହନ୍ତୁ!',
   'Yes, that is mine!': 'ହଁ, ଏହା ମୋର!',
-  '“You told the truth. Take all three!”': '“ତୁ ସତ କହିଲୁ। ତିନୋଟି ଯାକ ନେଇ ଯା!”',
-  'He told the truth, so he went home with three axes.': 'ସେ ସତ କହିଲା, ସେଥିପାଇଁ ତିନୋଟି କୁରାଢ଼ି ନେଇ ଘରକୁ ଗଲା।',
+  '“The gold axe was not yours, and you said no.”': '“ସୁନା କୁରାଢ଼ି ତୋର ନଥିଲା, ଆଉ ତୁ ‘ନା’ କହିଲୁ।”',
+  '“The silver axe was not yours, and you said no again.”': '“ରୂପାଟା ବି ତୋର ନଥିଲା, ଆଉ ତୁ ପୁଣି ‘ନା’ କହିଲୁ।”',
+  'He could say yes and take the gold axe. But he did not lie!':
+    'ସେ ‘ହଁ’ କହି ସୁନା କୁରାଢ଼ି ନେଇପାରିଥାନ୍ତା। କିନ୍ତୁ ସେ ମିଛ କହିଲା ନାହିଁ!',
+  '“You are honest! So I give you all three!”': '“ତୁ ସଚ୍ଚୋଟ! ସେଥିପାଇଁ ମୁଁ ତୋତେ ତିନୋଟି ଯାକ ଦେଉଛି!”',
+  'He told the truth, so the fairy gave him all three. He went home very happy!':
+    'ସେ ସତ କହିଲା, ସେଥିପାଇଁ ଜଳପରୀ ତାକୁ ତିନୋଟି ଯାକ ଦେଲା। ସେ ବହୁତ ଖୁସି ହୋଇ ଘରକୁ ଗଲା!',
 }

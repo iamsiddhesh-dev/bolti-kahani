@@ -20,7 +20,7 @@ export function stageFell(company: Company) {
     shadows.add(x, z, 0.36)
 
     if (t < T.splash) {
-      man.carry(axes.old)
+      man.hold(axes.old, 1)
       axes.old.update(now, 0)
       // He looks round at the child: that's you!
       man.rig.turnHead(0.3 * smooth(T.you, T.you + 0.4, t) * (1 - smooth(T.slip - 0.6, T.slip - 0.2, t)), 0)

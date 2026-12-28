@@ -44,6 +44,11 @@ export const kn: Record<keyof typeof hi, string> = {
   '“Then is this one yours?”': '“ಹಾಗಾದ್ರೆ ಇದು ನಿನ್ನದಾ?”',
   'That is his old axe! Please tell her!': 'ಇದು ಅವನ ಹಳೆಯ ಕೊಡಲಿ! ಅವಳಿಗೆ ಹೇಳಿ!',
   'Yes, that is mine!': 'ಹೌದು, ಅದು ನನ್ನದು!',
-  '“You told the truth. Take all three!”': '“ನೀನು ಸತ್ಯ ಹೇಳಿದೆ. ಮೂರನ್ನೂ ತಗೊಂಡು ಹೋಗು!”',
-  'He told the truth, so he went home with three axes.': 'ಅವನು ಸತ್ಯ ಹೇಳಿದ, ಅದಕ್ಕೇ ಮೂರು ಕೊಡಲಿಗಳ ಜೊತೆ ಮನೆಗೆ ಹೋದ.',
+  '“The gold axe was not yours, and you said no.”': '“ಚಿನ್ನದ ಕೊಡಲಿ ನಿನ್ನದಾಗಿರಲಿಲ್ಲ, ನೀನು ‘ಇಲ್ಲ’ ಅಂದೆ.”',
+  '“The silver axe was not yours, and you said no again.”': '“ಬೆಳ್ಳಿದೂ ನಿನ್ನದಾಗಿರಲಿಲ್ಲ, ನೀನು ಮತ್ತೆ ‘ಇಲ್ಲ’ ಅಂದೆ.”',
+  'He could say yes and take the gold axe. But he did not lie!':
+    'ಅವನು ‘ಹೌದು’ ಅಂತ ಹೇಳಿ ಚಿನ್ನದ ಕೊಡಲಿ ತಗೋಬಹುದಿತ್ತು. ಆದರೆ ಅವನು ಸುಳ್ಳು ಹೇಳಲಿಲ್ಲ!',
+  '“You are honest! So I give you all three!”': '“ನೀನು ಪ್ರಾಮಾಣಿಕ! ಅದಕ್ಕೇ ನಿನಗೆ ಮೂರನ್ನೂ ಕೊಡ್ತೀನಿ!”',
+  'He told the truth, so the fairy gave him all three. He went home very happy!':
+    'ಅವನು ಸತ್ಯ ಹೇಳಿದ, ಅದಕ್ಕೇ ಜಲದೇವತೆ ಅವನಿಗೆ ಮೂರನ್ನೂ ಕೊಟ್ಟಳು. ಅವನು ತುಂಬಾ ಖುಷಿಯಿಂದ ಮನೆಗೆ ಹೋದ!',
 }

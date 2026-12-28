@@ -42,6 +42,11 @@ export const gu: Record<keyof typeof hi, string> = {
   '“Then is this one yours?”': '“તો શું આ તારી છે?”',
   'That is his old axe! Please tell her!': 'આ તો એની જૂની કુહાડી છે! એને કહો!',
   'Yes, that is mine!': 'હા, આ મારી છે!',
-  '“You told the truth. Take all three!”': '“તેં સાચું કહ્યું. ત્રણેય લઈ જા!”',
-  'He told the truth, so he went home with three axes.': 'એ સાચું બોલ્યો, એટલે ત્રણ કુહાડી લઈને ઘરે ગયો.',
+  '“The gold axe was not yours, and you said no.”': '“સોનાની કુહાડી તારી નહોતી, અને તેં ‘ના’ કહ્યું.”',
+  '“The silver axe was not yours, and you said no again.”': '“ચાંદીની પણ તારી નહોતી, અને તેં ફરીથી ‘ના’ કહ્યું.”',
+  'He could say yes and take the gold axe. But he did not lie!':
+    'એ ‘હા’ કહીને સોનાની કુહાડી લઈ શક્યો હોત. પણ એ ખોટું ન બોલ્યો!',
+  '“You are honest! So I give you all three!”': '“તું પ્રામાણિક છે! એટલે હું તને ત્રણેય આપું છું!”',
+  'He told the truth, so the fairy gave him all three. He went home very happy!':
+    'એ સાચું બોલ્યો, એટલે જળપરીએ એને ત્રણેય આપી. એ ખૂબ ખુશ થઈને ઘરે ગયો!',
 }

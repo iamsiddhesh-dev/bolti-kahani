@@ -49,6 +49,8 @@ export class Rig {
   bones: Record<string, Bone> = {}
   /** The middle of what the left hand holds, in the wrist's space. */
   inGrip = new Vector3()
+  /** The same for the right hand. */
+  inRightGrip = new Vector3()
   private mixer: AnimationMixer
   private actions = new Map<string, AnimationAction>()
   private playing = ''
@@ -92,7 +94,10 @@ export class Rig {
     geometry.setAttribute('color', new BufferAttribute(colors, 3))
     this.mesh.geometry = geometry
     this.mesh.material = this.person.kind === 'wolf' ? fur : skin
-    if (this.person.kind !== 'wolf') this.inGrip = addGrip(this.mesh)
+    if (this.person.kind !== 'wolf') {
+      this.inGrip = addGrip(this.mesh, 'L')
+      this.inRightGrip = addGrip(this.mesh, 'R')
+    }
     this.mesh.frustumCulled = false
     this.mesh.receiveShadow = true
   }
@@ -114,6 +119,7 @@ export class Rig {
   update(dt: number) {
     this.turnSmoothly(dt)
     this.grip(0)
+    this.gripRight(0)
     for (const { bone, position, turn } of this.clipPose) {
       bone.position.copy(position)
       bone.quaternion.copy(turn)
@@ -140,6 +146,9 @@ export class Rig {
   /** Closes the left hand. 0 is open. */
   grip(amount: number) {
     if (this.mesh.morphTargetInfluences) this.mesh.morphTargetInfluences[0] = amount
+  }
+  gripRight(amount: number) {
+    if (this.mesh.morphTargetInfluences) this.mesh.morphTargetInfluences[1] = amount
   }
 
   turnHead(sideways: number, down = 0) {
