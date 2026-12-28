@@ -3,7 +3,7 @@ import type { Company } from '../../cast/company'
 import { makeCups, sipping } from '../../cast/cup'
 import { smooth } from '../../math'
 import { heightAt } from '../../world/ground'
-import { angleTo, clipOffset, turnTo } from '../crowd'
+import { angleTo, clipOffset, lips, turnTo } from '../crowd'
 import { T } from './timeline'
 
 const AUNTY = 1
@@ -43,10 +43,9 @@ export function makeVillagers({ villagers, faces }: Company) {
       villager.play(isStepping ? 'Walk' : i % 3 === 2 ? 'Idle' : 'Idle_Neutral', { fade: 0.2, offset: clipOffset(i) })
       villager.update(dt)
 
-      const asks = i === UNCLE && t > T.ask && t < T.ask + 1.1
-      const answers = i === AUNTY && t > T.joke && t < T.joke + 2.9
-      const chatter = 0.2 + Math.abs(Math.sin(now * 11) * Math.sin(now * 4.3 + 1)) * 0.6
-      faces[i].openMouth(asks || answers ? chatter : 0)
+      const asks = i === UNCLE && t > T.ask && t < T.joke
+      const answers = i === AUNTY && t > T.joke && t < T.quiet
+      faces[i].openMouth(asks || answers ? lips() : 0)
       faces[i].shutEyes((now + i * 0.7) % 3.9 < 0.13)
 
       // "No, no": Aunty looks at Uncle, shakes her head and waves it away.

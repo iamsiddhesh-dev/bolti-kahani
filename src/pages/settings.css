@@ -69,7 +69,7 @@
 .help-steps + .row {
   border-top: 2px solid var(--lime-dark);
 }
-@container game (orientation: landscape) {
+@container game (orientation: landscape) and (max-height: 480px) {
   .is-settings .page-body {
     flex-direction: row;
     justify-content: center;
@@ -79,7 +79,7 @@
     width: min(420px, calc(50% - 14px));
   }
 }
-@container game (orientation: landscape) and (max-height: 599px) {
+@container game (orientation: landscape) and (max-height: 480px) {
   .try-mic .mic {
     --mic: 132px;
     width: 104px;

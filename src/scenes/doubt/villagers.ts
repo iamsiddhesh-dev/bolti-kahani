@@ -2,10 +2,9 @@ import { Vector3 } from 'three'
 import type { Company } from '../../cast/company'
 import { makeCups, sipping } from '../../cast/cup'
 import { clamp, smooth } from '../../math'
-import { voiceLoudness } from '../../sound'
 import { useGame } from '../../store'
 import { heightAt, pointOnPath } from '../../world/ground'
-import { angleTo, clipOffset, laneOf, nod, turnTo } from '../crowd'
+import { angleTo, clipOffset, laneOf, lips, nod, turnTo } from '../crowd'
 import { BOY_AT, BOY_STOPS, RING, TEA_SPOTS, TO_BOY } from './spots'
 import { T } from './timeline'
 
@@ -43,8 +42,7 @@ export function makeVillagers({ villagers, faces, dust }: Company) {
     const believes = smooth(T.believe, T.believe + 0.3, t)
     const doubts = smooth(T.again - 0.2, T.again + 0.2, t) * (1 - thinks) * (1 - believes)
 
-    const loud = isTalking || dadaJi === 'thinking' ? voiceLoudness() : 0
-    faces[DADA_JI].openMouth(loud > 0.04 ? 0.15 + loud * 0.75 : 0)
+    faces[DADA_JI].openMouth(isTalking || dadaJi === 'thinking' ? lips() : 0)
     // Down to the boy. Up at the sky when he thinks.
     const looksDown = smooth(T.stop - 0.2, T.stop + 0.3, t) * still
     dada.turnHead(-0.16 * thinks + Math.sin(now * 2.4) * 0.04 * talks, 0.1 * looksDown - 0.3 * thinks)

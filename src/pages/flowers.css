@@ -1,10 +1,10 @@
-/* On upright phones it is one column: numbers, month, lines, button. */
+/* It is one column: numbers, month, lines, button. */
 .is-flowers .side {
   display: contents;
 }
 .is-flowers .side > * {
   flex: none;
-  width: min(460px, 100%);
+  width: min(var(--card), 100%);
 }
 .is-flowers .month {
   order: 1;
@@ -148,7 +148,7 @@
   font-size: 34px;
 }
 
-@container game (orientation: landscape) {
+@container game (orientation: landscape) and (max-height: 480px) {
   .is-flowers .page-body {
     flex-direction: row;
     justify-content: center;

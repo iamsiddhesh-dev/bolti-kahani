@@ -1,6 +1,7 @@
 import { Vector3 } from 'three'
 import type { Rig } from '../cast/rig'
 import { clamp, smooth } from '../math'
+import { voiceLoudness } from '../sound'
 import { SIDES } from './callOut'
 
 /** Where each villager stands on the hill, in a half circle in front of the boy. */
@@ -14,6 +15,12 @@ export const CROWD_SPOTS = [
   { x: -3, z: -3.3 },
   { x: 1.35, z: -5.5 },
 ]
+
+/** How far the mouth is open of the one who speaks now. It follows the voice, so it is shut in every pause and stops with it. */
+export function lips() {
+  const loud = voiceLoudness()
+  return loud > 0.04 ? 0.15 + loud * 0.75 : 0
+}
 
 /** Turns from one angle to another the short way round. */
 export function turnTo(from: number, to: number, k: number) {

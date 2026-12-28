@@ -24,6 +24,7 @@ const MOVES: Move[] = [
     until: T.stare,
     from: frame([0.1, H + 1.3, -1.5], [0.7, H + 1.35, -4.3], 40),
     to: frame([0.2, H + 1.32, -1.8], [0.7, H + 1.4, -4.3], 38),
+    wide: 2.2,
   },
   {
     until: T.truth,
@@ -43,6 +44,7 @@ const MOVES: Move[] = [
     until: T.tea,
     from: frame([0.1, H + 1.25, -1.5], [0.72, H + 1.3, -4.3], 40),
     to: frame([0.3, H + 1.3, -2], [0.72, H + 1.4, -4.3], 38),
+    wide: 2.2,
   },
   {
     until: T.leave,

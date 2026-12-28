@@ -27,14 +27,14 @@ const SHORT = {
   language: { ...TALL.language, raise: 0 },
   home: { ...TALL.home, fov: 54, raise: 0 },
 }
-/** Wide screens: the kites on the left, the boy on the right. */
+/** Wide screens: the kites and the paper are in the middle, the boy stands on the right of them. */
 const WIDE_KITES = view(above(-0.9, 5, 0.8), above(-1.35, -1.2, 1.75), 44, -0.05)
 const WIDE = {
   open: WIDE_KITES,
-  language: WIDE_KITES,
+  language: view(above(-0.9, 5, 0.8), above(-2.15, -1.2, 1.9), 46, -0.05),
   home: WIDE_KITES,
-  practice: view(above(-0.8, 4.6, 1), above(0.4, -1.2, 0.7), 40, 0.12),
-  paper: view(above(-0.9, 5, 0.8), above(-1.35, -1.2, 2.1), 50),
+  practice: view(above(-0.8, 4.6, 1), above(0.8, -1.2, 0.7), 40, 0.12),
+  paper: view(above(-0.9, 5, 0.8), above(-2.15, -1.2, 2), 50),
 }
 
 const current = { ...view(new Vector3(), new Vector3(), 50), seenAt: -Infinity }
@@ -59,5 +59,6 @@ export function shootHome(shot: Shot, now: number, dt: number, isTall: boolean) 
   shot.fov = current.fov
   shot.raise = current.raise
   shot.width = 0.6
+  shot.wide = undefined
   shot.shake = 0
 }

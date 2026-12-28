@@ -5,6 +5,7 @@ import { heightAt, onGround, pointOnPath } from '../../world/ground'
 import { BOY_SPOT } from '../../world/places'
 import { callOut, SIDES } from '../callOut'
 import { angleTo } from '../crowd'
+import { inStep } from '../inStep'
 import { SEAT_Z, sitBored } from '../sitting'
 import { boyProgress, LAMB_BY_BOY } from './flock'
 import { T } from './timeline'
@@ -17,6 +18,9 @@ const direction = new Vector3()
 
 /** Goes up to 1 and back to 0 between two times. */
 const during = (t: number, from: number, to: number) => smooth(from, from + 0.3, t) * (1 - smooth(to - 0.3, to, t))
+
+/** "Today, you are the boy! When you speak, the story moves." */
+const inHello = inStep(T.you, 6)
 
 /** He walks up, says hello to the child, calls his sheep, and then he has nothing to do. */
 export function moveBoy({ boy, face }: Company, t: number, now: number, dt: number) {
@@ -46,15 +50,16 @@ export function moveBoy({ boy, face }: Company, t: number, now: number, dt: numb
     const since = t - T.you
     root.position.copy(HELLO)
     root.rotation.y = since < 0.35 ? TO_VILLAGE : TO_CHILD
-    boy.play(since > 0.5 && since < 2.2 ? 'Wave' : 'Idle', { fade: 0.35, speed: 1 })
+    boy.play(since > 0.35 && since < 1.3 ? 'Wave' : 'Idle', { fade: 0.35, speed: 1 })
     boy.update(dt)
     boy.turnHead(0, -0.08)
     face.openMouth(0.35, 0.9)
 
-    // "You are the boy!", "when you speak", "the story moves", in English and again in Hindi.
-    const you = during(t, T.you + 1.9, T.you + 3) + during(t, T.you + 5.9, T.you + 7.6)
-    const speak = during(t, T.you + 3, T.you + 4.1) + during(t, T.you + 7.9, T.you + 9.3)
-    const moves = during(t, T.you + 4.1, T.you + 5.6) + during(t, T.you + 9.3, T.you + 11.1)
+    // "You are the boy!", "when you speak", "the story moves".
+    const told = inHello(t)
+    const you = during(told, 1.2, 2.5)
+    const speak = during(told, 2.4, 4.3)
+    const moves = during(told, 4.2, 6.2)
     boy.reach('ArmR', new Vector3(-0.1, 1.3 * size, 0.6), new Vector3(-0.9, 0.4, 0.1), you)
     for (const { arm, side } of SIDES) {
       boy.reach(arm, new Vector3(side * 0.13, 0.85, 0.2), new Vector3(side * 1.3, 0.5, 0), speak)

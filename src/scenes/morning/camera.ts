@@ -10,8 +10,8 @@ const H = BOY_SPOT.y
 const BEHIND_BOY = frame([1.7, H + 3.5, 4.6], [1.3, H - 0.9, -8.5], 44)
 const LEANING_IN = frame([1.75, H + 1.3, -4.5], [-0.1, H + 0.82, -1.2], 34)
 
-const HELLO = frame([-1.1, H + 1.1, 3.6], [0.35, H + 0.75, -0.8], 42)
-const HELLO_CLOSE = frame([-0.5, H + 1.1, 3], [0.55, H + 0.75, -0.8], 40)
+const HELLO = frame([-1.1, H + 1.1, 3.6], [0.92, H + 0.75, -0.8], 42)
+const HELLO_CLOSE = frame([-0.5, H + 1.1, 3], [1.02, H + 0.75, -0.8], 40)
 
 /** From the moment he sees how far the sheep went. */
 const MOVES: Move[] = [
@@ -84,17 +84,16 @@ function climb(shot: Shot, t: number, isTall: boolean) {
   Object.assign(shot, { fov: 38, raise: isTall ? 0.02 : 0.05, width: isTall ? 0.68 : 1.2, shake: 0 })
 }
 
-/** Slowly closer to him, with the sheep walking off behind. A tall screen looks more at the boy. */
-function sayHello(shot: Shot, t: number, isTall: boolean) {
+/** Slowly closer to him. He stands in the middle, over his words, and the sheep walk off behind him. */
+function sayHello(shot: Shot, t: number) {
   glide(shot, (t - T.you) / (T.far - T.you), HELLO, HELLO_CLOSE)
-  if (isTall) shot.at.x += 0.45
   Object.assign(shot, { raise: 0.04, width: 0.85, shake: 0 })
 }
 
 export function shootMorning(shot: Shot, t: number, _dt: number, isTall: boolean) {
   if (t < T.everyDay) return findTheBoy(shot, t)
   if (t < T.you) return climb(shot, t, isTall)
-  if (t < T.far) return sayHello(shot, t, isTall)
+  if (t < T.far) return sayHello(shot, t)
   followMoves(shot, MOVES, t)
   if (isTall && t < T.line) {
     // Closer, or the sheep are too small to see, and the boy must stay in the picture.

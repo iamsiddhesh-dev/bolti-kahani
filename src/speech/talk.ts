@@ -39,7 +39,6 @@ export async function talk(story: FreeTalk) {
   startPart(0)
   last = [ready(story.opening)]
   asked = englishOf(last)
-  setTalk({ question: quoted(story.opening) })
   goOn = () => hearPartner(story)
   const isOver = newRun()
   await voicesDone()
@@ -67,8 +66,7 @@ async function childSpeaks(story: FreeTalk, { again = [], card, nowYou }: Before
   stopCoach()
   goOn = () => hearPartner(story)
   const isOver = newRun()
-  const question = last.at(-1)
-  setTalk({ partner: 'waiting', question: question ? quoted(question.words) : null })
+  setTalk({ partner: 'waiting' })
   useGame.setState({ mic: 'off', said: false, help: false })
   if (!(await sayAll(again, isOver))) return
   useGame.setState({ aside: null })

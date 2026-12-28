@@ -102,6 +102,15 @@ export function dholHigh(volume: number) {
 }
 
 let stopSpeaking = () => {}
+type Playing = { began: number; length: number; isOver?: true }
+let playing: Playing | undefined
+
+/** The last voice, how many seconds of it were heard, and how long it is. Nothing if it was stopped, or if sound is asleep. */
+export function voicePlaying() {
+  if (audio?.state !== 'running' || !playing) return
+  const { began, length, isOver = false } = playing
+  return { voice: playing, seconds: isOver ? length : Math.min(audio.currentTime - began, length), length, isOver }
+}
 
 /** Settles when the voice ends or is stopped. */
 export function playVoice(voice: AudioBuffer) {
@@ -112,14 +121,32 @@ export function playVoice(voice: AudioBuffer) {
     source.buffer = voice
     source.connect(loudspeaker)
     source.connect(meter)
-    // A phone can put sound to sleep. The story must not wait for it for ever.
-    const latest = setTimeout(finish, voice.duration * 1000 + 700)
+    const mine: Playing = (playing = { began: audio.currentTime, length: voice.duration })
+    // A phone can put sound to sleep, and the story must not wait for it for ever. But on a busy computer the voice only stops
+    // for a moment, so it may go on as long as something of it was heard since the last look.
+    let latest: ReturnType<typeof setTimeout>
+    let heard = 0
+    function look() {
+      const now = audio!.currentTime - mine.began
+      if (now >= voice.duration || now <= heard) return end()
+      heard = now
+      lookLater()
+    }
+    function lookLater() {
+      latest = setTimeout(look, (voice.duration - heard) * 1000 + 700)
+    }
+    function end() {
+      mine.isOver = true
+      finish()
+    }
     function finish() {
       clearTimeout(latest)
+      if (playing === mine && !mine.isOver) playing = undefined
       source.disconnect()
       resolve()
     }
-    source.onended = finish
+    lookLater()
+    source.onended = end
     stopSpeaking = finish
     source.start()
   })

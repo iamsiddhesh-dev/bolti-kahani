@@ -151,7 +151,7 @@
   }
 }
 /* tablets and laptops */
-@container game (min-width: 700px) and (min-height: 600px) {
+@container game (min-width: 700px) and (min-height: 481px) {
   .language {
     --kite: min(20cqw, 20cqh);
     --first: 110px;
@@ -178,7 +178,7 @@
     top: calc(var(--first) + var(--wide-y) * var(--kite) * 0.53);
   }
 }
-@container game (orientation: landscape) and (max-height: 599px) {
+@container game (orientation: landscape) and (max-height: 480px) {
   .language {
     --kite: min(18cqw, 33cqh);
     --first: 78px;

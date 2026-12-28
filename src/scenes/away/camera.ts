@@ -62,7 +62,7 @@ const MOVES: Move[] = [
     until: T.tea,
     from: near([-0.6, 3.6, 1.3], [0.3, 0, 1.15], 40),
     to: near([-0.6, 3.2, 1.3], [0.3, 0, 1.15], 38),
-    width: 0.9,
+    width: 0.9, wide: 2.2,
   },
   {
     until: T.safe,

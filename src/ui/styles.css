@@ -40,6 +40,8 @@
   --line: 34px;
   --big: 44px;
   --mic: 132px;
+  /* how wide every sheet of paper is on a big screen */
+  --card: 460px;
   --spring: cubic-bezier(0.2, 1.35, 0.4, 1);
   --soft-in: cubic-bezier(0.2, 0.9, 0.3, 1);
   --away: cubic-bezier(0.6, 0, 0.9, 0.4);

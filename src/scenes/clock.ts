@@ -1,4 +1,5 @@
 import { skipTurn } from '../speech/turn'
+import { voicePlaying } from '../sound'
 import { stopCoach } from '../speech/coach'
 import { NO_TALK, useGame, type Mic } from '../store'
 import { isTalking } from '../voices'
@@ -23,21 +24,49 @@ export function nextTime(t: number, dt: number, { speak, heard, end }: Story['ti
   return Math.max(t - dt * LET_GO, speak)
 }
 
+/** The voice the picture follows, and where the clock stood when it started. */
+let led: { voice?: object; from: number } = { from: NaN }
+/** What is said now has nothing to do with the picture: a new scene or part, the child's turn, a question over the story. */
+const letGoOfVoice = () => {
+  led = { voice: voicePlaying()?.voice, from: NaN }
+}
+const MOST_APART = 0.1
+const FAR_APART = 0.4
+const WAIT = 0.5
+
+/**
+ * On a busy computer the picture can freeze while the voice goes on. Then hands and lips would come too late until the end of
+ * the scene. So the clock runs faster until it is where the voice is. When the loudspeaker starts slowly, the voice is the late
+ * one: the clock goes at half speed, or stands if that is not enough. In the child's turn it only follows the child.
+ */
+export function withVoice(t: number, before: number, dt: number, { speak, heard, end }: Story['times']) {
+  const now = voicePlaying()
+  const isTurn = before >= speak && before < heard
+  if (isTurn) letGoOfVoice()
+  else if (now?.voice !== led.voice) led = { voice: now?.voice, from: before }
+  if (!now || isTurn) return t
+  const goal = Math.min(led.from + now.seconds, before < speak ? speak : end)
+  if (goal - t > MOST_APART) return Math.min(t + dt * CATCH_UP, goal)
+  if (t - goal > MOST_APART && !now.isOver) return t - goal > FAR_APART ? before : Math.min(t, Math.max(goal, before + dt * WAIT))
+  return t
+}
+
 const HURRY = 2
 let pace = 1
 /** Silent time goes by faster in a story that has too much of it. */
 function paceOf({ hurries, times }: Story, dt: number) {
   const isSpare = hurries && clock.t < times.speak && !isTalking()
-  pace += ((isSpare ? HURRY : 1) - pace) * (1 - Math.exp(-dt * 4))
+  // It slows down fast when a voice begins, so the picture doesn't run ahead of it.
+  pace += ((isSpare ? HURRY : 1) - pace) * (1 - Math.exp(-dt * (isSpare ? 4 : 14)))
   return pace
 }
 
 /** Moves the clock and plays what happens on the way. A finished scene leads into the next one. */
 export function advanceClock(story: Story, dt: number) {
   const { mic, said, beat: lastBeat, screen, stopping } = useGame.getState()
-  if (stopping) return
+  if (stopping) return letGoOfVoice()
   const before = clock.t
-  clock.t = nextTime(before, dt * paceOf(story, dt), story.times, mic, said)
+  clock.t = withVoice(nextTime(before, dt * paceOf(story, dt), story.times, mic, said), before, dt, story.times)
   // Some voices are longer than the time they have. The next part waits for them.
   if (lastBeat !== 'line' && isTalking() && story.beatAt(clock.t) !== story.beatAt(before)) clock.t = before
   if (clock.t > before) story.playSounds(before, clock.t)
@@ -45,11 +74,14 @@ export function advanceClock(story: Story, dt: number) {
   const next = sceneAfter(screen)
   if (clock.t >= story.times.end && next) return startScene(next)
   const beat = story.beatAt(clock.t)
-  if (beat !== lastBeat) useGame.setState({ beat })
+  if (beat === lastBeat) return
+  letGoOfVoice()
+  useGame.setState({ beat })
 }
 
 export function startScene(screen: Screen) {
   stopCoach()
+  letGoOfVoice()
   clock.t = 0
   const beat = storyOf(screen)?.beatAt(0) ?? 'intro'
   // The phone numbers stay until the story is over, so a grown-up has time to see them.

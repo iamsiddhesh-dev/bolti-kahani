@@ -1,6 +1,6 @@
 .is-card .picture {
-  width: auto;
-  height: min(56cqh, 460px);
+  width: min(45cqh, 368px, 100% - 16px);
+  margin-inline: auto;
   aspect-ratio: 4 / 5;
   overflow: hidden;
   border-radius: 8px;
@@ -25,7 +25,7 @@
 .no-card svg {
   font-size: 96px;
 }
-@container game (orientation: landscape) {
+@container game (orientation: landscape) and (max-height: 480px) {
   .is-card .page-body {
     flex-direction: row;
     justify-content: center;
@@ -33,7 +33,7 @@
     gap: 34px;
   }
   .is-card .picture {
-    height: 74cqh;
+    width: 59cqh;
   }
   .is-card .main {
     width: min(400px, 40%);

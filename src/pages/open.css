@@ -32,7 +32,7 @@
   transition: translate 0.5s 0.15s var(--away);
   translate: 0 -220px;
 }
-@container game (min-width: 700px) and (min-height: 600px) {
+@container game (min-width: 700px) and (min-height: 481px) {
   .open {
     --kite: min(60cqw, 50cqh);
   }
@@ -43,16 +43,7 @@
     scale: 1.3;
   }
 }
-/* wide screens: the boy stands on the right */
-@container game (orientation: landscape) {
-  .open .logo {
-    right: 36%;
-  }
-  .enter {
-    left: calc(32% - var(--kite) / 2);
-  }
-}
-@container game (orientation: landscape) and (max-height: 599px) {
+@container game (orientation: landscape) and (max-height: 480px) {
   .open {
     --kite: 70cqh;
   }
