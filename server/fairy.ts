@@ -314,8 +314,8 @@ const aboutTheChild = (language: Language) => {
       'The child does not say this. Losing an axe, calling for help, not knowing an answer and wanting to go home are not this',
     ),
     need: ask(
-      `${STORY} Does child_said tell that the child’s own family has no food, money or home?`,
-      'The child or their family has nothing to eat, no money, no home, or a parent lost their work',
+      `${STORY} Does child_said tell that nobody gives the child food, or that their own family has no food, money or home?`,
+      'Someone at home does not give the child food, the child or their family has nothing to eat, no money, no home, or a parent lost their work',
       'The child does not say this. A child who is only hungry now (“bhook lagi hai”), or a woodcutter who needs his axe for work or money, is fine',
     ),
     private: ask(
