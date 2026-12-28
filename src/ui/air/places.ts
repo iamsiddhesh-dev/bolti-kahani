@@ -20,16 +20,16 @@ export type Places = {
 }
 
 /** Anything smaller is a phone, also when it is held sideways. */
-const BIG = { width: 700, height: 600 }
+const BIG = { width: 700, height: 481 }
 
 /** `card` is the top of the paper under the kite, if there is one. */
 export function placesOn(width: number, height: number, card?: number): Places {
   const isWide = width > height
   const isBig = height >= BIG.height && width >= BIG.width
   const isSideways = isWide && !isBig
-  const kite = !isWide ? Math.min(width * 0.66, height * 0.385) : isBig ? Math.min(height * 0.45, 420) : height * 0.62
-  const top = isSideways ? 22 : isWide ? height * 0.1 : height < 700 ? 74 : Math.min(height * 0.135, 118)
-  const front = { x: width * (!isWide ? 0.5 : isBig ? 0.42 : 0.375), y: top + kite / 2 }
+  const kite = !isWide ? Math.min(width * 0.66, height * 0.385) : isBig ? Math.min(height * 0.48, 440) : height * 0.62
+  const top = isSideways ? 22 : isWide ? height * 0.075 : height < 700 ? 74 : Math.min(height * 0.135, 118)
+  const front = { x: width * (isSideways ? 0.375 : 0.5), y: top + kite / 2 }
 
   const low = isSideways ? height - 18 : card === undefined ? height - 200 : card - 26
   const across = Math.min(front.x - (isSideways ? 130 : 22), 330)

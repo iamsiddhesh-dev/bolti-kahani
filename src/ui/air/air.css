@@ -128,7 +128,7 @@
   animation: none;
 }
 
-@container game (min-width: 700px) and (min-height: 600px) {
+@container game (min-width: 700px) and (min-height: 481px) {
   .is-front .kite-name {
     font-size: 24px;
   }

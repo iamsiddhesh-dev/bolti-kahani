@@ -16,7 +16,7 @@ const { log, mic } = vi.hoisted(() => ({
 }))
 
 vi.mock('../sound', () => ({
-  soundIsBack: async () => {}, wakeSound: async () => {}, voiceLoudness: () => 0,
+  soundIsBack: async () => {}, wakeSound: async () => {}, voiceLoudness: () => 0, voicePlaying: () => undefined,
   note: () => {}, hiss: () => {}, bell: () => {}, dholLow: () => {}, dholHigh: () => {},
 }))
 /** A voice goes on until it is cut, or `voiceEnds` is called. */

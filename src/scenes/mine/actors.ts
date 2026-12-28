@@ -6,6 +6,7 @@ import { FAIRY_AT, MAN_AT, moveLips, shakeHead, stageAtPond, TO_FAIRY, TO_MAN } 
 import { WATER } from '../../pond/shore'
 import { voice } from '../../speech/voice'
 import { nod, turnTo } from '../crowd'
+import { inStep } from '../inStep'
 import { FLIGHT, GAP, T } from './timeline'
 import { HOMEWARD, LAST, TO_CHILD, walkAt } from './walk'
 
@@ -17,6 +18,9 @@ const EXTRA = [
 const OLD_LEAVES = T.give + GAP * 2
 /** Where the gold axe stops near him, in his own space. */
 const TEMPTING = new Vector3(-0.58, 0.84, 0.5)
+
+/** "He could say yes and take the gold axe. But he did not lie!" */
+const inNoLie = inStep(T.noLie + 0.3, 5.3)
 
 const start = new Vector3()
 const startTurn = new Quaternion()
@@ -47,11 +51,12 @@ export function stageMine(company: Company) {
 
     // First he looks at what she shows him, then he can't believe it, and then he is happy.
     const yes = smooth(T.heard, T.heard + 0.25, t) * (1 - smooth(T.gold - 0.4, T.gold, t))
-    const wants = smooth(T.noLie + 0.5, T.noLie + 1.1, t) * (1 - smooth(T.noLie + 2.7, T.noLie + 3.1, t))
-    const truth = smooth(T.noLie + 2.9, T.noLie + 3.4, t) * (1 - smooth(T.honest, T.honest + 0.4, t))
+    const told = inNoLie(t)
+    const wants = smooth(0.2, 0.8, told) * (1 - smooth(2.7, 3.2, told))
+    const truth = smooth(3.1, 3.6, told) * (1 - smooth(T.honest, T.honest + 0.4, t))
     const amazed = smooth(T.wow, T.wow + 0.35, t) * (1 - smooth(T.give, T.give + 0.4, t))
     man.cheer(yes, now)
-    man.rig.turnHead(-0.42 * wants + shakeHead(t - T.noLie - 3.2) * 0.7, 0.12 * wants)
+    man.rig.turnHead(-0.42 * wants + shakeHead(told - 3.4) * 0.7, 0.12 * wants)
     man.heart(truth)
     man.worry(amazed)
     if (t < T.heard) man.face.openMouth(voice.level * 0.4)
@@ -96,7 +101,7 @@ export function stageMine(company: Company) {
         axe.group.visible = true
         if (kind === 'gold') {
           // He could take it now. But he doesn’t, and it goes back to her.
-          fly(axe, smooth(T.noLie, T.noLie + 1.1, t) * (1 - smooth(T.noLie + 3.4, T.noLie + 5, t)), 0.15, () => {
+          fly(axe, smooth(T.noLie, T.noLie + 1.1, t) * (1 - smooth(3.6, 5.2, told)), 0.15, () => {
             man.rig.root.updateWorldMatrix(true, false)
             man.rig.root.localToWorld(axe.group.position.copy(TEMPTING))
             axe.group.position.y += Math.sin(now * 1.7) * 0.03

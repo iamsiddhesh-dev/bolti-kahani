@@ -11,16 +11,17 @@ export function stageTell(company: Company) {
   let speaks = 0
 
   return stageAtPond(company, ({ woodcutter: man, fairy, water, drops, shadows }, t, now, dt) => {
-    const { talk, aside } = useGame.getState()
+    const { talk, aside, mic } = useGame.getState()
     const isTalkOpen = t >= T.line && t < T.heard
     const partner = isTalkOpen ? talk.partner : 'waiting' // the child may have skipped the talk
     thinks = follow(thinks, partner === 'thinking' ? 1 : 0, 9, dt)
-    speaks = follow(speaks, isTalkOpen && partner === 'waiting' && !aside ? 1 : 0, 6, dt)
+    // He opens his hands only while the child tells her. Before that he would look like the one who asks.
+    speaks = follow(speaks, isTalkOpen && partner === 'waiting' && !aside && mic === 'hearing' ? 1 : 0, 6, dt)
 
     man.stand(MAN_AT.x, MAN_AT.z, TO_FAIRY, now, dt)
     shadows.add(MAN_AT.x, MAN_AT.z, 0.36)
-    man.ask(Math.max(speaks, 0.5 * smooth(T.tell, T.tell + 0.4, t) * (1 - smooth(T.look - 0.2, T.look, t))), now)
-    man.face.openMouth(speaks > 0.5 && voice.level > 0.06 ? 0.15 + voice.level * 0.5 : 0)
+    man.ask(speaks, now)
+    man.face.openMouth(speaks > 0.2 && voice.level > 0.06 ? 0.15 + voice.level * 0.5 : 0)
     nod(man.rig, t - T.look - 1.6)
 
     const up = 1 - smooth(T.dive, T.dive + 0.75, t)

@@ -22,8 +22,8 @@ type Props = {
   /** Said under the open flower, if the usual words are not enough. */
   speak?: English
   onHear: () => void
-  /** What to say or to answer. */
-  children: ReactNode
+  /** What to say. Nothing if they use their own words. */
+  children?: ReactNode
 }
 
 /**
@@ -35,8 +35,8 @@ export function Turn({ mic, speak = LABELS.speak, onHear, children }: Props) {
   const isDone = mic === 'done'
   return (
     <Panel className="sheet">
-      <div className={`turn is-${looksLike(mic)}`}>
-        <div className="words">{children}</div>
+      <div className={`turn is-${looksLike(mic)} ${children ? '' : 'is-free'}`}>
+        {children && <div className="words">{children}</div>}
         <button className="round" aria-label="Hear it again" disabled={isDone} onClick={onHear}>
           <SpeakerIcon />
         </button>

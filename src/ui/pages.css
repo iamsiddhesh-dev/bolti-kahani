@@ -60,7 +60,7 @@
 }
 .page-body > * {
   flex: none;
-  width: min(460px, 100%);
+  width: min(var(--card), 100%);
 }
 .page-body .paper {
   animation: unroll 0.45s var(--soft-in) backwards;
@@ -151,7 +151,7 @@
 }
 
 /* tablets and laptops */
-@container game (min-width: 700px) and (min-height: 600px) {
+@container game (min-width: 700px) and (min-height: 481px) {
   .page-top {
     padding-top: 20px;
   }
@@ -182,7 +182,7 @@
   }
 }
 /* phones held sideways: two sheets next to each other */
-@container game (orientation: landscape) and (max-height: 599px) {
+@container game (orientation: landscape) and (max-height: 480px) {
   .page-top {
     min-height: 66px;
     padding-top: max(8px, env(safe-area-inset-top));

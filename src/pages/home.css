@@ -165,7 +165,7 @@
 }
 
 /* tablets and laptops */
-@container game (min-width: 700px) and (min-height: 600px) {
+@container game (min-width: 700px) and (min-height: 481px) {
   .home .logo {
     left: 28px;
     top: 18px;
@@ -206,9 +206,15 @@
     top: 39cqh;
   }
 }
-@container game (min-width: 700px) and (min-height: 600px) and (orientation: landscape) {
+/* laptops: all of it on one line down the middle, as on a phone. The boy holds the string on the right. */
+@container game (min-width: 700px) and (min-height: 481px) and (orientation: landscape) {
+  .today,
+  .today.has-news {
+    left: calc(50% - 150px);
+  }
   .again {
-    left: calc(42cqw - 38cqh);
+    left: calc(50cqw - 25cqh - 150px);
+    top: 27cqh;
   }
 }
 /* tiny phones */
@@ -230,7 +236,7 @@
   }
 }
 /* phones held sideways: the other pages stand on the left */
-@container game (orientation: landscape) and (max-height: 599px) {
+@container game (orientation: landscape) and (max-height: 480px) {
   .days {
     left: auto;
     right: calc(var(--side) + 64px);

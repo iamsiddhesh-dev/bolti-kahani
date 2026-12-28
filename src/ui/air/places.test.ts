@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { awayFrom, placeOf, placesOn } from './places'
 
-const SIZES = [[320, 568], [360, 640], [390, 844], [412, 915], [768, 1024], [844, 390], [1366, 768], [1920, 1080]]
+const SIZES = [[320, 568], [360, 640], [390, 844], [412, 915], [768, 1024], [844, 390], [1280, 597], [1366, 768], [1920, 1080]]
 
 test.each(SIZES)('on %i x %i the kite in front is whole and the next one can be seen', (width, height) => {
   const places = placesOn(width, height)
@@ -20,6 +20,10 @@ test.each(SIZES)('on %i x %i the tail goes to the left and down, away from the b
   expect(way.x).toBeLessThan(0)
   expect(way.y).toBeGreaterThan(0)
   expect(length).toBeGreaterThan(100)
+})
+
+test('the kite in front stands in the middle, but on a phone held sideways the buttons are on its left', () => {
+  for (const [width, height] of SIZES) expect(placesOn(width, height).front.x / width).toBeCloseTo(height > 480 ? 0.5 : 0.375)
 })
 
 test('a kite slides without a jump from its waiting place to the front and away', () => {

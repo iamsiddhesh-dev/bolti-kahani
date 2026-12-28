@@ -8,7 +8,7 @@
 .helpline .paper {
   align-self: center;
   justify-self: center;
-  width: min(460px, 100%);
+  width: min(var(--card), 100%);
   animation: unroll 0.42s var(--soft-in);
 }
 .helpline .main:not(.call) {
@@ -99,14 +99,14 @@
 .stop ~ .helpline-button {
   z-index: 5;
 }
-@container game (min-width: 700px) and (min-height: 600px) {
+@container game (min-width: 700px) and (min-height: 481px) {
   .helpline-button {
     left: 28px;
     top: 88px;
   }
 }
 /* small phones: all of it fits without scrolling */
-@container game (max-height: 700px) and (orientation: portrait) {
+@container game (min-height: 481px) and (max-height: 700px) {
   .helpline {
     padding-top: calc(var(--head) + 4px);
     padding-bottom: 10px;
@@ -165,7 +165,7 @@
   }
 }
 /* phones held sideways: the two numbers next to each other */
-@container game (orientation: landscape) and (max-height: 599px) {
+@container game (orientation: landscape) and (max-height: 480px) {
   .helpline {
     padding-top: 13px;
     padding-bottom: 8px;

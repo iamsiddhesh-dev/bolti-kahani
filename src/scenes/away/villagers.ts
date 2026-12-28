@@ -5,7 +5,7 @@ import type { Rig } from '../../cast/rig'
 import { smooth } from '../../math'
 import { heightAt } from '../../world/ground'
 import { BOY_SPOT } from '../../world/places'
-import { angleTo, clapOnce, clipOffset, handsOnHips, nod, turnTo } from '../crowd'
+import { angleTo, clapOnce, clipOffset, handsOnHips, lips, nod, turnTo } from '../crowd'
 import { BEHIND_BOY, BESIDE_BOY, END_CROWD, TO_WOLF } from './spots'
 import { T } from './timeline'
 
@@ -66,10 +66,8 @@ export function makeVillagers({ villagers, faces, boy }: Company) {
       if (i === AUNTY) drinkTea(villager, t, now)
 
       const talks =
-        (isDada && ((t > T.gone + 0.1 && t < T.gone + 2.9) || (t > T.well && t < T.well + 2))) ||
-        (i === AUNTY && t > T.tea && t < T.tea + 1.4)
-      const chatter = 0.2 + Math.abs(Math.sin(now * 11) * Math.sin(now * 4.3 + 1)) * 0.6
-      faces[i].openMouth(talks ? chatter : joy * 0.2, talks ? 0 : 0.8)
+        (isDada && t > T.gone && t < T.tea) || (i === AUNTY && t > T.tea && t < T.safe)
+      faces[i].openMouth(talks ? lips() : joy * 0.2, talks ? 0 : 0.8)
       faces[i].shutEyes((now + i * 0.7) % 3.9 < 0.13)
     })
   }

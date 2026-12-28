@@ -137,13 +137,7 @@
 .back svg {
   rotate: 180deg;
 }
-@container game (min-width: 700px) and (min-height: 600px) {
-  .howto-show {
-    height: 300px;
-  }
-}
-/* phones held sideways: the card on the left, the buttons on the right */
-@container game (orientation: landscape) and (max-height: 599px) {
+@container game (orientation: landscape) and (max-height: 480px) {
   .is-howto .page-body {
     display: grid;
     grid-template: 1fr 1fr / minmax(0, 1fr) 270px;

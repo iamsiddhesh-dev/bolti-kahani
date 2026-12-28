@@ -4,7 +4,7 @@ import type { Rig } from '../../cast/rig'
 import { clamp, lerp, smooth } from '../../math'
 import { heightAt, pointOnPath } from '../../world/ground'
 import { BOY_SPOT, HILL_TREE } from '../../world/places'
-import { angleTo, clipOffset, CROWD_SPOTS, handsOnHips, laneOf, turnTo } from '../crowd'
+import { angleTo, clipOffset, CROWD_SPOTS, handsOnHips, laneOf, lips, turnTo } from '../crowd'
 import { T } from './timeline'
 
 const DADA_JI = 0
@@ -100,7 +100,6 @@ function beCross(villager: Rig, i: number, t: number, now: number) {
 }
 
 export function moveVillagers(company: Company, t: number, now: number, dt: number) {
-  const isTalking = (from: number, length: number) => t > from && t < from + length
   company.villagers.forEach((villager, i) => {
     place(villager, i, t, now)
     const { position } = villager.root
@@ -114,10 +113,9 @@ export function moveVillagers(company: Company, t: number, now: number, dt: numb
     villager.turnHead(Math.sin(now * 2.2 + i * 1.7) * 0.14 * leaving, 0.12 * leaving)
 
     const talks =
-      (i === DADA_JI && (isTalking(T.ask + 0.1, 1.8) || isTalking(T.ran, 4))) ||
-      (i === AUNTY && isTalking(T.tea, 1.9))
-    const chatter = 0.2 + Math.abs(Math.sin(now * 11) * Math.sin(now * 4.3 + 1)) * 0.6
-    company.faces[i].openMouth(talks ? chatter : gasp)
+      (i === DADA_JI && ((t > T.ask && t < T.truth) || (t > T.ran && t < T.tea))) ||
+      (i === AUNTY && t > T.tea && t < T.leave)
+    company.faces[i].openMouth(talks ? lips() : gasp)
     company.faces[i].shutEyes((now + i * 0.7) % 3.9 < 0.13)
   })
 }
