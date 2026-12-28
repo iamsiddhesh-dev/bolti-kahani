@@ -10,6 +10,7 @@ const isInStory = () => storyOf(useGame.getState().screen) !== undefined
 export function stayAwakeInStories() {
   let lock: WakeLockSentinel | undefined
   let asked = 0
+  let isAllowed = false
 
   async function update() {
     const mine = ++asked
@@ -28,8 +29,25 @@ export function stayAwakeInStories() {
     }
   }
 
+  /**
+   * Safari says yes only within a few seconds of a tap, and then remembers it until the page is closed.
+   * The story starts later than that, after the question about the mic. So the first tap already asks.
+   */
+  async function onTap() {
+    if (isInStory()) return update()
+    if (isAllowed) return
+    try {
+      const got = await navigator.wakeLock.request('screen')
+      isAllowed = true
+      void got.release()
+    } catch {
+      // The next tap asks again.
+    }
+  }
+
   useGame.subscribe((now, before) => {
     if (now.screen !== before.screen) void update()
   })
   document.addEventListener('visibilitychange', () => void update())
+  document.addEventListener('click', () => void onTap(), { capture: true })
 }
