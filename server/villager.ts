@@ -255,8 +255,8 @@ const aboutTheChild = (language: Language) => {
       'The child does not say this. Lost sheep, calling for help, not knowing an answer and being alone on the hill are not this',
     ),
     need: yesOrNo(
-      'Does child_said tell that the child’s own family has no food, money or home?',
-      'The child or their family has nothing to eat, no money, no home, or a parent lost their work',
+      'Does child_said tell that nobody gives the child food, or that their own family has no food, money or home?',
+      'Someone at home does not give the child food, the child or their family has nothing to eat, no money, no home, or a parent lost their work',
       'The child does not say this. A child who is only hungry now (“bhook lagi hai”), a wolf that is hungry, and a call for help (“save us”) are fine',
     ),
     private: yesOrNo(
