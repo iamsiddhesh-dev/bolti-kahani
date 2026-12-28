@@ -1,9 +1,11 @@
 import { beforeEach, expect, test, vi } from 'vitest'
+import { line as gold } from '../scenes/gold/words'
 import { line } from '../scenes/shout/words'
+import { line as silver } from '../scenes/silver/words'
 import { useGame } from '../store'
 import { coach, hearAgain, hearLine, stopCoach } from './coach'
 
-const { log, shown, turns } = vi.hoisted(() => ({ log: [] as string[], shown: [] as string[], turns: [] as (() => Promise<boolean>)[] }))
+const { log, shown, turns } = vi.hoisted(() => ({ log: [] as string[], shown: [] as string[], turns: [] as (() => Promise<string | undefined>)[] }))
 
 vi.mock('../voices', () => ({
   voicesDone: async () => {},
@@ -25,8 +27,8 @@ vi.mock('./turn', () => ({
   },
 }))
 
-const missed = async () => true
-const heard = async () => false
+const missed = async () => ''
+const heard = async () => undefined
 const NOW_YOU = ['start hi/calm/now-you', 'quiet', 'mic']
 const FIRST_TIME = ['start hi/calm/2-line hi/calm/english/2-line', 'quiet', ...NOW_YOU]
 
@@ -77,4 +79,25 @@ test('every voice has its own words on screen, also after a miss and when it is 
   await hearAgain(line)
   // The line is on its card, so then there is no caption. 'next' is the flower saying "Now you!".
   expect(shown).toEqual(['2-start', '2-trick', 'off', 'next', '2-stuck', 'off', 'next', 'together', 'together'])
+})
+
+test.each(['yes it is mine', 'Yes!', 'haan', 'हाँ, मेरी है', 'ho majhi ahe', 'mine'])('“%s” to the gold axe: the fairy asks once more, and then the narrator helps', async (heard) => {
+  turns.push(async () => heard, missed)
+  await coach(gold)
+  expect(log).toContain('start w3-shiny')
+  expect(log).not.toContain('start hi/calm/w3-stuck')
+  expect(log.at(-1)).toBe('go on')
+})
+
+test.each(['', 'no', 'not mine', 'nahi haan', 'नहीं', 'honest'])('“%s” to the gold axe is no yes', async (heard) => {
+  turns.push(async () => heard, missed)
+  await coach(gold)
+  expect(log).toContain('start hi/calm/w3-stuck')
+  expect(log).not.toContain('start w3-shiny')
+})
+
+test('a line they know already: they say it alone first, and hear it when they are stuck', async () => {
+  turns.push(missed, heard)
+  await coach(silver)
+  expect(log).toEqual(['start ', 'quiet', ...NOW_YOU, 'start hi/calm/w3-stuck', 'quiet', 'start hi/calm/english/w3-line', 'quiet', ...NOW_YOU])
 })

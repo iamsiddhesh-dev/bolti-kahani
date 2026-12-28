@@ -87,6 +87,9 @@ export const pa: Translations = {
   'Well said!': 'ਸ਼ਾਬਾਸ਼!',
 
   // help in the story
+  'Do you want to stop the story?': 'ਕੀ ਤੁਸੀਂ ਕਹਾਣੀ ਰੋਕਣਾ ਚਾਹੁੰਦੇ ਹੋ?',
+  'Keep playing': 'ਖੇਡਦੇ ਰਹੋ',
+  'Go home': 'ਹੋਮ ’ਤੇ ਜਾਓ',
   'Hear it again': 'ਫਿਰ ਤੋਂ ਸੁਣੋ',
   'Mic not working? Go on': 'ਮਾਈਕ ਨਹੀਂ ਚੱਲ ਰਿਹਾ? ਅੱਗੇ ਵਧੋ',
   'Need help? You can call.': 'ਮਦਦ ਚਾਹੀਦੀ ਹੈ? ਫ਼ੋਨ ਕਰੋ ਜੀ।',
@@ -119,7 +122,8 @@ export const pa: Translations = {
   day: 'ਦਿਨ',
   days: 'ਦਿਨ',
   'You spoke, and a flower opened!': 'ਤੁਹਾਡੀ ਆਵਾਜ਼ ਨਾਲ ਇੱਕ ਫੁੱਲ ਖਿੜ ਗਿਆ!',
-  'See you tomorrow!': 'ਕੱਲ੍ਹ ਮਿਲਦੇ ਹਾਂ!',
+  'See you in the next story!': 'ਅਗਲੀ ਕਹਾਣੀ ਵਿੱਚ ਮਿਲਦੇ ਹਾਂ!',
+  'Start again': 'ਸ਼ੁਰੂ ਤੋਂ ਖੇਡੋ',
   'Play today, or your flowers will fall!': 'ਅੱਜ ਖੇਡੋ, ਨਹੀਂ ਤਾਂ ਫੁੱਲ ਝੜ ਜਾਣਗੇ!',
   'Your flowers fell. Let’s grow new ones!': 'ਫੁੱਲ ਝੜ ਗਏ। ਆਓ, ਨਵੇਂ ਖਿੜਾਈਏ!',
 

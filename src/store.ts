@@ -8,17 +8,18 @@ import type { Words } from './scenes/scene'
  * 'blocked' is when we may not use the mic, or there is none, so nobody thinks the child was too quiet. */
 export type Mic = 'off' | 'next' | 'ready' | 'speak' | 'hearing' | 'missed' | 'blocked' | 'together' | 'done'
 
-/** The free talk with Dada ji. */
+/** The free talk, with Dada ji or the fairy. */
 export type Talk = {
   /** Something the child can say, after they were quiet. */
   hint: Words | null
-  dadaJi: 'waiting' | 'thinking' | 'talking'
-  /** How many times he has answered. The village listens more each time. */
+  /** The one the child talks with. */
+  partner: 'waiting' | 'thinking' | 'talking'
+  /** How many times they have answered. The village listens more each time. */
   answers: number
   /** A child said they are in real trouble, so the phone numbers for help stay on screen. */
   helpline: boolean
 }
-export const NO_TALK: Talk = { hint: null, dadaJi: 'waiting', answers: 0, helpline: false }
+export const NO_TALK: Talk = { hint: null, partner: 'waiting', answers: 0, helpline: false }
 
 type Game = {
   /** The people are loaded and the story can start. */
@@ -28,10 +29,14 @@ type Game = {
   page: PageName
   /** Today's new flower is on its way to the tail of the kite. */
   blooming: boolean
+  /** After a story: "See you in the next story!" */
+  goodbye: boolean
   /** The storyteller explains the browser's question about the mic. */
   asking: boolean
   /** The big kite flies off, and the story starts. */
   leaving: boolean
+  /** The child tapped Home in a story. Nothing moves while we ask if they want to stop. */
+  stopping: boolean
   /** The part of the scene we are in. Every scene has its own, but 'line' and 'end' mean the same in all. */
   beat: string
   /** What the narrator says when the child is stuck. It takes the place of the line for a moment. */
@@ -50,8 +55,10 @@ export const useGame = create<Game>(() => ({
   screen: 'home',
   page: useProgress.getState().welcomed ? 'home' : 'open',
   blooming: false,
+  goodbye: false,
   asking: false,
   leaving: false,
+  stopping: false,
   beat: 'intro',
   aside: null,
   mic: 'off',

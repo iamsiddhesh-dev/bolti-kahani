@@ -22,6 +22,7 @@ export const SpeakerIcon = () => (
   <Icon path="M4 9.5 H7.5 L12 5.5 V18.5 L7.5 14.5 H4Z M15.5 9 a4.5 4.5 0 0 1 0 6 M18.3 6.5 a8 8 0 0 1 0 11" />
 )
 export const CloseIcon = () => <Icon path="M6 6 L18 18 M18 6 L6 18" />
+export const AgainIcon = () => <Icon path="M6.6 7.4 a7.4 7.4 0 1 1-2 5.8 M6.2 3 V7.8 H11" />
 export const NextIcon = () => <Icon path="M9 6 L16 12 L9 18" />
 export const ShareIcon = () => <Icon path="M12 14.5 V4 M8 7.6 L12 3.8 L16 7.6 M7 11 H5.5 V20 H18.5 V11 H17" />
 export const MicIcon = () => (

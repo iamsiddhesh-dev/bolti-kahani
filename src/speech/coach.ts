@@ -19,7 +19,7 @@ export async function coach(line: Line) {
   misses = 0
   const isOver = newRun()
   await voicesDone()
-  if (!isOver()) await ask(line, promptOf(line))
+  if (!isOver()) await ask(line, line.isKnown ? [] : promptOf(line))
 }
 
 /** Marks the start of something new. What it gives back says if something newer has started since. */
@@ -47,6 +47,11 @@ export function sayNowYou() {
   return say(narrated(NOW_YOU))
 }
 
+/** Also in the words for yes that a child may use at home, as Sarvam writes them in English or in their own letters. */
+const YES = /(?<!\p{L}|\p{M})(?:yes|yeah|yep|haa?n?|ho|हाँ|हां|हो|होय)(?!\p{L}|\p{M})/iu
+const NO = /(?<!\p{L}|\p{M})(?:no|not|na|nahi+n?|नहीं|नाही|ना)(?!\p{L}|\p{M})/iu
+const saysYes = (heard: string) => !NO.test(heard) && (YES.test(heard) || /\bmine\b/i.test(heard))
+
 async function ask(line: Line, prompt: string[], before: Words[] = []): Promise<void> {
   stopCoach()
   const isOver = newRun()
@@ -61,12 +66,13 @@ async function ask(line: Line, prompt: string[], before: Words[] = []): Promise<
   if (isOver()) return
   await sayNowYou()
   if (isOver()) return
-  const missed = await takeTurn(line.en)
-  if (isOver() || !missed) return
+  const heard = await takeTurn(line.en)
+  if (isOver() || heard === undefined) return
 
   misses++
   const isFirst = misses === 1
-  const aside = isFirst ? line.stuck : TOGETHER
+  const first = line.afterYes && saysYes(heard) ? line.afterYes : line.stuck
+  const aside = isFirst ? first : TOGETHER
   useGame.setState({ aside, mic: 'off', lit: [] })
   await say(narrated(aside))
   if (isOver()) return

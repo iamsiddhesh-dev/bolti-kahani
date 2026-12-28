@@ -1,14 +1,14 @@
 import type { Language } from '../languages'
-import { finishStory, useProgress } from '../progress'
-import { FIRST } from '../scenes'
+import { finishStory, forgetPlace, useProgress } from '../progress'
+import { storyWith } from '../scenes'
 import { startScene } from '../scenes/clock'
 import { narrated } from '../scenes/scene'
 import { bell, soundIsBack, wakeSound } from '../sound'
 import { askForMic, micWillAsk } from '../speech/listen'
 import { useGame } from '../store'
-import { STORY } from '../story'
+import { sceneToPlay } from '../story'
 import { hush, say } from '../voices'
-import { FLOWER_OPENED, MIC_QUESTION, TOMORROW } from './homeWords'
+import { FLOWER_OPENED, MIC_QUESTION, NEXT_STORY } from './homeWords'
 import type { PageName } from './names'
 import { hello } from './welcomeWords'
 
@@ -22,7 +22,7 @@ export function openPage(page: PageName) {
   hush()
   visit++
   if (useGame.getState().screen !== 'home') startScene('home')
-  useGame.setState({ page, blooming: false, asking: false, leaving: false })
+  useGame.setState({ page, blooming: false, goodbye: false, asking: false, leaving: false })
 }
 
 // These times are in the css too: `lift` in open.css, `picked` in language.css, `leave` and `arrive` in home.css.
@@ -76,6 +76,12 @@ export async function play() {
   else openPage('mic')
 }
 
+/** The small button next to it. They left the story in the middle, and want all of it. */
+export function startAgain() {
+  forgetPlace()
+  return play()
+}
+
 export async function startStory() {
   hush()
   const mine = visit
@@ -87,14 +93,17 @@ export async function startStory() {
   }
   await soundIsBack() // usually over by now. The first voice comes right away
   if (mine !== visit) return
-  useGame.setState({ page: 'home', blooming: false, leaving: false })
-  startScene(FIRST)
+  useGame.setState({ page: 'home', blooming: false, goodbye: false, leaving: false })
+  startScene(sceneToPlay())
 }
 
 /** The story is over. The first one of a day opens a new flower. */
 export async function endStory() {
-  const isNew = finishStory(STORY.id)
+  const story = storyWith(useGame.getState().screen)
+  if (!story) return
+  const isNew = finishStory(story)
   openPage('home')
+  const mine = visit
   if (isNew) {
     const isOver = () => !useGame.getState().blooming
     useGame.setState({ blooming: true })
@@ -105,5 +114,8 @@ export async function endStory() {
     if (isOver()) return
     useGame.setState({ blooming: false })
   }
-  void say(narrated(TOMORROW))
+  // The kite shows the next story already.
+  useGame.setState({ goodbye: true })
+  await Promise.all([say(narrated(NEXT_STORY)), wait(READ_MS)])
+  if (mine === visit) useGame.setState({ goodbye: false })
 }

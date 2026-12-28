@@ -145,7 +145,8 @@ export const isExplained = (language: Language): language is Explained => langua
 /** “You want me to save your sheep” was turned around in some languages: “I want you to save my sheep”. */
 const simply = (en: string) => en.replace(/\b(do )?you want me to\b/gi, 'I must')
 
-export function askForMeaning(en: string, language: Explained) {
+/** `who` says it, like “An old man”. */
+export function askForMeaning(en: string, language: Explained, who: string) {
   const { name, examples } = HOMES[language]
   return {
     model: 'sarvam-105b-conversations',
@@ -154,7 +155,7 @@ export function askForMeaning(en: string, language: Explained) {
     messages: [
       {
         role: 'system',
-        content: `An old man in a story talks to a small child. Say the same in simple, everyday ${name}, only in ${name} letters. One sentence for each sentence. Add nothing.`,
+        content: `${who} in a story talks to a small child. Say the same in simple, everyday ${name}, only in ${name} letters. One sentence for each sentence. Add nothing.`,
       },
       ...EXAMPLES.flatMap((example, i) => [
         { role: 'user', content: example },

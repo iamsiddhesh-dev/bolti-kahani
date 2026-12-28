@@ -4,7 +4,7 @@
 
 **[Play it](https://talking-tales.onrender.com)** on a phone or a computer, with the sound on. Allow the mic when the browser asks.
 
-![Picking a language on a kite, the home screen, the boy listening, and Dada ji answering](docs/game.jpg)
+![Picking a language on a kite, the boy listening, Dada ji answering, and the water fairy with a gold axe](docs/game.jpg)
 
 ## Why
 
@@ -14,16 +14,23 @@ Talking Tales gives them that in about five minutes a day. It is for children of
 
 ## How it plays
 
-The child is the boy in *The Boy Who Cried Wolf*.
+There are two stories, both well known in India, and the child is the hero of each.
 
-1. **They call, and things happen.** "Come here!" brings the sheep back. "Wolf! Wolf!" makes the whole village run. Each word lights up as it is heard.
+| | The Boy Who Cried Wolf | The Honest Woodcutter |
+|---|---|---|
+| The child is | the boy with the sheep | the woodcutter who lost his axe |
+| They call out | "Come here!", "Wolf! Wolf!", "Go away, wolf!" | "Please help me!" |
+| They talk freely with | old Dada ji, who doesn't believe the boy any more | the water fairy, who asks what happened and what the axe looks like |
+| They practise | calling, warning, convincing someone | asking for help, describing, saying yes and no in full sentences |
+
+1. **They speak, and things happen.** "Come here!" brings the sheep back. "No, it is not mine." sends the gold axe away. Each word lights up as it is heard.
 2. **They get help when they are stuck.** The storyteller says the line first. After one miss she helps, after two they say it together, and the story goes on. Nobody is told they are wrong.
-3. **They win someone over in their own words.** When the wolf is real, nobody believes the boy. Old Dada ji asks "Is it another joke?", and there is no line to read. The child says anything they can. He says their idea back in full, correct English and asks one small question. If they answer in their home language, he understands and gives them an English sentence to try.
-4. **They come back.** Every day with a finished story opens a marigold on the tail of a kite.
+3. **They talk in their own words.** With Dada ji and the fairy there is no line to read, and the child says anything they can. The answer says their idea back in full, correct English and asks one small question. If the child speaks their home language, they are understood and get an English sentence to try.
+4. **They come back.** The next story is ready as soon as one ends, and every day with a finished story opens a marigold on the tail of a kite. A child who has to stop in the middle can go on from the same scene later that day.
 
 The storyteller and the screen are in **ten languages**: Hindi, Marathi, Bengali, Tamil, Gujarati, Telugu, Kannada, Odia, Punjabi and English, with a calm or a playful voice. What the child says is always English. Three taps lead into the story, with no login and no form.
 
-A child has played it from start to finish on a phone, and it runs on an iPhone 15 and a Poco X3 Pro.
+A child has played the wolf story from start to finish on a phone, and the game runs on an iPhone 15 and a Poco X3 Pro.
 
 ## How Sarvam is used
 
@@ -32,15 +39,15 @@ Speech is the only way to move the story, so Sarvam is in every step of it.
 | Model | What it does here |
 |---|---|
 | `saaras:v4` | Hears the child live, word by word, over a websocket |
-| `sarvam-prism` | Decides if the words are safe, if they are English, and if they give Dada ji a reason to come. Checks his answer too |
-| `sarvam-105b-conversations` | Writes Dada ji's answer, and its meaning in the child's language |
-| `bulbul:v4-flash` | Speaks for Dada ji live. Also made the voices of the two storytellers in every language |
+| `sarvam-prism` | Decides if the words are safe, if they are English, and if they fit what Dada ji or the fairy asked. Checks their answers too |
+| `sarvam-105b-conversations` | Writes what Dada ji and the fairy answer, and what it means in the child's language |
+| `bulbul:v4-flash` | Speaks for Dada ji and the fairy live. Also made the voices of the two storytellers in every language |
 
 ```mermaid
 flowchart LR
   Child([Child speaks]) --> Saaras[Saaras v4<br>live words]
   Saaras -->|a line of the story| Story[The story moves]
-  Saaras -->|their own words| Safe[Prism<br>safe? English? a reason?]
+  Saaras -->|their own words| Safe[Prism<br>safe? English? does it fit?]
   Safe -->|safe| Answer[Sarvam 105B<br>writes the answer]
   Safe -->|not safe| Kind[A kind, ready-made line]
   Answer --> Check[Our rules and Prism<br>check the answer]
@@ -50,14 +57,14 @@ flowchart LR
   Kind --> Story
 ```
 
-He starts to answer about 2 to 3 seconds after the child stops.
+The answer starts about 2 to 3 seconds after the child stops.
 
 ## Safe for children
 
 - **Nothing about the child is kept.** No login, no name, no age. We don't save or log their voice or their words. The flowers and the lines they said stay in the browser.
-- **The mic is only open when it is the child's turn.** The sound goes to Sarvam to be understood, and in the talk with Dada ji the words go there as text.
-- **Every live answer is checked twice**, by our own rules and by Prism: short, kind, no names, no numbers. If a check fails or takes too long, he says a line we wrote.
-- **If a child says something that sounds like real trouble**, he tells them to talk to a grown-up they trust, and the screen shows India's help numbers, 112 and 1098.
+- **The mic is only open when it is the child's turn.** The sound goes to Sarvam to be understood, and in the free talks the words go there as text.
+- **Every live answer is checked twice**, by our own rules and by Prism: short, kind, no names, no numbers. If a check fails or takes too long, they say a line we wrote.
+- **If a child says something that sounds like real trouble**, like being hurt, lost or having no food at home, they are told to talk to a grown-up they trust, and the screen shows India's help numbers, 112 and 1098.
 - **The API key stays on the server**, other websites can't use it, and there is a daily limit.
 
 ## Run it
@@ -91,7 +98,7 @@ Phones only allow the mic on https, so a phone needs a public link. `SPEECH_MINU
 
 | Folder | What is in it |
 |---|---|
-| `server/` | Passes the sound to Sarvam and the words back. `villager.ts` is Dada ji: the checks, the answer and the voice |
+| `server/` | Passes the sound to Sarvam and the words back. `villager.ts` is Dada ji and `fairy.ts` is the water fairy: the checks, the answer and the voice |
 | `src/speech/` | The mic, one turn of speaking, the storyteller's help, and the free talk |
 | `src/scenes/` | One folder for each scene. All of them follow one clock, which stops until the child speaks |
 | `src/pages/`, `src/ui/` | The pages around the story, and the parts they share |

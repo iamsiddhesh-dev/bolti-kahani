@@ -30,3 +30,53 @@ test('after a no it is explained again', async () => {
   expect(await askForMic()).toBe(false)
   expect(await micWillAsk()).toBe(true)
 })
+
+/** A browser where the sound works up to `stuckAt`, and never answers from there on. */
+async function stuckBrowser(stuckAt: 'mic' | 'worklet' | 'speech' | 'close') {
+  const never = new Promise<never>(() => {})
+  let openMics = 0
+  let isAsked = false
+  const mic = async () => {
+    if (isAsked && stuckAt === 'mic') return never
+    isAsked = true
+    openMics++
+    const stream = { active: true, getTracks: () => [{ stop: () => ((stream.active = false), openMics--) }] }
+    return stream
+  }
+  const speech = await browser('granted', mic)
+  vi.stubGlobal('window', globalThis)
+  vi.stubGlobal('location', { protocol: 'https:', host: 'here' })
+  vi.stubGlobal('AudioContext', class {
+    audioWorklet = { addModule: () => (stuckAt === 'worklet' ? never : Promise.resolve()) }
+    createMediaStreamSource = () => ({ connect() {}, disconnect() {} })
+    close = () => (stuckAt === 'close' ? never : Promise.resolve())
+  })
+  vi.stubGlobal('AudioWorkletNode', class { port = {} })
+  vi.stubGlobal('WebSocket', class {
+    static OPEN = 1
+    readyState = 0
+    onclose?: () => void
+    constructor() {
+      if (stuckAt === 'close') setTimeout(() => this.onclose?.(), 100)
+    }
+    close() {}
+  })
+  return { ...speech, openMics: () => openMics }
+}
+
+test.each(['mic', 'worklet', 'speech', 'close'] as const)('if the sound gets stuck at "%s", the turn ends and the child can try again', async (stuckAt) => {
+  vi.useFakeTimers()
+  const { askForMic, listen, openMics } = await stuckBrowser(stuckAt)
+  await askForMic()
+  const nothing = () => {}
+  const { done } = listen(
+    { onListening: nothing, onVoice: nothing, onHeard: nothing, onLoudness: nothing },
+    { startMs: 14_000, quietMs: 1_000, longestMs: 16_000 },
+  )
+  const ended = vi.fn()
+  done.catch(ended)
+  await vi.advanceTimersByTimeAsync(9_500)
+  expect(ended).toHaveBeenCalledOnce()
+  expect(openMics()).toBe(0)
+  vi.useRealTimers()
+})

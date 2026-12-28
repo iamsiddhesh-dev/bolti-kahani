@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import type { Answer } from '../../server/villager'
+import type { Answer } from '../../server/character'
 import { talk as story } from '../scenes/doubt/words'
+import { talk as fairy } from '../scenes/tell/words'
 import { NO_TALK, useGame } from '../store'
 import { stopCoach } from './coach'
-import { hearDadaJi, talk } from './talk'
+import { hearPartner, talk } from './talk'
 
 const { log, shown, turns, early } = vi.hoisted(() => ({
   log: [] as string[],
@@ -77,8 +78,8 @@ test('two turns in their own words win him over', async () => {
     'mic', 'new:It is near your sheep!', 'he believes',
   ])
   expect(asked).toEqual([
-    { said: 'wolf come', asked: 'You again? Is it another joke?', turn: 1, tries: 0, language: 'hi' },
-    { said: 'he near sheep', asked: 'The wolf is here? Where?', turn: 2, tries: 0, language: 'hi' },
+    { said: 'wolf come', asked: 'You again? Is it another joke?', part: 1, turn: 1, tries: 0, language: 'hi' },
+    { said: 'he near sheep', asked: 'The wolf is here? Where?', part: 1, turn: 2, tries: 0, language: 'hi' },
   ])
   expect(useGame.getState()).toMatchObject({ aside: null, talk: { answers: 2, helpline: false } })
 })
@@ -197,7 +198,7 @@ test('hearing him again repeats his last words, and is not a new turn', async ()
   void talk(story)
   await vi.waitFor(() => expect(log.filter((entry) => entry === 'mic')).toHaveLength(2))
   turns.push('here')
-  await hearDadaJi(story)
+  await hearPartner(story)
   expect(log.slice(-5)).toEqual(['new:Where is it?', 'hi/calm/now-you', 'mic', 'new:It is here!', 'he believes'])
   expect(shown.slice(-3)).toEqual(['“Where is it?”', 'next', '“It is here!”'])
   expect(asked.map(({ turn }) => turn)).toEqual([1, 2])
@@ -225,4 +226,43 @@ test('every voice has its own words on screen, also when the child is quiet', as
   turns.push('', '')
   await talk(story)
   expect(shown).toEqual(['next', 'Take your time. You can say:', 'The wolf is here!', 'next', 'Let’s say it together!', 'The wolf is here!'])
+})
+
+const LOOKS = 'Your axe fell? What does your axe look like?'
+
+test('the fairy asks two things. Help starts again with the second one', async () => {
+  turns.push('axe fall', 'mango', 'old')
+  serverSays(made(LOOKS), unfit('A mango?'), made('It is old!', true))
+  await talk(fairy)
+  expect(log).toEqual([
+    ...FIRST_TIME, `new:${LOOKS}`,
+    'mic', 'new:A mango?', 'w2-idea-old', 'hi/calm/now-you',
+    'mic', 'new:It is old!', 'he believes',
+  ])
+  expect(asked.map(({ asked, turn, tries }) => [asked, turn, tries])).toEqual([
+    ['Hello! I live in this water. What happened?', 1, 0],
+    [LOOKS, 1, 0],
+    ['A mango?', 2, 1],
+  ])
+  expect(asked).toMatchObject([{ part: 1 }, { part: 2 }, { part: 2 }])
+})
+
+test('quiet twice in the first part: they say it together, and she still asks the second thing', async () => {
+  turns.push('', '', 'brown')
+  serverSays(made('It is brown!', true))
+  await talk(fairy)
+  expect(log).toEqual([
+    ...FIRST_TIME, 'hi/calm/5-stuck', 'hi/calm/english/w2-line-fell', 'hi/calm/now-you',
+    'mic', 'hi/calm/together', 'hi/calm/english/w2-line-fell', 'w2-looks', 'hi/calm/now-you',
+    'mic', 'new:It is brown!', 'he believes',
+  ])
+  expect(asked).toMatchObject([{ said: 'brown', asked: 'What does your axe look like?', part: 2, turn: 1, tries: 0 }])
+})
+
+test('no server: the fairy still asks both things, and then looks for the axe', async () => {
+  turns.push('axe', 'old')
+  vi.stubGlobal('fetch', async () => new Response('', { status: 500 }))
+  await talk(fairy)
+  expect(log.filter((entry) => entry.startsWith('w2-'))).toEqual(['w2-looks'])
+  expect(log.at(-1)).toBe('he believes')
 })

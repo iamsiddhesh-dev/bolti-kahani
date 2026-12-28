@@ -3,6 +3,7 @@ import { WebSocket, WebSocketServer } from 'ws'
 import { secondsOf, speedLimit, type Budget } from './budget.ts'
 import { isOurPage } from './ourPage.ts'
 import { protect } from './protect.ts'
+import type { createTalk } from './talk.ts'
 import { visitorOf } from './visitor.ts'
 
 const SARVAM_URL = 'wss://api.sarvam.ai/speech-to-text-realtime/ws'
@@ -20,8 +21,8 @@ export type RelayOptions = {
   budget: Budget
   /** Serves the game itself. */
   site?: RequestListener
-  /** Answers the child in scene 5. */
-  talk?: RequestListener
+  /** Answers what the child says in their own words. */
+  talk?: ReturnType<typeof createTalk>
   upstreamUrl?: string
 }
 
@@ -44,7 +45,7 @@ export function createRelay(options: RelayOptions) {
   const { budget, talk, site = (_req, res) => void res.writeHead(404).end() } = options
   const http = createServer((req, res) => {
     protect(req, res)
-    if (talk && req.url === '/villager') talk(req, res)
+    if (talk?.has(req.url)) talk(req, res)
     else site(req, res)
   })
 

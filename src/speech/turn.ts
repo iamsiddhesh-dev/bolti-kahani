@@ -48,14 +48,16 @@ async function openMic(onHeard: (text: string, isFinal: boolean) => void, patien
 /**
  * The child's turn to say a line. It lights up the words.
  * When the line is heard it sets `said`, and that is what moves the story.
- * Settles with true if the mic worked but the line was not heard.
+ * Settles with what was heard if the mic worked but the line was not said, or with nothing if there is no need to help.
  */
 export async function takeTurn(line: string) {
   endTurn()
   hush()
   let lit = wordsIn(line).map(() => false)
+  let heard = ''
   useGame.setState({ mic: 'ready', lit, said: false, help: false })
   const mic = await openMic((text, isFinal) => {
+    heard = text
     lit = lightUp(line, text)
     if (isSaid(line, lit)) {
       endTurn()
@@ -65,7 +67,7 @@ export async function takeTurn(line: string) {
       useGame.setState({ lit, mic: isFinal ? 'speak' : 'hearing' })
     }
   }, FOR_A_LINE)
-  return mic === 'worked'
+  return mic === 'worked' ? heard : undefined
 }
 
 /**

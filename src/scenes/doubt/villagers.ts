@@ -34,7 +34,7 @@ export function makeVillagers({ villagers, faces, dust }: Company) {
   function moveDadaJi(t: number, now: number, dt: number, still: number) {
     const dada = villagers[DADA_JI]
     const { talk } = useGame.getState()
-    const dadaJi = t < T.heard ? talk.dadaJi : 'waiting' // the child may have skipped the talk
+    const dadaJi = t < T.heard ? talk.partner : 'waiting' // the child may have skipped the talk
     const saysAgain = t > T.again && t < T.tell
     const saysBelieve = t > T.believe && t < T.run
     const isTalking = dadaJi === 'talking' || saysAgain || saysBelieve

@@ -86,6 +86,9 @@ export const kn: Translations = {
   'Well said!': 'ಶಭಾಷ್!',
 
   // help in the story
+  'Do you want to stop the story?': 'ಕಥೆಯನ್ನು ನಿಲ್ಲಿಸಬೇಕಾ?',
+  'Keep playing': 'ಆಟ ಮುಂದುವರಿಸಿ',
+  'Go home': 'ಹೋಮ್‌ಗೆ ಹೋಗಿ',
   'Hear it again': 'ಮತ್ತೆ ಕೇಳಿ',
   'Mic not working? Go on': 'ಮೈಕ್ ಕೆಲಸ ಮಾಡುತ್ತಿಲ್ಲವೇ? ಮುಂದೆ ಹೋಗಿ',
   'Need help? You can call.': 'ಸಹಾಯ ಬೇಕೇ? ಫೋನ್ ಮಾಡಿ.',
@@ -118,7 +121,8 @@ export const kn: Translations = {
   day: 'ದಿನ',
   days: 'ದಿನಗಳು',
   'You spoke, and a flower opened!': 'ನಿಮ್ಮ ಧ್ವನಿಯಿಂದ ಒಂದು ಹೂವು ಅರಳಿತು!',
-  'See you tomorrow!': 'ನಾಳೆ ಸಿಗೋಣ!',
+  'See you in the next story!': 'ಮುಂದಿನ ಕಥೆಯಲ್ಲಿ ಸಿಗೋಣ!',
+  'Start again': 'ಮೊದಲಿನಿಂದ ಆಡಿ',
   'Play today, or your flowers will fall!': 'ಇವತ್ತು ಆಡಿ, ಇಲ್ಲದಿದ್ದರೆ ಹೂಗಳು ಉದುರುತ್ತವೆ!',
   'Your flowers fell. Let’s grow new ones!': 'ಹೂಗಳು ಉದುರಿದವು. ಬನ್ನಿ, ಹೊಸ ಹೂಗಳನ್ನು ಅರಳಿಸೋಣ!',
 

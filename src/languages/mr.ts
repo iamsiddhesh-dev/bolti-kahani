@@ -87,6 +87,9 @@ export const mr: Translations = {
   'Well said!': 'शाब्बास!',
 
   // help in the story
+  'Do you want to stop the story?': 'तुम्हाला गोष्ट थांबवायची आहे का?',
+  'Keep playing': 'खेळत राहा',
+  'Go home': 'होमवर जा',
   'Hear it again': 'पुन्हा ऐका',
   'Mic not working? Go on': 'माइक चालत नाही? पुढे जा',
   'Need help? You can call.': 'मदत हवी आहे? फोन करा.',
@@ -119,7 +122,8 @@ export const mr: Translations = {
   day: 'दिवस',
   days: 'दिवस',
   'You spoke, and a flower opened!': 'तुमच्या आवाजाने एक फूल उमललं!',
-  'See you tomorrow!': 'उद्या भेटूया!',
+  'See you in the next story!': 'पुढच्या गोष्टीत भेटूया!',
+  'Start again': 'सुरुवातीपासून खेळा',
   'Play today, or your flowers will fall!': 'आज खेळा, नाहीतर फुलं गळून पडतील!',
   'Your flowers fell. Let’s grow new ones!': 'फुलं गळून पडली. चला, नवी फुलवूया!',
 

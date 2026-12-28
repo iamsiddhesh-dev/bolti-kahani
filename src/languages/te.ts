@@ -89,6 +89,9 @@ export const te: Translations = {
   'Well said!': 'శభాష్!',
 
   // help in the story
+  'Do you want to stop the story?': 'మీరు కథను ఆపాలనుకుంటున్నారా?',
+  'Keep playing': 'ఆడుతూ ఉండండి',
+  'Go home': 'హోమ్‌కు వెళ్ళండి',
   'Hear it again': 'మళ్ళీ వినండి',
   'Mic not working? Go on': 'మైక్ పని చేయడం లేదా? ముందుకు వెళ్ళండి',
   'Need help? You can call.': 'సహాయం కావాలా? ఫోన్ చేయండి.',
@@ -121,7 +124,8 @@ export const te: Translations = {
   day: 'రోజు',
   days: 'రోజులు',
   'You spoke, and a flower opened!': 'మీ గొంతుతో ఒక పువ్వు పూసింది!',
-  'See you tomorrow!': 'రేపు కలుద్దాం!',
+  'See you in the next story!': 'తర్వాతి కథలో కలుద్దాం!',
+  'Start again': 'మొదటి నుంచి ఆడండి',
   'Play today, or your flowers will fall!': 'ఈ రోజు ఆడండి, లేకపోతే పువ్వులు రాలిపోతాయి!',
   'Your flowers fell. Let’s grow new ones!': 'పువ్వులు రాలిపోయాయి. రండి, కొత్తవి పూయిద్దాం!',
 

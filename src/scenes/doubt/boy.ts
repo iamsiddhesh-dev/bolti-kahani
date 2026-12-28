@@ -69,7 +69,7 @@ export function makeBoy({ boy, face, dust }: Company) {
       const please = new Vector3(side * 0.035, 1.12 * size, 0.24)
       boy.reach(arm, please, new Vector3(side * 1.1, 0.5, 0), hopes * (1 - talks) * (1 - puffed))
     }
-    if (talk.dadaJi === 'talking') boy.turnHead(Math.sin(now * 3) * 0.05, 0)
+    if (talk.partner === 'talking') boy.turnHead(Math.sin(now * 3) * 0.05, 0)
 
     const joy = smooth(T.believe, T.believe + 0.15, t) * here
     if (joy <= 0) return

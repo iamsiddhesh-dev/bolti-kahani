@@ -1,4 +1,5 @@
 import { Group } from 'three'
+import { makePondside, type Pondside } from '../pond/pondside'
 import { WOLF_BUSH } from '../world/places'
 import { makeBush } from './bush'
 import { Dust } from './dust'
@@ -40,6 +41,16 @@ export function gatherCompany() {
   const face = new Face(boy)
   const faces = villagers.map((villager) => new Face(villager))
 
+  let pond: Pondside | undefined
+  /** The woodcutter, the fairy and their water. They are made when they are first needed. */
+  function atPond() {
+    if (!pond) {
+      pond = makePondside()
+      group.add(pond.group)
+    }
+    return pond
+  }
+
   /** Undoes what a scene may have left on people, so the next one starts clean. */
   function reset() {
     for (const { root } of [boy, wolf, ...villagers]) {
@@ -50,11 +61,12 @@ export function gatherCompany() {
       each.openMouth(0)
       each.shutEyes(false)
     }
+    pond?.close()
     dust.clear()
     bush.mesh.visible = false
     placeSheep(FLOCK)
   }
-  return { group, boy, face, villagers, faces, wolf, sheep, dust, shadows, bush, placeSheep, walkSheep, reset }
+  return { group, boy, face, villagers, faces, wolf, sheep, dust, shadows, bush, placeSheep, walkSheep, atPond, reset }
 }
 export type Company = ReturnType<typeof gatherCompany>
 

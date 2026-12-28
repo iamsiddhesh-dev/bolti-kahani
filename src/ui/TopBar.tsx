@@ -1,14 +1,15 @@
+import { scenesOf, storyWith } from '../scenes'
 import { useGame } from '../store'
 import { CloseIcon, HelpIcon, HomeIcon, NextIcon, SpeakerIcon } from './icons'
 import { T } from './kit'
 
-const SCENES = 6
-
-/** Six flowers on a string: how far the story has gone. */
+/** A flower on a string for every scene: how far the story has gone. */
 function Garland({ scene }: { scene: number }) {
+  const story = useGame((game) => storyWith(game.screen))
+  const length = story ? scenesOf(story).length : 0
   return (
-    <div className="garland" role="img" aria-label={`Scene ${scene} of ${SCENES}`}>
-      {Array.from({ length: SCENES }, (_, i) => (
+    <div className="garland" role="img" aria-label={`Scene ${scene} of ${length}`}>
+      {Array.from({ length }, (_, i) => (
         <i key={i} className={i + 1 < scene ? 'past' : i + 1 === scene ? 'now' : ''} />
       ))}
     </div>

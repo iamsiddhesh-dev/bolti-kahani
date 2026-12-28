@@ -606,6 +606,10 @@ section button {
     white-space: nowrap;
     gap: 0.22em;
   }
+  /* four words or more */
+  .line:has(:nth-child(4)) {
+    font-size: min(10.6vw, 52px);
+  }
   /* On the corner of the card, so a long line keeps all its room. */
   .hear {
     top: -14px;

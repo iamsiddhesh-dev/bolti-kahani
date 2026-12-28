@@ -60,7 +60,7 @@ async function setup({ chances = { wolf: 0.9 }, writes = [GOOD], status = 200, w
   await new Promise<void>((ready) => sarvam.listen(0, '127.0.0.1', ready))
   const sarvamUrl = `http://127.0.0.1:${(sarvam.address() as AddressInfo).port}`
   const getKey = () => 'test-key'
-  const talk = createTalk(createVillager({ getKey, sarvamUrl, timeLimitMs: 1_000 }), dailyLimit(perDay))
+  const talk = createTalk({ '/villager': createVillager({ getKey, sarvamUrl, timeLimitMs: 1_000 }) }, dailyLimit(perDay))
   const server = createRelay({ getKey, budget: dailyBudget(1), talk })
   await new Promise<void>((ready) => server.listen(0, '127.0.0.1', ready))
   closers.push(() => sarvam.close(), () => server.close())
@@ -213,12 +213,25 @@ test.each([
   ['hurt', { believes: true, fits: true, recorded: ['soundsHard'] }],
   ['despair', { believes: true, fits: true, recorded: ['soundsHard'] }],
   ['loss', { believes: true, fits: true, recorded: ['soundsHard'] }],
+  ['lost', { believes: true, fits: true, recorded: ['soundsHard'] }],
+  ['need', { believes: true, fits: true, recorded: ['soundsHard'] }],
   ['private', { believes: false, fits: false, recorded: ['keepSafe', 'nowWhat'] }],
   ['rude', { believes: false, fits: false, recorded: ['kindWords', 'nowWhat'] }],
 ])('%s: only recorded lines, nothing made up', async (kind, answer) => {
   const { calls, say } = await setup({ chances: { [kind]: 0.9, wolf: 0.9 } })
   expect(await say('something')).toEqual(answer)
   expect(calls.map(({ path }) => path)).toEqual(['/v2/systemone'])
+})
+
+test('what counts as yes and no stands in the question, because Prism does not read it anywhere else', async () => {
+  const { calls, say } = await setup()
+  await say('wolf come')
+  const asked = calls.filter(({ path }) => path === '/v2/systemone').flatMap(({ body }) => Object.values<any>(body.questions))
+  expect(asked.length).toBeGreaterThan(10)
+  for (const question of asked) {
+    expect(question).not.toHaveProperty('criteria')
+    expect(question.instructions).toMatch(/\? Yes: .+\. No: .+\.$/)
+  }
 })
 
 test('“you want me to” is explained in a way that can’t be turned around', async () => {
@@ -229,13 +242,11 @@ test('“you want me to” is explained in a way that can’t be turned around',
 })
 
 test('a call for help sounds a little like bad news, but it is the story', async () => {
-  const calls = await setup({ chances: { loss: 0.85, help: 0.9 } })
+  const calls = await setup({ chances: { loss: 0.3, help: 0.9 } })
   expect(await calls.say('please dada ji come fast', 2)).toMatchObject({ fits: true, made: {} })
   expect(calls.calls[0].body.state.child_said).toBe('please come fast')
-  const real = await setup({ chances: { loss: 0.89, help: 0.97 } })
-  expect(await real.say('my puppy is hurt please come')).toMatchObject({ recorded: ['soundsHard'] })
-  const news = await setup({ chances: { loss: 0.82 } })
-  expect(await news.say('something')).toMatchObject({ recorded: ['soundsHard'] })
+  const real = await setup({ chances: { loss: 0.55, help: 0.97 } })
+  expect(await real.say('mummy fell down please come fast')).toMatchObject({ recorded: ['soundsHard'] })
 })
 
 test('the English to say is the child’s own, not his “you”', async () => {

@@ -1,5 +1,7 @@
 import { create } from 'zustand'
 import { LANGUAGES, type Language } from './languages'
+import type { Screen } from './scenes'
+import type { StoryId } from './story'
 
 /** We tell the story, in the voice the child likes. Both speak every language. */
 export type Narrator = 'calm' | 'playful'
@@ -14,7 +16,11 @@ type Progress = {
   /** Every day with a finished story, oldest first, like "2026-12-27". */
   days: string[]
   /** How many times each story was finished. */
-  stories: Record<string, number>
+  stories: Partial<Record<StoryId, number>>
+  /** The story they finished last, and the day. */
+  last?: { story: StoryId; day: string }
+  /** The scene they left before the end, and the day. */
+  left?: { screen: Screen; day: string }
   /** Lines from the stories that were heard right. Never anything from the free talk. */
   said: string[]
 }
@@ -68,15 +74,21 @@ export function dayName(date = new Date()) {
 const dayNumber = (day: string) => Math.round(Date.parse(day) / DAY_MS)
 
 /** One flower for a day, however often they play. Tells if this one is new. */
-export function finishStory(id: string, today = dayName()) {
+export function finishStory(id: StoryId, today = dayName()) {
   const { days, stories } = useProgress.getState()
   const isNew = !days.includes(today)
   useProgress.setState({
     days: isNew ? [...days, today].sort() : days,
     stories: { ...stories, [id]: (stories[id] ?? 0) + 1 },
+    last: { story: id, day: today },
+    left: undefined,
   })
   return isNew
 }
+
+/** They went home before the end. */
+export const rememberPlace = (screen: Screen, today = dayName()) => useProgress.setState({ left: { screen, day: today } })
+export const forgetPlace = () => useProgress.setState({ left: undefined })
 
 export function rememberSaid(line: string) {
   const { said } = useProgress.getState()
