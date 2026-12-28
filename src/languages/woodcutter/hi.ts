@@ -42,6 +42,11 @@ export const hi = {
   '“Then is this one yours?”': '“तो क्या यह तुम्हारी है?”',
   'That is his old axe! Please tell her!': 'यह तो उसकी पुरानी कुल्हाड़ी है! उसे बताइए!',
   'Yes, that is mine!': 'हाँ, यह मेरी है!',
-  '“You told the truth. Take all three!”': '“तुमने सच बोला। तीनों ले जाओ!”',
-  'He told the truth, so he went home with three axes.': 'उसने सच बोला, इसलिए वह तीन कुल्हाड़ियाँ लेकर घर गया।',
+  '“The gold axe was not yours, and you said no.”': '“सोने की कुल्हाड़ी तुम्हारी नहीं थी, और तुमने ‘नहीं’ कहा।”',
+  '“The silver axe was not yours, and you said no again.”': '“चाँदी वाली भी तुम्हारी नहीं थी, और तुमने फिर ‘नहीं’ कहा।”',
+  'He could say yes and take the gold axe. But he did not lie!':
+    'वह ‘हाँ’ कहकर सोने की कुल्हाड़ी ले सकता था। पर उसने झूठ नहीं बोला!',
+  '“You are honest! So I give you all three!”': '“तुम ईमानदार हो! इसलिए मैं तुम्हें तीनों देती हूँ!”',
+  'He told the truth, so the fairy gave him all three. He went home very happy!':
+    'उसने सच बोला, इसलिए जलपरी ने उसे तीनों दे दीं। वह बहुत खुश होकर घर गया!',
 }

@@ -2,6 +2,7 @@ import { Mesh, Quaternion, TorusGeometry, Vector3 } from 'three'
 import { Face } from '../cast/face'
 import type { Person } from '../cast/people'
 import { Rig } from '../cast/rig'
+import { lerp } from '../math'
 import { SIDES } from '../scenes/callOut'
 import { Builder } from '../world/builder'
 import { AXE, type Axe } from './axe'
@@ -38,6 +39,8 @@ function headClothShape() {
 
 const Y_AXIS = new Vector3(0, 1, 0)
 const alongHand = new Quaternion().setFromUnitVectors(Y_AXIS, new Vector3(1, 0, 0))
+/** In the right hand the thumb is on the other side. */
+const alongRightHand = new Quaternion().setFromUnitVectors(Y_AXIS, new Vector3(-1, 0, 0)).multiply(new Quaternion().setFromAxisAngle(Y_AXIS, Math.PI))
 const alongBack = new Quaternion().setFromAxisAngle(Y_AXIS, Math.PI)
 const turn = new Quaternion()
 const place = new Vector3()
@@ -66,17 +69,22 @@ export function makeWoodcutter() {
       face.openMouth(0)
       face.shutEyes(now % 3.7 < 0.13)
     },
-    /** His axe in his left hand, over his shoulder. */
-    carry(axe: Axe, amount = 1) {
-      const up = new Vector3(0.34, 0.82, -0.46).normalize()
-      const fingers = new Vector3(-0.5, 0.35, 0.8)
+    /** An axe in one hand, over his shoulder. `high` 1 holds it up in the air. `side` 1 is his left hand. */
+    hold(axe: Axe, side: 1 | -1, { amount = 1, high = 0, now = 0 } = {}) {
+      const [arm, wrist] = side > 0 ? (['ArmL', 'WristL'] as const) : (['ArmR', 'WristR'] as const)
+      const up = new Vector3(side * lerp(0.34, 0.3, high), lerp(0.82, 1, high), lerp(-0.46, 0.08, high)).normalize()
+      const fingers = new Vector3(side * -0.5, 0.35, 0.8)
       fingers.addScaledVector(up, -fingers.dot(up)).normalize()
-      rig.reach('ArmL', place.set(0.25, 1.1, 0.22), new Vector3(0.75, 0.7, -0.15), amount)
-      rig.turnHand('ArmL', fingers, new Vector3().crossVectors(fingers, up), amount)
-      rig.grip(amount)
+      const palm = new Vector3().crossVectors(fingers, up).multiplyScalar(side)
+      place.set(side * lerp(0.25, 0.46, high), lerp(1.1, 1.62 + Math.sin(now * 9 + side) * 0.025, high), lerp(0.22, 0.2, high))
+      rig.reach(arm, place, new Vector3(side * lerp(0.75, 1.1, high), lerp(0.7, 1.1, high), -0.15), amount)
+      rig.turnHand(arm, fingers, palm, amount)
+      if (side > 0) rig.grip(amount)
+      else rig.gripRight(amount)
       rig.root.updateWorldMatrix(true, true)
-      rig.bones.WristL.localToWorld(axe.group.position.copy(rig.inGrip))
-      rig.bones.WristL.getWorldQuaternion(turn).multiply(alongHand)
+      const hand = rig.bones[wrist]
+      hand.localToWorld(axe.group.position.copy(side > 0 ? rig.inGrip : rig.inRightGrip))
+      hand.getWorldQuaternion(turn).multiply(side > 0 ? alongHand : alongRightHand)
       axe.group.quaternion.copy(turn)
       axe.group.position.sub(place.set(0, AXE.grip, 0).applyQuaternion(turn))
       axe.group.visible = true
@@ -98,6 +106,11 @@ export function makeWoodcutter() {
     refuse(amount: number, now: number) {
       rig.reach('ArmR', new Vector3(-0.2 + Math.sin(now * 9) * 0.05, 1.28, 0.36), new Vector3(-0.85, 0.8, 0), amount)
       rig.turnHand('ArmR', new Vector3(-0.1, 1, 0.1).normalize(), new Vector3(0, -0.1, 1).normalize(), amount)
+    },
+    /** One hand on his heart: this is the truth. */
+    heart(amount: number) {
+      rig.reach('ArmR', new Vector3(-0.1, 1.17, 0.2), new Vector3(-0.9, 0.75, 0.1), amount)
+      rig.turnHand('ArmR', new Vector3(0.8, 0.6, 0.02).normalize(), new Vector3(0, 0, -1), amount)
     },
     /** Both arms up: hurrah! */
     cheer(amount: number, now: number) {

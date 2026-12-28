@@ -42,6 +42,11 @@ export const bn: Record<keyof typeof hi, string> = {
   '“Then is this one yours?”': '“তাহলে এটা কি তোমার?”',
   'That is his old axe! Please tell her!': 'এটা তো তার পুরোনো কুড়ুল! তাকে বলুন!',
   'Yes, that is mine!': 'হ্যাঁ, ওটা আমার!',
-  '“You told the truth. Take all three!”': '“তুমি সত্যি বলেছ। তিনটেই নিয়ে যাও!”',
-  'He told the truth, so he went home with three axes.': 'সে সত্যি বলেছিল, তাই তিনটে কুড়ুল নিয়ে বাড়ি গেল।',
+  '“The gold axe was not yours, and you said no.”': '“সোনার কুড়ুলটা তোমার ছিল না, আর তুমি ‘না’ বলেছ।”',
+  '“The silver axe was not yours, and you said no again.”': '“রুপোরটাও তোমার ছিল না, আর তুমি আবার ‘না’ বলেছ।”',
+  'He could say yes and take the gold axe. But he did not lie!':
+    'সে ‘হ্যাঁ’ বলে সোনার কুড়ুলটা নিতে পারত। কিন্তু সে মিথ্যে বলেনি!',
+  '“You are honest! So I give you all three!”': '“তুমি সৎ! তাই আমি তোমাকে তিনটেই দিচ্ছি!”',
+  'He told the truth, so the fairy gave him all three. He went home very happy!':
+    'সে সত্যি বলেছিল, তাই জলপরি তাকে তিনটেই দিল। সে খুব খুশি হয়ে বাড়ি গেল!',
 }

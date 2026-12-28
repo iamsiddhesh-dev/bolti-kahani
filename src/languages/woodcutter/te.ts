@@ -45,6 +45,11 @@ export const te: Record<keyof typeof hi, string> = {
   '“Then is this one yours?”': '“అయితే ఇది నీదేనా?”',
   'That is his old axe! Please tell her!': 'ఇది అతని పాత గొడ్డలి! ఆమెకు చెప్పండి!',
   'Yes, that is mine!': 'అవును, అది నాదే!',
-  '“You told the truth. Take all three!”': '“నువ్వు నిజం చెప్పావు. మూడూ తీసుకో!”',
-  'He told the truth, so he went home with three axes.': 'అతను నిజం చెప్పాడు, అందుకే మూడు గొడ్డళ్ళతో ఇంటికి వెళ్ళాడు.',
+  '“The gold axe was not yours, and you said no.”': '“బంగారు గొడ్డలి నీది కాదు, నువ్వు ‘కాదు’ అని చెప్పావు.”',
+  '“The silver axe was not yours, and you said no again.”': '“వెండిది కూడా నీది కాదు, నువ్వు మళ్ళీ ‘కాదు’ అని చెప్పావు.”',
+  'He could say yes and take the gold axe. But he did not lie!':
+    'అతను ‘అవును’ అని చెప్పి బంగారు గొడ్డలి తీసుకోగలిగేవాడు. కానీ అతను అబద్ధం చెప్పలేదు!',
+  '“You are honest! So I give you all three!”': '“నువ్వు నిజాయితీపరుడివి! అందుకే నీకు మూడూ ఇస్తున్నాను!”',
+  'He told the truth, so the fairy gave him all three. He went home very happy!':
+    'అతను నిజం చెప్పాడు, అందుకే జలదేవత అతనికి మూడూ ఇచ్చింది. అతను చాలా సంతోషంగా ఇంటికి వెళ్ళాడు!',
 }

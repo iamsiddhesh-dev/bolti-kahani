@@ -34,8 +34,13 @@ const FAIRY: English[] = [
 ]
 /** What the child calls out to the sheep, the village and the wolf. */
 const CHILD: English[] = ['Come here!', 'Help! Help!', 'Go away, wolf!']
-/** Here the Marathi words are “game” and “yes”, and the Gujarati one is about the child, not to them. */
-const FINE: English[] = ['Yes, that is mine!', 'All day, only sheep. No friends. No games.', 'The child acts in a story and speaks whole sentences.']
+/** Here the Marathi words are “game” and “yes”, the Punjabi one is “saying”, and the Gujarati one is about the child, not to them. */
+const FINE: English[] = [
+  'Yes, that is mine!',
+  'He could say yes and take the gold axe. But he did not lie!',
+  'All day, only sheep. No friends. No games.',
+  'The child acts in a story and speaks whole sentences.',
+]
 /** The boy thinks this, but it is the storyteller who says it. */
 const THOUGHT: English = '“I will play a trick!”'
 const isFine = (en: string) =>
