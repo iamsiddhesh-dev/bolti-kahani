@@ -158,11 +158,11 @@ const secondsOf = (voice: string) => (voice.length * 3) / 4 / 16_000
 /** Seconds. Clips with a dragged word are longer than this, by 60 real ones. A sentence ends with a short pause, and so does a colon. */
 const longestFor = (text: string) => 1.3 + text.length / 18 + 0.4 * (text.match(/[.!?:]+/g)?.length ?? 1)
 
-export const yesOrNo = (instructions: string, yes: string, no: string) => ({
-  type: 'noul',
-  instructions,
-  criteria: { true: yes, false: no },
-})
+/**
+ * Prism does not read `criteria` when there is a question: swapping yes and no there changed nothing (Dec 28 2026).
+ * So what counts as yes and no stands in the question itself.
+ */
+export const yesOrNo = (question: string, yes: string, no: string) => ({ type: 'noul', instructions: `${question} Yes: ${yes}. No: ${no}.` })
 
 /** What the child may speak in place of English. All of them may know some Hindi. */
 export const homeLanguage = (language: Language) => (isExplained(language) ? `Hindi or ${HOMES[language].name}` : 'Hindi')
