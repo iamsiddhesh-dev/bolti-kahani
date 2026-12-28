@@ -118,6 +118,9 @@ export function promptOf(line: Line) {
   return pickedLanguage() === 'en' ? [lineVoice(line)] : [byNarrator(line.voice), lineVoice(line)]
 }
 
+/** The first thing said in a scene. Some scenes open with a quiet moment, so it may come a little later. */
+export const firstWords = ({ captions, beatAt }: Story) => captions[beatAt(0)] ?? Object.values(captions)[0]
+
 /** Every voice of a story, in the picked language. */
 export function voicesIn(story?: Story) {
   if (!story) return []

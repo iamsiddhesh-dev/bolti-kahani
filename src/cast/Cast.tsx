@@ -2,7 +2,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Group, type Sprite } from 'three'
 import { SCENES, scenesOf, storyOf, storyWith, type Screen } from '../scenes'
-import { narrated, voicesIn } from '../scenes/scene'
+import { firstWords, narrated, voicesIn } from '../scenes/scene'
 import { coachVoices } from '../speech/coach'
 import { useLanguage, useProgress } from '../progress'
 import { useGame } from '../store'
@@ -39,8 +39,7 @@ export function Cast() {
   useEffect(() => {
     // The flying words are painted in this font, so it must be here first.
     const font = document.fonts.load("800 40px 'Baloo 2'", 'Wolf!')
-    const { captions, beatAt } = storyOf(sceneToPlay())!
-    const voices = loadVoices([narrated(captions[beatAt(0)])])
+    const voices = loadVoices([narrated(firstWords(storyOf(sceneToPlay())!))])
     void Promise.all([loadModels(), font, voices]).then(() => {
       setLoaded(true)
     })

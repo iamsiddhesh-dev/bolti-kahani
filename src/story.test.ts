@@ -1,6 +1,7 @@
 import { beforeEach, expect, test } from 'vitest'
 import { finishStory, forgetPlace, rememberPlace, useProgress } from './progress'
-import { firstScene, scenesOf, storyWith } from './scenes'
+import { firstScene, scenesOf, storyOf, storyWith } from './scenes'
+import { firstWords } from './scenes/scene'
 import { sceneLeft, sceneToPlay, storyFor, type StoryId } from './story'
 
 beforeEach(() => useProgress.setState({ days: [], stories: {}, last: undefined, left: undefined, said: [] }))
@@ -54,4 +55,10 @@ test('each story has its own first scene', () => {
   expect(storyWith(firstScene('wolf'))).toBe('wolf')
   expect(storyWith(firstScene('woodcutter'))).toBe('woodcutter')
   expect(storyWith('home')).toBeUndefined()
+})
+
+test.each(PLACES)('the game can open at "$scene" with its first words ready', ({ scene }) => {
+  const story = storyOf(scene)!
+  const beats = Array.from({ length: Math.ceil(story.times.end * 10) }, (_, i) => story.beatAt(i / 10))
+  expect(firstWords(story)).toBe(story.captions[beats.find((beat) => story.captions[beat])!])
 })
