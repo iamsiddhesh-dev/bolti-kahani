@@ -3,6 +3,12 @@ import type { Patience } from './patience'
 
 const SAMPLE_RATE = 16_000
 const LAST_WORDS_MS = 6_000 // words once came 5 seconds late
+/**
+ * Mostly it takes under a second. But when a phone or a PC loses its sound for a moment, like when earphones go out,
+ * the browser may never answer. Then the child gets to try again.
+ */
+const READY_MS = 8_000
+const CLOSED_MS = 1_000
 
 type SarvamEvent = {
   event: string
@@ -22,7 +28,18 @@ type Handlers = {
   onLoudness: (loudness: number) => void
 }
 
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 const openMic = () => navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1 } })
+
+/** Without a time limit while the browser may still be asking. */
+async function openMicSoon() {
+  const opening = openMic()
+  if (!isAllowed) return opening
+  const stream = await Promise.race([opening, wait(READY_MS)])
+  if (stream) return stream
+  void opening.then(closeMic, () => {})
+  throw new Error('the mic did not open')
+}
 
 /** We may not use the mic, or there is none. False if something else went wrong, like the network. */
 export const isMicOff = (problem: unknown) =>
@@ -66,12 +83,16 @@ export function listen(handlers: Handlers, { startMs, quietMs, longestMs }: Pati
   let endStream = () => {}
 
   async function run() {
-    const stream = await openMic()
+    const stream = await openMicSoon()
     const audio = new AudioContext({ sampleRate: SAMPLE_RATE })
     const timers: number[] = []
+    let isReady = false
+    const tooLate = new Promise<never>((_, reject) => {
+      timers.push(window.setTimeout(() => isReady || reject(new Error('the mic was not ready in time')), READY_MS))
+    })
     let socket: WebSocket | undefined
     try {
-      await audio.audioWorklet.addModule('/mic-worklet.js')
+      await Promise.race([audio.audioWorklet.addModule('/mic-worklet.js'), tooLate])
       if (stopped) return
       const source = audio.createMediaStreamSource(stream)
       const worklet = new AudioWorkletNode(audio, 'mic-worklet')
@@ -80,7 +101,7 @@ export function listen(handlers: Handlers, { startMs, quietMs, longestMs }: Pati
       const heard = new Map<number, string>()
       let hasVoice = false
 
-      await new Promise<void>((resolve, reject) => {
+      const listening = new Promise<void>((resolve, reject) => {
         let ending = false
         let quietTimer = 0
         endStream = () => {
@@ -105,6 +126,7 @@ export function listen(handlers: Handlers, { startMs, quietMs, longestMs }: Pati
           const message: SarvamEvent = JSON.parse(data)
           switch (message.event) {
             case 'session.begin':
+              isReady = true
               source.connect(worklet)
               timers.push(window.setTimeout(() => hasVoice || endStream(), startMs))
               timers.push(window.setTimeout(endStream, longestMs))
@@ -133,11 +155,12 @@ export function listen(handlers: Handlers, { startMs, quietMs, longestMs }: Pati
         }
         if (stopped) endStream()
       })
+      await Promise.race([listening, tooLate])
     } finally {
       timers.forEach(clearTimeout)
       socket?.close()
       closeMic(stream)
-      await audio.close()
+      await Promise.race([audio.close(), wait(CLOSED_MS)])
     }
   }
 
