@@ -267,10 +267,10 @@ function withoutOldNews({ back, back_hindi, ...more }: Record<string, string>): 
 const GIVES_IT_AWAY = /\bI (have|found|got|will give)\b( it\b|[^.!?]*\baxe\b)|\b(come|jump|get) in(to)?\b|\bsafe\b/i
 const tidy = (...parts: unknown[]) => parts.filter(Boolean).join(' ').replace(/\s+/g, ' ').trim()
 
-/** Not picked yet: a kind woman's voice, for Siddhesh's ear. As `hi-IN`, like Dada ji. */
+/** Picked by ear. As `hi-IN`, like Dada ji. */
 const VOICE = {
   model: 'bulbul:v4-flash',
-  speaker: 'roopa_hi_narration',
+  speaker: 'aditi_en_stories',
   language_code: 'hi-IN',
   temperature: 0.2,
   speech_sample_rate: 24_000,
