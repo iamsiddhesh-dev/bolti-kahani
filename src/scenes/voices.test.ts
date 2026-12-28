@@ -27,12 +27,10 @@ const choices = LANGUAGES.flatMap(({ code }) => (['calm', 'playful'] as const).m
 test.each(choices)('there is a voice file for all words in %s, %s', (language, narrator) => {
   useProgress.setState({ language, narrator })
   const pages = [...Object.values<Words>({ ...home, ...howto, hello, ask }).map(narrated), nameVoice(language)]
-  const names = [...Object.values(wolf).flatMap((words) => voicesIn(words as unknown as Story)), ...pages, ...coachVoices()]
+  const names = [...Object.values({ ...wolf, ...woodcutter }).flatMap((words) => voicesIn(words as unknown as Story)), ...pages, ...coachVoices()]
   const missing = names.filter((name) => !existsSync(`public/voices/${name}.mp3`))
   expect(missing).toEqual([])
 })
-
-test.todo('the woodcutter’s voices are recorded')
 
 test('the narrator speaks only the picked language, and the people only English', () => {
   useProgress.setState({ language: 'mr' })
