@@ -12,14 +12,18 @@ export type Mic = 'off' | 'next' | 'ready' | 'speak' | 'hearing' | 'missed' | 'b
 export type Talk = {
   /** Something the child can say, after they were quiet. */
   hint: Words | null
+  /** What they were asked last. It stays on screen while the child answers. */
+  question: Words | null
   /** The one the child talks with. */
   partner: 'waiting' | 'thinking' | 'talking'
   /** How many times they have answered. The village listens more each time. */
   answers: number
-  /** A child said they are in real trouble, so the phone numbers for help stay on screen. */
+  /** A child said they are in real trouble, so the button with the phone numbers for help stays on screen. */
   helpline: boolean
+  /** The page with these numbers is open, and the story stands still. */
+  helping: boolean
 }
-export const NO_TALK: Talk = { hint: null, partner: 'waiting', answers: 0, helpline: false }
+export const NO_TALK: Talk = { hint: null, question: null, partner: 'waiting', answers: 0, helpline: false, helping: false }
 
 type Game = {
   /** The people are loaded and the story can start. */
@@ -33,8 +37,12 @@ type Game = {
   goodbye: boolean
   /** The storyteller explains the browser's question about the mic. */
   asking: boolean
+  /** The child has let the kite go. It waits for the answer about the mic. */
+  starting: boolean
   /** The big kite flies off, and the story starts. */
   leaving: boolean
+  /** The kite is still in the sky. It ends a moment after the story has started, when its paper has opened like a window. */
+  flying: boolean
   /** The child tapped Home in a story. Nothing moves while we ask if they want to stop. */
   stopping: boolean
   /** The part of the scene we are in. Every scene has its own, but 'line' and 'end' mean the same in all. */
@@ -57,7 +65,9 @@ export const useGame = create<Game>(() => ({
   blooming: false,
   goodbye: false,
   asking: false,
+  starting: false,
   leaving: false,
+  flying: false,
   stopping: false,
   beat: 'intro',
   aside: null,

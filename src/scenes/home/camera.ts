@@ -14,11 +14,12 @@ const above = (x: number, z: number, metres: number) => {
 }
 const view = (from: Vector3, at: Vector3, fov: number, raise = 0): View => ({ from, at, fov, raise })
 
-/** Upright phones: the boy stands low, with the sky above him for the kites and the paper pages. A short phone shows less sky. */
+/** Upright phones: the boy stands low, with the sky above him for the kites and the paper pages. In the practice he stands high, over the words. A short phone shows less sky. */
 const TALL = {
   open: view(above(-0.8, 4.6, 0.9), above(0.1, -1.2, 1.5), 50, -0.1),
   language: view(above(-0.9, 5.6, 0.7), above(0.1, -1.2, 2.6), 56, -0.08),
   home: view(above(-0.9, 5.2, 0.75), above(0.1, -1.2, 1.9), 48, -0.06),
+  practice: view(above(-0.8, 4.2, 1), above(0.4, -1.2, 0.75), 46, 0.12),
   paper: view(above(-0.9, 5.9, 0.7), above(0.1, -1.2, 2.9), 56, -0.13),
 }
 const SHORT = {
@@ -32,6 +33,7 @@ const WIDE = {
   open: WIDE_KITES,
   language: WIDE_KITES,
   home: WIDE_KITES,
+  practice: view(above(-0.8, 4.6, 1), above(0.4, -1.2, 0.7), 40, 0.12),
   paper: view(above(-0.9, 5, 0.8), above(-1.35, -1.2, 2.1), 50),
 }
 

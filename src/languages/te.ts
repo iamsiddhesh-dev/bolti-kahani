@@ -94,9 +94,16 @@ export const te: Translations = {
   'Go home': 'హోమ్‌కు వెళ్ళండి',
   'Hear it again': 'మళ్ళీ వినండి',
   'Mic not working? Go on': 'మైక్ పని చేయడం లేదా? ముందుకు వెళ్ళండి',
-  'Need help? You can call.': 'సహాయం కావాలా? ఫోన్ చేయండి.',
-  'Help right now': 'వెంటనే సహాయం',
-  'Children’s helpline': 'పిల్లల హెల్ప్‌లైన్',
+  'You are not alone.': 'మీరు ఒంటరి కాదు.',
+  'Please tell a grown-up you trust.': 'మీరు నమ్మే ఒక పెద్దవారికి చెప్పండి.',
+  'You did nothing wrong.': 'మీ తప్పు ఏమీ లేదు.',
+  'In danger right now?': 'ఇప్పుడు ఏదైనా ప్రమాదమా?',
+  'Please call the police, an ambulance or the fire brigade. Say where you are.':
+    'పోలీసులకు, అంబులెన్స్‌కు లేదా ఫైర్ సర్వీస్‌కు ఫోన్ చేయండి. మీరు ఎక్కడ ఉన్నారో చెప్పండి.',
+  'Sad, hurt or afraid?': 'బాధగా ఉందా, దెబ్బ తగిలిందా, భయంగా ఉందా?',
+  'Please call the children’s helpline and say what happened. It is free, day and night.':
+    'పిల్లల హెల్ప్‌లైన్‌కు ఫోన్ చేసి, ఏం జరిగిందో చెప్పండి. పగలూ రాత్రీ ఉచితం.',
+  'Phone numbers for help': 'సహాయం కోసం ఫోన్ నంబర్లు',
 
   // first steps
   'Hello! Let’s speak English in a story!': 'నమస్కారం! రండి, కథలో ఇంగ్లీష్ మాట్లాడదాం!',
@@ -121,6 +128,9 @@ export const te: Translations = {
   'Opening…': 'తెరుచుకుంటోంది…',
   'My flowers': 'నా పువ్వులు',
   Settings: 'సెట్టింగ్స్',
+  'Today’s practice': 'ఈ రోజు సాధన',
+  'All stories': 'అన్ని కథలు',
+  'More stories are coming soon!': 'మరిన్ని కథలు త్వరలో వస్తాయి!',
   day: 'రోజు',
   days: 'రోజులు',
   'You spoke, and a flower opened!': 'మీ గొంతుతో ఒక పువ్వు పూసింది!',

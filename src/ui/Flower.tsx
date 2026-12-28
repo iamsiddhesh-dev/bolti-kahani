@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react'
+
 /** One tail holds a week of flowers. */
 export const WEEK = 7
 
@@ -13,56 +15,106 @@ export const petal = (l: number, w: number) =>
     `C${w * 0.75},${-l * 1.02} ${w * 0.9},${-l * 0.45} 0,0Z`,
   ].join(' ')
 
-/** An open marigold, for inside an svg. */
-export function Flower() {
-  return (
-    <g>
-      {RINGS.map(({ petals, length, width, color }, ring) =>
-        Array.from({ length: petals }, (_, i) => (
-          <path
-            key={`${ring}-${i}`}
-            d={petal(length, width)}
-            transform={`rotate(${(i / petals) * 360 + ring * 13})`}
-            fill={color}
-            stroke="rgba(110,30,20,.28)"
-          />
-        )),
-      )}
-      <circle r="9" fill="#e06a10" />
-    </g>
-  )
+/** One piece of a drawing. The pages show it as svg, and the tail of the kite paints it on its canvas. */
+type Piece = { d: string; fill?: string; stroke?: string; line?: number; turn?: number; down?: number }
+export type Drawing = { pieces: Piece[]; /** Half of its width and height. */ half: number }
+
+const LEAF_EDGE = '#2c5a37'
+
+export const FLOWER: Drawing = {
+  half: 46,
+  pieces: [
+    ...RINGS.flatMap(({ petals, length, width, color }, ring) =>
+      Array.from({ length: petals }, (_, i) => ({
+        d: petal(length, width),
+        turn: (i / petals) * 360 + ring * 13,
+        fill: color,
+        stroke: 'rgba(110,30,20,.28)',
+      })),
+    ),
+    { d: 'M-9,0 a9,9 0 1 0 18,0 a9,9 0 1 0 -18,0', fill: '#e06a10' },
+  ],
 }
 
-/** A marigold as a picture, 1em big. */
-export const FlowerIcon = () => (
-  <svg viewBox="-46 -46 92 92" width="1em" height="1em" aria-hidden>
-    <Flower />
-  </svg>
-)
+/** A stem, two leaves and a green cup, with the tips of the petals looking out. */
+function makeBud(tips: { turn: number; color: string }[], length: number): Drawing {
+  const [side, top, middle] = [length, length - 1.4, length + 1]
+  const tip = `M0,0 C-5,-8 -5.6,-17 -3,-${side} L-1.2,-${top} L0,-${middle} L1.2,-${top} L3,-${side} C5.6,-17 5,-8 0,0Z`
+  return {
+    half: 18,
+    pieces: [
+      { d: 'M0,16 V7', stroke: LEAF_EDGE, line: 3 },
+      {
+        d: 'M0,14 C-5,15 -10,12 -12,6.5 C-6,6 -1.5,8.5 0,14Z M0,14 C5,15 10,12 12,6.5 C6,6 1.5,8.5 0,14Z',
+        fill: '#6aa84f', stroke: LEAF_EDGE, line: 1.3,
+      },
+      ...tips.map(({ turn, color }) => ({ d: tip, turn, down: 4, fill: color, stroke: '#a8430f' })),
+      {
+        d: 'M0,10 C-6,10 -8.6,6 -8.2,-4.5 L-4.8,-.5 L-2.6,-6 L0,-1 L2.6,-6 L4.8,-.5 L8.2,-4.5 C8.6,6 6,10 0,10Z',
+        fill: '#4f9a55', stroke: LEAF_EDGE, line: 1.4,
+      },
+      { d: 'M-3.6,1.5 Q-3.8,6 -1.6,8.6 M3.6,1.5 Q3.8,6 1.6,8.6', stroke: 'rgba(44,90,55,.6)' },
+    ],
+  }
+}
+const [OUTER, MIDDLE, INNER] = RINGS.map(({ color }) => color)
+const INSIDE = [{ turn: -17, color: MIDDLE }, { turn: 17, color: MIDDLE }, { turn: 0, color: INNER }]
+/** The next one to open shows more of its petals than those after it. */
+export const NEXT_BUD = makeBud([{ turn: -34, color: OUTER }, { turn: 34, color: OUTER }, ...INSIDE], 20)
+export const LATER_BUD = makeBud(INSIDE, 18)
 
-/** The mic flower while nobody listens. It is painted once, so it costs nothing. */
-export const StillFlower = () => (
-  <svg className="still-flower" viewBox="-60 -60 120 120" aria-hidden>
-    <g transform="scale(1.24)">
-      <Flower />
-    </g>
-    <circle r="18" fill="#7d2a1f" stroke="#571a17" strokeWidth="1.5" />
-    <g fill="none" stroke="#fff" strokeWidth="2.8" strokeLinecap="round">
-      <rect x="-4" y="-11" width="8" height="13" rx="4" fill="#fff" stroke="none" />
-      <path d="M-8,-2 a8,8 0 0 0 16,0 M0,6.5 V10.5" />
-    </g>
-  </svg>
-)
-
-/** A day that is still to come. Today's is yellow. */
-export const BudIcon = ({ isNext }: { isNext?: boolean }) => (
-  <svg viewBox="-16 -17 32 32" width="1em" height="1em" aria-hidden>
+/** A drawing for inside an svg. */
+export const Pieces = ({ of }: { of: Drawing }): ReactNode =>
+  of.pieces.map(({ d, fill = 'none', stroke, line, turn = 0, down = 0 }, i) => (
     <path
-      d="M-9,2 C-10,-9 -4,-13 0,-14 C4,-13 10,-9 9,2 C8,10 -8,10 -9,2Z"
-      fill={isNext ? '#ffb53a' : '#8fae52'}
-      stroke="#3c6b34"
-      strokeWidth="1.6"
+      key={i}
+      d={d}
+      fill={fill}
+      stroke={stroke}
+      strokeWidth={line}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      transform={`translate(0 ${down}) rotate(${turn})`}
     />
-    <path d="M-9.5,1 C-6,-5 -3,-3 0,1 C3,-3 6,-5 9.5,1 C9,12 -9,12 -9.5,1Z" fill="#4f8a58" stroke="#2c5a37" strokeWidth="1.4" />
+  ))
+
+/** A drawing as a picture, 1em big. */
+const Picture = ({ of }: { of: Drawing }) => (
+  <svg viewBox={`${-of.half} ${-of.half} ${of.half * 2} ${of.half * 2}`} width="1em" height="1em" aria-hidden>
+    <Pieces of={of} />
   </svg>
 )
+
+export const FlowerIcon = () => <Picture of={FLOWER} />
+/** A day or a scene that is still to come. */
+export const BudIcon = ({ isNext }: { isNext?: boolean }) => <Picture of={isNext ? NEXT_BUD : LATER_BUD} />
+
+/** The same as text, for a flower that flies over the page. */
+export const drawingAsText = ({ pieces, half }: Drawing, size: number) =>
+  `<svg viewBox="${-half} ${-half} ${half * 2} ${half * 2}" width="${size}" height="${size}">${pieces
+    .map(({ d, fill = 'none', stroke = 'none', turn = 0 }) => `<path d="${d}" fill="${fill}" stroke="${stroke}" transform="rotate(${turn})"/>`)
+    .join('')}</svg>`
+
+/** The same on a canvas, `size` pixels big in both directions. */
+export function paintDrawing({ pieces, half }: Drawing, size: number) {
+  const canvas = Object.assign(document.createElement('canvas'), { width: size, height: size })
+  const pen = canvas.getContext('2d')!
+  pen.lineCap = pen.lineJoin = 'round'
+  for (const { d, fill, stroke, line = 1, turn = 0, down = 0 } of pieces) {
+    const scale = size / (half * 2)
+    pen.setTransform(scale, 0, 0, scale, size / 2, size / 2)
+    pen.translate(0, down)
+    pen.rotate((turn * Math.PI) / 180)
+    const shape = new Path2D(d)
+    if (fill) {
+      pen.fillStyle = fill
+      pen.fill(shape)
+    }
+    if (stroke) {
+      pen.strokeStyle = stroke
+      pen.lineWidth = line
+      pen.stroke(shape)
+    }
+  }
+  return canvas
+}

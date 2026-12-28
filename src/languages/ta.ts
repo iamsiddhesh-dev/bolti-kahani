@@ -96,9 +96,16 @@ export const ta: Translations = {
   'Go home': 'முகப்புக்குச் செல்லுங்கள்',
   'Hear it again': 'மறுபடியும் கேளுங்கள்',
   'Mic not working? Go on': 'மைக் வேலை செய்யவில்லையா? கதையைத் தொடருங்கள்',
-  'Need help? You can call.': 'உதவி வேண்டுமா? ஃபோன் செய்யுங்கள்.',
-  'Help right now': 'உடனடி உதவி',
-  'Children’s helpline': 'குழந்தைகள் உதவி எண்',
+  'You are not alone.': 'நீங்கள் தனியாக இல்லை.',
+  'Please tell a grown-up you trust.': 'நீங்கள் நம்பும் பெரியவரிடம் சொல்லுங்கள்.',
+  'You did nothing wrong.': 'உங்கள் மேல் எந்தத் தவறும் இல்லை.',
+  'In danger right now?': 'இப்போது ஏதாவது ஆபத்தா?',
+  'Please call the police, an ambulance or the fire brigade. Say where you are.':
+    'போலீஸ், ஆம்புலன்ஸ் அல்லது தீயணைப்புப் படைக்கு ஃபோன் செய்யுங்கள். எங்கே இருக்கிறீர்கள் என்று சொல்லுங்கள்.',
+  'Sad, hurt or afraid?': 'சோகமா, அடிபட்டதா, பயமாக இருக்கிறதா?',
+  'Please call the children’s helpline and say what happened. It is free, day and night.':
+    'குழந்தைகள் உதவி எண்ணுக்கு ஃபோன் செய்து, என்ன நடந்தது என்று சொல்லுங்கள். இரவும் பகலும் இலவசம்.',
+  'Phone numbers for help': 'உதவிக்கான ஃபோன் எண்கள்',
 
   // first steps
   'Hello! Let’s speak English in a story!': 'வணக்கம்! வாருங்கள், கதைக்குள் ஆங்கிலம் பேசலாம்!',
@@ -123,6 +130,9 @@ export const ta: Translations = {
   'Opening…': 'திறக்கிறது…',
   'My flowers': 'என் பூக்கள்',
   Settings: 'அமைப்புகள்',
+  'Today’s practice': 'இன்றைய பயிற்சி',
+  'All stories': 'எல்லா கதைகளும்',
+  'More stories are coming soon!': 'மேலும் கதைகள் விரைவில் வரும்!',
   day: 'நாள்',
   days: 'நாட்கள்',
   'You spoke, and a flower opened!': 'உங்கள் குரலால் ஒரு பூ மலர்ந்தது!',

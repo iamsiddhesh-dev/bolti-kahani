@@ -19,6 +19,8 @@ type Progress = {
   stories: Partial<Record<StoryId, number>>
   /** The story they finished last, and the day. */
   last?: { story: StoryId; day: string }
+  /** The kite they brought to the front on Home. It is not saved: next time we suggest one again. */
+  picked?: StoryId
   /** The scene they left before the end, and the day. */
   left?: { screen: Screen; day: string }
   /** Lines from the stories that were heard right. Never anything from the free talk. */
@@ -59,7 +61,7 @@ export const pickedLanguage = () => useProgress.getState().language
 
 useProgress.subscribe((progress) => {
   try {
-    localStorage.setItem(PLACE, JSON.stringify(progress))
+    localStorage.setItem(PLACE, JSON.stringify({ ...progress, picked: undefined }))
   } catch {
     // Same as above.
   }
@@ -74,16 +76,22 @@ export function dayName(date = new Date()) {
 const dayNumber = (day: string) => Math.round(Date.parse(day) / DAY_MS)
 
 /** One flower for a day, however often they play. Tells if this one is new. */
+export function openFlower(today = dayName()) {
+  const { days } = useProgress.getState()
+  if (days.includes(today)) return false
+  useProgress.setState({ days: [...days, today].sort() })
+  return true
+}
+
+/** A finished story opens the flower of the day. Tells if it is new. */
 export function finishStory(id: StoryId, today = dayName()) {
-  const { days, stories } = useProgress.getState()
-  const isNew = !days.includes(today)
+  const { stories } = useProgress.getState()
   useProgress.setState({
-    days: isNew ? [...days, today].sort() : days,
     stories: { ...stories, [id]: (stories[id] ?? 0) + 1 },
     last: { story: id, day: today },
     left: undefined,
   })
-  return isNew
+  return openFlower(today)
 }
 
 /** They went home before the end. */

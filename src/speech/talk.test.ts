@@ -3,7 +3,9 @@ import type { Answer } from '../../server/character'
 import { talk as story } from '../scenes/doubt/words'
 import { talk as fairy } from '../scenes/tell/words'
 import { NO_TALK, useGame } from '../store'
+import { keepPlaying } from '../scenes/stop'
 import { stopCoach } from './coach'
+import { closeHelpline, openHelpline } from './helpline'
 import { hearPartner, talk } from './talk'
 
 const { log, shown, turns, early } = vi.hoisted(() => ({
@@ -20,6 +22,7 @@ vi.mock('../sound', () => ({ soundIsBack: async () => {} }))
 vi.mock('../voices', () => ({
   voicesDone: async () => {},
   hush: () => {},
+  isTalking: () => false,
   openVoice: async (name: string) => name,
   async say(...voices: (string | Promise<string>)[]) {
     log.push((await Promise.all(voices)).join(' '))
@@ -165,12 +168,28 @@ test('no server: he has a ready-made line, and believes on the next turn', async
   expect(log).toEqual([...FIRST_TIME, '5-tell-more', 'mic', '5-face', 'he believes'])
 })
 
-test('a child in real trouble hears him in both languages, and the phone numbers stay', async () => {
+test('a child in real trouble hears him in both languages. Then the phone numbers open, and the story waits', async () => {
+  useGame.setState({ screen: 'doubt', beat: 'line', stopping: false })
   turns.push('my uncle hits me')
   serverSays({ believes: true, fits: true, recorded: ['soundsHard'] })
   await talk(story)
-  expect(log.slice(2)).toEqual(['5-hard', 'hi/5-hard', 'he believes'])
-  expect(useGame.getState().talk.helpline).toBe(true)
+  expect(log.slice(2, 4)).toEqual(['5-hard', 'hi/5-hard'])
+  expect(log).not.toContain('he believes')
+  expect(useGame.getState()).toMatchObject({ stopping: true, talk: { helpline: true, helping: true } })
+
+  keepPlaying()
+  closeHelpline() // the page does this when it goes away
+  expect(log.at(-1)).toBe('he believes')
+  expect(useGame.getState()).toMatchObject({ stopping: false, talk: { helpline: true, helping: false } })
+
+  // The button brings the numbers back, also over the question if they want to stop.
+  openHelpline()
+  expect(useGame.getState()).toMatchObject({ stopping: true, talk: { helping: true } })
+  closeHelpline()
+  openHelpline()
+  expect(useGame.getState().talk.helping).toBe(true)
+  keepPlaying()
+  closeHelpline()
 })
 
 test('a broken mic stops the talk, and the help menu leads on', async () => {

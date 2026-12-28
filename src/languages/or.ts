@@ -91,9 +91,16 @@ export const or: Translations = {
   'Go home': 'ହୋମକୁ ଯାଆନ୍ତୁ',
   'Hear it again': 'ଆଉ ଥରେ ଶୁଣନ୍ତୁ',
   'Mic not working? Go on': 'ମାଇକ୍ କାମ କରୁନି? ଆଗକୁ ଯାଆନ୍ତୁ',
-  'Need help? You can call.': 'ସାହାଯ୍ୟ ଦରକାର? ଫୋନ୍ କରନ୍ତୁ।',
-  'Help right now': 'ତୁରନ୍ତ ସାହାଯ୍ୟ',
-  'Children’s helpline': 'ପିଲାଙ୍କ ହେଲ୍ପଲାଇନ୍',
+  'You are not alone.': 'ଆପଣ ଏକା ନୁହଁନ୍ତି।',
+  'Please tell a grown-up you trust.': 'ଯେଉଁ ବଡ଼ଙ୍କ ଉପରେ ଆପଣଙ୍କର ଭରସା ଅଛି, ତାଙ୍କୁ କୁହନ୍ତୁ।',
+  'You did nothing wrong.': 'ଆପଣଙ୍କର କୌଣସି ଭୁଲ ନାହିଁ।',
+  'In danger right now?': 'ଏବେ କିଛି ବିପଦ ଅଛି କି?',
+  'Please call the police, an ambulance or the fire brigade. Say where you are.':
+    'ପୋଲିସ, ଆମ୍ବୁଲାନ୍ସ କିମ୍ବା ଅଗ୍ନିଶମ ବାହିନୀକୁ ଫୋନ୍ କରନ୍ତୁ। ଆପଣ କେଉଁଠି ଅଛନ୍ତି କୁହନ୍ତୁ।',
+  'Sad, hurt or afraid?': 'ମନ ଦୁଃଖ, ଆଘାତ ଲାଗିଛି କି ଡର ଲାଗୁଛି?',
+  'Please call the children’s helpline and say what happened. It is free, day and night.':
+    'ପିଲାଙ୍କ ହେଲ୍ପଲାଇନକୁ ଫୋନ୍ କରି କ’ଣ ହେଲା କୁହନ୍ତୁ। ଦିନ ରାତି ମାଗଣା।',
+  'Phone numbers for help': 'ସାହାଯ୍ୟ ପାଇଁ ଫୋନ୍ ନମ୍ବର',
 
   // first steps
   'Hello! Let’s speak English in a story!': 'ନମସ୍କାର! ଆସନ୍ତୁ, ଗପରେ ଇଂରାଜୀ କହିବା!',
@@ -118,6 +125,9 @@ export const or: Translations = {
   'Opening…': 'ଖୋଲୁଛି…',
   'My flowers': 'ମୋ ଫୁଲ',
   Settings: 'ସେଟିଂସ୍',
+  'Today’s practice': 'ଆଜିର ଅଭ୍ୟାସ',
+  'All stories': 'ସବୁ ଗପ',
+  'More stories are coming soon!': 'ଆହୁରି ଗପ ଶୀଘ୍ର ଆସୁଛି!',
   day: 'ଦିନ',
   days: 'ଦିନ',
   'You spoke, and a flower opened!': 'ଆପଣଙ୍କ ସ୍ୱରରେ ଗୋଟିଏ ଫୁଲ ଫୁଟିଲା!',

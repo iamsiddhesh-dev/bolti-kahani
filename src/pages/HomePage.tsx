@@ -2,107 +2,98 @@ import { useEffect, useState } from 'react'
 import { LANGUAGES, type English } from '../languages'
 import { garlandOf, garlandToday, useProgress } from '../progress'
 import { useGame } from '../store'
-import { sceneLeft, STORIES, storyFor } from '../story'
-import { FlowerIcon } from '../ui/Flower'
-import { AgainIcon, HelpIcon, MicIcon, PlayIcon, SettingsIcon } from '../ui/icons'
-import { Kite, KiteString, MARIGOLD_KITE } from '../ui/Kite'
-import { Finger, Logo, T } from '../ui/kit'
-import { rainPetals } from '../ui/petals'
-import { Tail } from '../ui/Tail'
+import { sceneLeft } from '../story'
+import { FLOWER_LANDS_MS } from '../ui/air/engine'
+import { BudIcon, FlowerIcon } from '../ui/Flower'
+import { AgainIcon, HelpIcon, KitesIcon, MicIcon, SettingsIcon } from '../ui/icons'
+import { Logo, Panel, T } from '../ui/kit'
+import { petalsFall } from '../ui/petals'
 import './home.css'
-import { FLOWER_OPENED, MIC_QUESTION, NEXT_STORY } from './homeWords'
-import { LANDS_AFTER_MS, openPage, play, startAgain } from './open'
+import { MIC_QUESTION } from './homeWords'
+import { openPage, startAgain } from './open'
+import { canPractise } from './practiceLines'
 
 const NAV = [
+  { page: 'stories', icon: <KitesIcon />, en: 'All stories' },
   { page: 'flowers', icon: <FlowerIcon />, en: 'My flowers' },
   { page: 'howto', icon: <HelpIcon />, en: 'How to play' },
   { page: 'settings', icon: <SettingsIcon />, en: 'Settings' },
 ] as const
 
-/** What the boy says about the flowers, when there is something to say. */
+/** What there is to say about the flowers. */
 const NEWS: Partial<Record<ReturnType<typeof garlandToday>, English>> = {
   falling: 'Play today, or your flowers will fall!',
   fallen: 'Your flowers fell. Let’s grow new ones!',
 }
 
-/** The boy flies the next story as a kite, with a flower on its tail for every day. */
+/** Everything around the kites. The kites themselves are in Air.tsx, because they fly on into the story. */
 export function HomePage() {
-  const { ready, blooming, goodbye, asking, leaving } = useGame()
+  const { ready, blooming, goodbye, asking, starting, leaving } = useGame()
   const progress = useProgress()
-  const { days, language, last } = progress
-  // Its flower comes first. Then the next story takes its place.
-  const story = STORIES[blooming && last ? last.story : storyFor(progress)]
-  const [starting, setStarting] = useState(false)
+  const { days, language } = progress
   const flowers = garlandOf(days).length
   const today = garlandToday(days)
-  const isDone = today === 'done'
-  const news = NEWS[today]
+  const news = !blooming && !goodbye ? NEWS[today] : undefined
+  const canStartAgain = ready && !blooming && !goodbye && !starting && sceneLeft(progress)
 
   // The number changes when the flower lands, not before.
   const [landed, setLanded] = useState(!blooming)
   useEffect(() => {
     if (!blooming) return setLanded(true)
-    const timer = setTimeout(() => {
-      setLanded(true)
-      rainPetals()
-    }, LANDS_AFTER_MS)
+    setLanded(false)
+    const timer = setTimeout(() => setLanded(true), FLOWER_LANDS_MS)
     return () => clearTimeout(timer)
   }, [blooming])
   const count = landed ? flowers : flowers - 1
 
-  function start(how: () => Promise<void>) {
-    setStarting(true)
-    void how()
-  }
+  useEffect(() => {
+    if (today === 'fallen') petalsFall()
+  }, [today])
 
-  const name = !ready ? 'Opening…' : goodbye ? NEXT_STORY.en : blooming && landed ? FLOWER_OPENED.en : story.en
-  const canStart = ready && !starting && !blooming
   return (
-    <>
-      {!leaving && <KiteString to=".big-kite" />}
-      <section className={`today ${goodbye || (blooming && landed) ? 'is-good-news' : ''} ${leaving ? 'is-leaving' : ''}`}>
-        <div className="today-top">
-          <Logo />
-          {count > 0 && (
-            <button className="days" onClick={() => openPage('flowers')}>
-              <strong key={count} className={blooming ? 'bump' : ''}>{count}</strong>
-              <T en={count === 1 ? 'day' : 'days'} />
+    <section className={`home ${leaving ? 'is-leaving' : ''}`}>
+      <Logo />
+      {count > 0 && (
+        <button className="days" onClick={() => openPage('flowers')}>
+          <strong key={count} className={blooming ? 'is-new' : ''}>{count}</strong>
+          <T en={count === 1 ? 'day' : 'days'} />
+        </button>
+      )}
+      <button className="round" aria-label="Change the language" onClick={() => openPage('language')}>
+        <b lang={language}>{LANGUAGES.find(({ code }) => code === language)?.letter}</b>
+      </button>
+      {canStartAgain && (
+        <button className="again" onClick={() => void startAgain()}>
+          <span className="round"><AgainIcon /></span>
+          <T en="Start again" />
+        </button>
+      )}
+      {asking ? (
+        <Panel className="mic-ask">
+          <em><MicIcon /></em>
+          <T en={MIC_QUESTION.en} />
+        </Panel>
+      ) : (
+        <>
+          {canPractise(progress) && (
+            <button className={`paper today ${news ? 'has-news' : ''}`} disabled={starting} onClick={() => openPage('practice')}>
+              <BudIcon isNext />
+              <span>
+                <T en="Today’s practice" />
+                {news && <small><T en={news} /></small>}
+              </span>
             </button>
           )}
-        </div>
-        <button className="round mine" aria-label="Change the language" onClick={() => openPage('language')}>
-          <strong lang={language}>{LANGUAGES.find(({ code }) => code === language)?.letter}</strong>
-        </button>
-        <Tail flowers={flowers} isNextToday={!isDone} landing={blooming} />
-        <button className="big-kite" disabled={!canStart} onClick={() => start(play)}>
-          <Kite colors={MARIGOLD_KITE} pattern="sun" />
-          <img src={story.picture} alt="" />
-          <span className="big-go"><PlayIcon /></span>
-          <span className="big-name"><T en={name} /></span>
-          {canStart && !goodbye && <Finger after={1500} />}
-        </button>
-        {canStart && sceneLeft(progress) && (
-          <button className="again" onClick={() => start(startAgain)}>
-            <em><AgainIcon /></em>
-            <T en="Start again" />
-          </button>
-        )}
-        {news && !asking && <p className="bubble"><T en={news} /></p>}
-        {asking && (
-          <p className="mic-ask">
-            <em><MicIcon /></em>
-            <T en={MIC_QUESTION.en} />
-          </p>
-        )}
-        <nav className="nav" hidden={asking}>
-          {NAV.map(({ page, icon, en }) => (
-            <button key={page} onClick={() => openPage(page)}>
-              <em>{icon}</em>
-              <T en={en} />
-            </button>
-          ))}
-        </nav>
-      </section>
-    </>
+          <nav className="nav">
+            {NAV.map(({ page, icon, en }) => (
+              <button key={page} onClick={() => openPage(page)}>
+                <span className="round">{icon}</span>
+                <T en={en} />
+              </button>
+            ))}
+          </nav>
+        </>
+      )}
+    </section>
   )
 }

@@ -1,53 +1,48 @@
-import { scenesOf, storyWith } from '../scenes'
 import { useGame } from '../store'
+import { Garland } from './Garland'
 import { CloseIcon, HelpIcon, HomeIcon, NextIcon, SpeakerIcon } from './icons'
-import { T } from './kit'
+import { Panel, RowButton, T } from './kit'
 
-/** A flower on a string for every scene: how far the story has gone. */
-function Garland({ scene }: { scene: number }) {
-  const story = useGame((game) => storyWith(game.screen))
-  const length = story ? scenesOf(story).length : 0
-  return (
-    <div className="garland" role="img" aria-label={`Scene ${scene} of ${length}`}>
-      {Array.from({ length }, (_, i) => (
-        <i key={i} className={i + 1 < scene ? 'past' : i + 1 === scene ? 'now' : ''} />
-      ))}
-    </div>
-  )
+type Props = {
+  /** How far the child has come, and how far it goes. */
+  open: number
+  count: number
+  label: string
+  onHome: () => void
+  onGoOn: () => void
+  onHearAgain?: () => void
 }
 
-type Props = { scene: number; onHome: () => void; onGoOn: () => void; onHearAgain?: () => void }
-
-export function TopBar({ scene, onHome, onGoOn, onHearAgain }: Props) {
+/** The way home, the garland, and help. The same in the stories and in the practice. */
+export function TopBar({ open, count, label, onHome, onGoOn, onHearAgain }: Props) {
   const help = useGame((game) => game.help)
-  const showHelp = (open: boolean) => useGame.setState({ help: open })
+  const showHelp = (help: boolean) => useGame.setState({ help })
   return (
     <header className="top">
       <button className="round" aria-label="Go to first screen" onClick={onHome}>
         <HomeIcon />
       </button>
-      <Garland scene={scene} />
+      <Garland count={count} open={open} label={label} />
       <button className="round" aria-label="Help" aria-expanded={help} onClick={() => showHelp(!help)}>
         {help ? <CloseIcon /> : <HelpIcon />}
       </button>
       {help && (
-        <div className="help-menu">
+        <Panel className="help-menu">
           {onHearAgain && (
-            <button onClick={onHearAgain}>
-              <SpeakerIcon />
+            <RowButton icon={<SpeakerIcon />} onClick={onHearAgain}>
               <T en="Hear it again" />
-            </button>
+            </RowButton>
           )}
-          <button
+          <RowButton
+            icon={<NextIcon />}
             onClick={() => {
               showHelp(false)
               onGoOn()
             }}
           >
-            <NextIcon />
             <T en="Mic not working? Go on" />
-          </button>
-        </div>
+          </RowButton>
+        </Panel>
       )}
     </header>
   )

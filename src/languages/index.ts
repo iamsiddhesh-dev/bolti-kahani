@@ -25,6 +25,7 @@ export const TRANSLATIONS = {
 /** With the first letter a child learns in it, and its own name for itself. */
 export const LANGUAGES: { code: Language; letter: string; name: string }[] = [
   { code: 'hi', letter: 'अ', name: 'हिंदी' },
+  { code: 'en', letter: 'A', name: 'English' },
   { code: 'mr', letter: 'म', name: 'मराठी' },
   { code: 'bn', letter: 'অ', name: 'বাংলা' },
   { code: 'ta', letter: 'அ', name: 'தமிழ்' },
@@ -33,7 +34,6 @@ export const LANGUAGES: { code: Language; letter: string; name: string }[] = [
   { code: 'kn', letter: 'ಅ', name: 'ಕನ್ನಡ' },
   { code: 'or', letter: 'ଅ', name: 'ଓଡ଼ିଆ' },
   { code: 'pa', letter: 'ੳ', name: 'ਪੰਜਾਬੀ' },
-  { code: 'en', letter: 'A', name: 'English' },
 ]
 
 export const translate = (text: English, language: Language) =>

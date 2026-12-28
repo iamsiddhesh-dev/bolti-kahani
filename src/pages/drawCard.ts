@@ -1,6 +1,6 @@
 import { PRODUCT_NAME } from '../product'
-import { petal, RINGS, WEEK } from '../ui/Flower'
-import { MARIGOLD_KITE } from '../ui/Kite'
+import { FLOWER, LATER_BUD, paintDrawing, WEEK } from '../ui/Flower'
+import { MARIGOLD_KITE } from '../ui/kiteColors'
 import backUrl from './pictures/card-back.webp'
 
 const WIDTH = 1080
@@ -21,27 +21,6 @@ function at(pen: Pen, { x, y, size, turn = 0 }: Place, draw: () => void) {
   pen.restore()
 }
 
-function drawFlower(pen: Pen, place: Place) {
-  at(pen, place, () => {
-    pen.strokeStyle = 'rgba(110,30,20,.28)'
-    pen.lineWidth = 1
-    RINGS.forEach(({ petals, length, width, color }, ring) => {
-      const shape = new Path2D(petal(length, width))
-      pen.fillStyle = color
-      for (let i = 0; i < petals; i++) {
-        at(pen, { x: 0, y: 0, size: 1, turn: (i / petals) * Math.PI * 2 + ring * 0.23 }, () => {
-          pen.fill(shape)
-          pen.stroke(shape)
-        })
-      }
-    })
-    pen.fillStyle = '#e06a10'
-    pen.beginPath()
-    pen.arc(0, 0, 9, 0, Math.PI * 2)
-    pen.fill()
-  })
-}
-
 /** Where the flowers hang on the tail, from the kite down. */
 const ON_TAIL = [[450, 818], [395, 862], [322, 880], [258, 926], [184, 924], [112, 926], [44, 948]]
 
@@ -54,15 +33,10 @@ function drawStringAndTail(pen: Pen, days: number) {
   pen.lineWidth = 9
   pen.stroke(new Path2D('M455,770 C470,900 330,850 300,900 C270,960 130,900 40,950'))
   const open = ((days - 1) % WEEK) + 1
+  const [flower, bud] = [paintDrawing(FLOWER, 94), paintDrawing(LATER_BUD, 72)]
   ON_TAIL.forEach(([x, y], i) => {
-    if (i < open) return drawFlower(pen, { x, y, size: 1.02, turn: i * 0.54 })
-    pen.fillStyle = '#4f8a58'
-    pen.strokeStyle = '#2c5a37'
-    pen.lineWidth = 4
-    pen.beginPath()
-    pen.ellipse(x, y, 20, 28, 0, 0, Math.PI * 2)
-    pen.fill()
-    pen.stroke()
+    const picture = i < open ? flower : bud
+    at(pen, { x, y, size: 1, turn: i < open ? i * 0.54 : 0 }, () => pen.drawImage(picture, -picture.width / 2, -picture.height / 2))
   })
 }
 

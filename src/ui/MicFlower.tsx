@@ -1,31 +1,74 @@
-import type { English } from '../languages'
+import { useEffect, useRef, type CSSProperties } from 'react'
+import { voice } from '../speech/voice'
 import type { Mic } from '../store'
-import { T } from './kit'
-import { Marigold } from './Marigold'
+import { petal, RINGS } from './Flower'
 
-const MIC_TEXT: Record<Mic, English> = {
-  off: 'Please listen first',
-  next: 'Now you!',
-  ready: 'Get ready…',
-  speak: 'Please speak now!',
-  hearing: 'I can hear you',
-  missed: 'I didn’t hear you. Please try again',
-  blocked: 'The mic is off',
-  together: 'Please say it with me',
-  done: 'Well said!',
-}
+/** The petals of the soft ring behind the flower. */
+const RING = Array.from({ length: 16 }, (_, i) => i)
+/** The colours of the flower come from its state, in styles.css. */
+const COLORS = ['var(--outer)', 'var(--middle)', 'var(--inner)']
+const VOICE_EVERY_MS = 90
 
-type Props = { mic: Mic; speak?: English; onTryAgain: () => void }
+/** 'blocked' looks like 'missed'. Only its words are different. */
+export const looksLike = (mic: Mic) => (mic === 'blocked' ? 'missed' : mic)
 
-/** The flower that shows the mic, with a few words. A tap tries again after a miss. */
-export function MicFlower({ mic, speak = MIC_TEXT.speak, onTryAgain }: Props) {
-  const isMissed = mic === 'missed' || mic === 'blocked'
+/**
+ * The flower that shows the mic. It has the same size and the same place everywhere, and only its colours and the ring
+ * behind it change. Grey: listen. The ring opens petal by petal: get ready. Open: speak. Then the ring moves with the voice.
+ */
+export function MicFlower({ mic }: { mic: Mic }) {
+  const ring = useRef<SVGSVGElement>(null)
+
+  useEffect(() => {
+    if (mic !== 'speak' && mic !== 'hearing') return
+    const follow = setInterval(() => ring.current?.style.setProperty('--voice', voice.level.toFixed(2)), VOICE_EVERY_MS)
+    return () => clearInterval(follow)
+  }, [mic])
+
   return (
-    <button className={`mic is-${isMissed ? 'missed' : mic}`} onClick={() => isMissed && onTryAgain()}>
-      <Marigold mic={mic} />
-      <span className="mic-text" key={mic} role="status">
-        <T en={mic === 'speak' ? speak : MIC_TEXT[mic]} />
-      </span>
-    </button>
+    <span className={`mic is-${looksLike(mic)}`} aria-hidden>
+      <svg ref={ring} className="mic-ring" viewBox="-72 -72 144 144">
+        {RING.map((i) => (
+          <g key={i} style={{ '--i': i } as CSSProperties}>
+            <path
+              transform={`rotate(${(i / RING.length) * 360})`}
+              d="M0,-43 C-13,-49 -12,-64 0,-66 C12,-64 13,-49 0,-43Z"
+              fill={i % 2 ? '#ffd98a' : '#ffbe4d'}
+              stroke="#c9731a"
+              strokeOpacity=".45"
+            />
+          </g>
+        ))}
+      </svg>
+      <svg className="mic-flower" viewBox="-72 -72 144 144">
+        <g transform="scale(1.22)">
+          {RINGS.map(({ petals, length, width }, at) =>
+            Array.from({ length: petals }, (_, i) => (
+              <path
+                key={`${at}-${i}`}
+                d={petal(length, width)}
+                transform={`rotate(${(i / petals) * 360 + at * 13})`}
+                fill={COLORS[at]}
+                stroke="rgba(110,30,20,.28)"
+              />
+            )),
+          )}
+        </g>
+        <circle className="mic-core" r="19" />
+        <g className="mic-sign" fill="none" stroke="#fff" strokeWidth="2.8" strokeLinecap="round">
+          <rect x="-4" y="-11" width="8" height="13" rx="4" fill="#fff" stroke="none" />
+          <path d="M-8,-2 a8,8 0 0 0 16,0 M0,6.5 V10.5" />
+        </g>
+        <path
+          className="mic-tick"
+          d="M-7,0 L-2,6 L8,-6"
+          fill="none"
+          stroke="#fff"
+          strokeWidth="4.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </span>
   )
 }

@@ -1,4 +1,6 @@
-import { Kite, PINK_KITE, TEAL_KITE, YELLOW_KITE } from './Kite'
+import { Kite } from './Kite'
+import { PINK_KITE, TEAL_KITE, YELLOW_KITE } from './kiteColors'
+import type { PageName } from '../pages/names'
 import './sky.css'
 
 const FAR_AWAY = [PINK_KITE, TEAL_KITE, YELLOW_KITE]
@@ -7,9 +9,9 @@ const FAR_AWAY = [PINK_KITE, TEAL_KITE, YELLOW_KITE]
  * Between the village and the page: the glow of the sun, kites of other children, and the wind.
  * Everything that moves costs a slow phone about one frame a second, so the far kites are one layer.
  */
-export function Sky({ isEvening }: { isEvening: boolean }) {
+export function Sky({ page }: { page: PageName }) {
   return (
-    <div className={`sky ${isEvening ? 'is-evening' : ''}`} aria-hidden>
+    <div className={`sky ${page === 'open' ? 'is-evening' : page === 'practice' ? 'is-low' : ''}`} aria-hidden>
       <div className="glow" />
       <div className="far">
         {FAR_AWAY.map((colors) => (

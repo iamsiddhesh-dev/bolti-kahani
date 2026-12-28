@@ -8,12 +8,16 @@ import { LanguagePage } from './LanguagePage'
 import { MicPage } from './MicPage'
 import type { PageName } from './names'
 import { OpenPage } from './OpenPage'
+import { PracticePage } from './PracticePage'
 import { SettingsPage } from './SettingsPage'
+import { StoriesPage } from './StoriesPage'
 
 const PAGES: Record<PageName, ComponentType> = {
   open: OpenPage,
   language: LanguagePage,
   home: HomePage,
+  practice: PracticePage,
+  stories: StoriesPage,
   howto: HowtoPage,
   flowers: FlowersPage,
   card: CardPage,

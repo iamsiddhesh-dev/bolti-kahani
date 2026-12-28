@@ -51,7 +51,8 @@
   width: 19px;
   rotate: 2deg;
 }
-.is-evening .far {
+.is-evening .far,
+.is-low .far {
   opacity: 0;
 }
 .wind {
@@ -60,6 +61,16 @@
   width: 130px;
   opacity: 0;
   animation: blow 11s linear infinite;
+}
+/* a slow phone */
+.is-light .sky > * {
+  will-change: auto;
+}
+.is-light .far {
+  animation-play-state: paused;
+}
+.is-light .wind {
+  display: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .wind {

@@ -91,9 +91,16 @@ export const kn: Translations = {
   'Go home': 'ಹೋಮ್‌ಗೆ ಹೋಗಿ',
   'Hear it again': 'ಮತ್ತೆ ಕೇಳಿ',
   'Mic not working? Go on': 'ಮೈಕ್ ಕೆಲಸ ಮಾಡುತ್ತಿಲ್ಲವೇ? ಮುಂದೆ ಹೋಗಿ',
-  'Need help? You can call.': 'ಸಹಾಯ ಬೇಕೇ? ಫೋನ್ ಮಾಡಿ.',
-  'Help right now': 'ತಕ್ಷಣ ಸಹಾಯ',
-  'Children’s helpline': 'ಮಕ್ಕಳ ಸಹಾಯವಾಣಿ',
+  'You are not alone.': 'ನೀವು ಒಬ್ಬರೇ ಅಲ್ಲ.',
+  'Please tell a grown-up you trust.': 'ನೀವು ನಂಬುವ ದೊಡ್ಡವರಿಗೆ ಹೇಳಿ.',
+  'You did nothing wrong.': 'ನಿಮ್ಮದು ಯಾವ ತಪ್ಪೂ ಇಲ್ಲ.',
+  'In danger right now?': 'ಈಗ ಏನಾದರೂ ಅಪಾಯವಿದೆಯೇ?',
+  'Please call the police, an ambulance or the fire brigade. Say where you are.':
+    'ಪೊಲೀಸ್, ಆಂಬ್ಯುಲೆನ್ಸ್ ಅಥವಾ ಅಗ್ನಿಶಾಮಕ ದಳಕ್ಕೆ ಫೋನ್ ಮಾಡಿ. ನೀವು ಎಲ್ಲಿದ್ದೀರಿ ಎಂದು ಹೇಳಿ.',
+  'Sad, hurt or afraid?': 'ಬೇಸರವೇ, ನೋವಾಗಿದೆಯೇ, ಭಯವಾಗುತ್ತಿದೆಯೇ?',
+  'Please call the children’s helpline and say what happened. It is free, day and night.':
+    'ಮಕ್ಕಳ ಸಹಾಯವಾಣಿಗೆ ಫೋನ್ ಮಾಡಿ, ಏನಾಯಿತು ಎಂದು ಹೇಳಿ. ಹಗಲು ರಾತ್ರಿ ಉಚಿತ.',
+  'Phone numbers for help': 'ಸಹಾಯದ ಫೋನ್ ಸಂಖ್ಯೆಗಳು',
 
   // first steps
   'Hello! Let’s speak English in a story!': 'ನಮಸ್ಕಾರ! ಬನ್ನಿ, ಕಥೆಯಲ್ಲಿ ಇಂಗ್ಲಿಷ್ ಮಾತಾಡೋಣ!',
@@ -118,6 +125,9 @@ export const kn: Translations = {
   'Opening…': 'ತೆರೆಯುತ್ತಿದೆ…',
   'My flowers': 'ನನ್ನ ಹೂಗಳು',
   Settings: 'ಸೆಟ್ಟಿಂಗ್ಸ್',
+  'Today’s practice': 'ಇಂದಿನ ಅಭ್ಯಾಸ',
+  'All stories': 'ಎಲ್ಲಾ ಕಥೆಗಳು',
+  'More stories are coming soon!': 'ಇನ್ನಷ್ಟು ಕಥೆಗಳು ಶೀಘ್ರದಲ್ಲೇ ಬರಲಿವೆ!',
   day: 'ದಿನ',
   days: 'ದಿನಗಳು',
   'You spoke, and a flower opened!': 'ನಿಮ್ಮ ಧ್ವನಿಯಿಂದ ಒಂದು ಹೂವು ಅರಳಿತು!',

@@ -2,30 +2,30 @@ import { useEffect, useState, type CSSProperties } from 'react'
 import { LANGUAGES, type Language } from '../languages'
 import { useProgress } from '../progress'
 import { narrated } from '../scenes/scene'
-import { CREAM_KITE, Kite, KiteString, MARIGOLD_KITE, PINK_KITE, RED_KITE, TEAL_KITE, YELLOW_KITE, type KitePattern } from '../ui/Kite'
-import { Finger, T } from '../ui/kit'
+import { Hand } from '../ui/Hand'
+import { Kite, KiteString, type KitePattern } from '../ui/Kite'
+import { CREAM_KITE, MARIGOLD_KITE, PINK_KITE, RED_KITE, TEAL_KITE, YELLOW_KITE } from '../ui/kiteColors'
+import { T } from '../ui/kit'
 import { hush, say } from '../voices'
 import { inRows, inTwoRows } from './kiteSpots'
 import './language.css'
 import { pickLanguage } from './open'
 import { ask, nameVoice } from './welcomeWords'
 
-const COLORS = [TEAL_KITE, RED_KITE, CREAM_KITE, YELLOW_KITE, PINK_KITE]
-const PAINTED: KitePattern[] = ['sides', 'corners', 'moon', 'band', 'frame']
+const COLORS = [
+  MARIGOLD_KITE, TEAL_KITE, PINK_KITE, RED_KITE, YELLOW_KITE, CREAM_KITE, PINK_KITE, TEAL_KITE, YELLOW_KITE, RED_KITE,
+]
+const PAINTED: KitePattern[] = ['sun', 'sides', 'corners', 'moon', 'band', 'frame']
 
 /** A kite glows at least this long while its name is said. */
 const NAME_MS = 850
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
-/** One kite for each language. Ours comes first: the guess, or the one picked before. */
+/** One kite for each language, always in the same places. Ours is a little bigger: the guess, or the one picked before. */
 export function LanguagePage() {
-  const [languages] = useState(() => {
-    const { language } = useProgress.getState()
-    const isMine = ({ code }: { code: Language }) => code === language
-    return [...LANGUAGES.filter(isMine), ...LANGUAGES.filter((each) => !isMine(each))]
-  })
+  const [mine] = useState(() => useProgress.getState().language)
   const [picked, setPicked] = useState<Language>()
-  /** Whose name is said now. After the last one a finger shows the first. */
+  /** Whose name is said now. After the last one a hand shows ours. */
   const [told, setTold] = useState(-1)
 
   useEffect(() => {
@@ -33,17 +33,17 @@ export function LanguagePage() {
     let isOver = false
     void (async () => {
       await Promise.all([say(narrated(ask)), wait(1100)])
-      for (const [i, { code }] of languages.entries()) {
+      for (const [i, { code }] of LANGUAGES.entries()) {
         if (isOver) return
         setTold(i)
         await Promise.all([say(nameVoice(code)), wait(NAME_MS)])
       }
-      if (!isOver) setTold(languages.length)
+      if (!isOver) setTold(LANGUAGES.length)
     })()
     return () => {
       isOver = true
     }
-  }, [languages, picked])
+  }, [picked])
 
   function pick(language: Language) {
     if (picked) return
@@ -52,36 +52,34 @@ export function LanguagePage() {
     void pickLanguage(language)
   }
 
-  const rows = inRows(languages.length)
-  const twoRows = inTwoRows(languages.length)
+  const rows = inRows(LANGUAGES.length)
+  const twoRows = inTwoRows(LANGUAGES.length)
+  const placeOf = (i: number) =>
+    ({ '--i': i, '--x': rows[i].x, '--y': rows[i].y, '--wide-x': twoRows[i].x, '--wide-y': twoRows[i].y }) as CSSProperties
   return (
     <>
       {!picked && <KiteString to=".kite.is-first" />}
       <section className={`language ${picked ? 'is-picked' : ''}`}>
-        <h1 className="ask"><T en={ask.en} /></h1>
-        <div
-          className="kites"
-          style={{ '--rows': rows.at(-1)!.y + 1, '--wide': Math.ceil(languages.length / 2) } as CSSProperties}
-        >
-          {languages.map(({ code, letter, name }, i) => {
-            const colors = i ? COLORS[(i * 2) % COLORS.length] : MARIGOLD_KITE
-            const state = `${i ? '' : 'is-first'} ${i === told ? 'is-told' : ''} ${code === picked ? 'is-mine' : ''}`
-            const place = { '--i': i, '--x': rows[i].x, '--y': rows[i].y, '--wide-x': twoRows[i].x, '--wide-y': twoRows[i].y }
-            return (
-              <button
-                key={code}
-                className={`kite ${state}`}
-                style={{ ...place, color: colors.ink } as CSSProperties}
-                onClick={() => pick(code)}
-              >
-                <Kite colors={colors} pattern={i ? PAINTED[i % PAINTED.length] : 'sun'} />
-                <strong lang={code}>{letter}</strong>
-                <span lang={code}>{name}</span>
-              </button>
-            )
-          })}
-          {!picked && told === languages.length && <Finger after={0} />}
-        </div>
+        <h1 className="sign"><T en={ask.en} /></h1>
+        {LANGUAGES.map(({ code, letter, name }, i) => {
+          const colors = COLORS[i % COLORS.length]
+          const state = `${code === mine ? 'is-first' : ''} ${i === told ? 'is-told' : ''} ${code === picked ? 'is-mine' : ''}`
+          return (
+            <button
+              key={code}
+              className={`kite ${state}`}
+              style={{ ...placeOf(i), color: colors.ink }}
+              onClick={() => pick(code)}
+            >
+              <Kite colors={colors} pattern={PAINTED[i % PAINTED.length]} />
+              <strong lang={code}>{letter}</strong>
+              <b lang={code}>{name}</b>
+            </button>
+          )
+        })}
+        {!picked && told === LANGUAGES.length && (
+          <span className="kite-hand" style={placeOf(LANGUAGES.findIndex(({ code }) => code === mine))}><Hand /></span>
+        )}
       </section>
     </>
   )

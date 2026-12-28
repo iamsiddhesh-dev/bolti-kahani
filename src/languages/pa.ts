@@ -92,9 +92,16 @@ export const pa: Translations = {
   'Go home': 'ਹੋਮ ’ਤੇ ਜਾਓ',
   'Hear it again': 'ਫਿਰ ਤੋਂ ਸੁਣੋ',
   'Mic not working? Go on': 'ਮਾਈਕ ਨਹੀਂ ਚੱਲ ਰਿਹਾ? ਅੱਗੇ ਵਧੋ',
-  'Need help? You can call.': 'ਮਦਦ ਚਾਹੀਦੀ ਹੈ? ਫ਼ੋਨ ਕਰੋ ਜੀ।',
-  'Help right now': 'ਤੁਰੰਤ ਮਦਦ',
-  'Children’s helpline': 'ਬੱਚਿਆਂ ਦੀ ਹੈਲਪਲਾਈਨ',
+  'You are not alone.': 'ਤੁਸੀਂ ਇਕੱਲੇ ਨਹੀਂ ਹੋ।',
+  'Please tell a grown-up you trust.': 'ਜਿਸ ਵੱਡੇ ’ਤੇ ਤੁਹਾਨੂੰ ਭਰੋਸਾ ਹੈ, ਉਨ੍ਹਾਂ ਨੂੰ ਦੱਸੋ।',
+  'You did nothing wrong.': 'ਤੁਹਾਡੀ ਕੋਈ ਗਲਤੀ ਨਹੀਂ ਹੈ।',
+  'In danger right now?': 'ਹੁਣੇ ਕੋਈ ਖ਼ਤਰਾ ਹੈ?',
+  'Please call the police, an ambulance or the fire brigade. Say where you are.':
+    'ਪੁਲਿਸ, ਐਂਬੂਲੈਂਸ ਜਾਂ ਫਾਇਰ ਬ੍ਰਿਗੇਡ ਨੂੰ ਫ਼ੋਨ ਕਰੋ। ਦੱਸੋ ਕਿ ਤੁਸੀਂ ਕਿੱਥੇ ਹੋ।',
+  'Sad, hurt or afraid?': 'ਉਦਾਸ ਹੋ, ਸੱਟ ਲੱਗੀ ਹੈ ਜਾਂ ਡਰ ਲੱਗ ਰਿਹਾ ਹੈ?',
+  'Please call the children’s helpline and say what happened. It is free, day and night.':
+    'ਬੱਚਿਆਂ ਦੀ ਹੈਲਪਲਾਈਨ ਨੂੰ ਫ਼ੋਨ ਕਰੋ ਅਤੇ ਦੱਸੋ ਕਿ ਕੀ ਹੋਇਆ। ਇਹ ਦਿਨ-ਰਾਤ ਮੁਫ਼ਤ ਹੈ।',
+  'Phone numbers for help': 'ਮਦਦ ਦੇ ਫ਼ੋਨ ਨੰਬਰ',
 
   // first steps
   'Hello! Let’s speak English in a story!': 'ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ! ਆਓ, ਕਹਾਣੀ ਵਿੱਚ ਅੰਗਰੇਜ਼ੀ ਬੋਲੀਏ!',
@@ -119,6 +126,9 @@ export const pa: Translations = {
   'Opening…': 'ਖੁੱਲ੍ਹ ਰਿਹਾ ਹੈ…',
   'My flowers': 'ਮੇਰੇ ਫੁੱਲ',
   Settings: 'ਸੈਟਿੰਗਾਂ',
+  'Today’s practice': 'ਅੱਜ ਦਾ ਅਭਿਆਸ',
+  'All stories': 'ਸਾਰੀਆਂ ਕਹਾਣੀਆਂ',
+  'More stories are coming soon!': 'ਹੋਰ ਕਹਾਣੀਆਂ ਜਲਦੀ ਆ ਰਹੀਆਂ ਹਨ!',
   day: 'ਦਿਨ',
   days: 'ਦਿਨ',
   'You spoke, and a flower opened!': 'ਤੁਹਾਡੀ ਆਵਾਜ਼ ਨਾਲ ਇੱਕ ਫੁੱਲ ਖਿੜ ਗਿਆ!',

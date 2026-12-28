@@ -84,7 +84,19 @@ test('a no is quiet, and the next scene asks again', async () => {
   expect(held()).toBe(1)
 })
 
-test('Safari only says yes soon after a tap: the first tap earns it, long before the story starts', async () => {
+// A kite that is pulled and let go is a pointerup without a click.
+test.each(['click', 'pointerup'])('Safari only says yes soon after a tap: the first %s earns it, long before the story starts', async (tap) => {
+  // A page that was just opened, so nothing is allowed yet.
+  const opened = Object.assign(new EventTarget(), { visibilityState: 'visible' })
+  vi.stubGlobal('document', opened)
+  vi.resetModules()
+  const { useGame } = await import('./store')
+  const { stayAwakeInStories } = await import('./stayAwake')
+  stayAwakeInStories()
+  const go = async (screen: 'home' | 'morning') => {
+    useGame.setState({ screen })
+    await settle()
+  }
   let isJustTapped = false
   let isRemembered = false
   answer = async () => {
@@ -96,19 +108,21 @@ test('Safari only says yes soon after a tap: the first tap earns it, long before
   await go('home')
 
   isJustTapped = true
-  page.dispatchEvent(new Event('click'))
+  opened.dispatchEvent(new Event(tap))
   await settle()
   expect(held()).toBe(0) // at home the screen may go dark
   isJustTapped = false // the question about the mic takes longer than Safari waits
   await go('morning')
   expect(held()).toBe(1)
+  await go('home')
+  vi.stubGlobal('document', page)
 })
 
-test('a tap in the story asks again if the screen is not kept on', async () => {
+test.each(['click', 'pointerup'])('a %s in the story asks again if the screen is not kept on', async (tap) => {
   answer = async () => Promise.reject(new Error('battery is low'))
   await go('morning')
   answer = async () => {}
-  page.dispatchEvent(new Event('click'))
+  page.dispatchEvent(new Event(tap))
   await settle()
   expect(held()).toBe(1)
 })

@@ -1,13 +1,13 @@
 import { useEffect } from 'react'
 import { endStory } from '../pages/open'
-import { storyOf } from '../scenes'
+import { scenesOf, storyOf, storyWith } from '../scenes'
 import { skipLine } from '../scenes/clock'
 import { askToStop } from '../scenes/stop'
 import { coach, hearAgain, stopCoach } from '../speech/coach'
 import { hearPartner, talk as startTalk } from '../speech/talk'
 import { useGame } from '../store'
 import { Caption } from './Caption'
-import { Helpline } from './Helpline'
+import { Helpline, HelplineButton } from './Helpline'
 import { SpeakPanel } from './SpeakPanel'
 import { StopQuestion } from './StopQuestion'
 import { TalkPanel } from './TalkPanel'
@@ -20,7 +20,7 @@ export function StoryScreen() {
   const aside = useGame((game) => game.aside)
   const said = useGame((game) => game.said)
   const stopping = useGame((game) => game.stopping)
-  const { helpline, partner } = useGame((game) => game.talk)
+  const { helpline, helping, partner } = useGame((game) => game.talk)
   const story = storyOf(screen)
 
   useEffect(() => {
@@ -38,30 +38,35 @@ export function StoryScreen() {
   if (stopping) {
     return (
       <section>
-        {helpline && <Helpline />}
-        <StopQuestion />
+        {helping ? <Helpline /> : <StopQuestion />}
+        {helpline && !helping && <HelplineButton />}
       </section>
     )
   }
   const { line, talk } = story
-  const childsTurn = beat === 'line' && !said
+  const isTurn = beat === 'line' && !aside
   function onHearAgain() {
     if (line) void hearAgain(line)
     if (talk) void hearPartner(talk)
   }
   const words = aside ?? story.captions[beat]
+  const count = scenesOf(storyWith(screen)!).length
+  // The flower of a scene opens when the child has spoken in it.
+  const open = story.number - (said ? 0 : 1)
   return (
     <section>
       <TopBar
-        scene={story.number}
+        count={count}
+        open={open}
+        label={`Scene ${story.number} of ${count}`}
         onHome={askToStop}
         onGoOn={() => skipLine(story)}
-        onHearAgain={childsTurn && partner === 'waiting' ? onHearAgain : undefined}
+        onHearAgain={beat === 'line' && !said && partner === 'waiting' ? onHearAgain : undefined}
       />
       {words && <Caption key={words.voice} {...words} />}
-      {helpline && <Helpline />}
-      {beat === 'line' && !aside && line && <SpeakPanel line={line} />}
-      {childsTurn && !aside && talk && <TalkPanel talk={talk} />}
+      {helpline && <HelplineButton />}
+      {isTurn && line && <SpeakPanel line={line} />}
+      {isTurn && talk && <TalkPanel talk={talk} />}
     </section>
   )
 }

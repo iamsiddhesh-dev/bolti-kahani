@@ -1,0 +1,230 @@
+/* Phone numbers for a child in real trouble. The page stands in the middle, over everything. */
+.helpline {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  padding: calc(var(--head) + 10px) var(--side) calc(var(--foot) + 4px);
+}
+.helpline .paper {
+  align-self: center;
+  justify-self: center;
+  width: min(460px, 100%);
+  animation: unroll 0.42s var(--soft-in);
+}
+.helpline .main:not(.call) {
+  margin-top: 14px;
+}
+.help-steps {
+  display: grid;
+  gap: 12px;
+}
+/* One thing on each card: a picture, what to do, the button that reads it out, and the number. */
+.help-steps li {
+  display: grid;
+  grid-template-columns: 44px 1fr 48px;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border: 2.5px solid #e3c487;
+  border-radius: 14px;
+  background: #fff8e6;
+}
+.help-steps em {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 25px;
+  color: var(--lime);
+  background: var(--geru);
+}
+.help-steps p {
+  line-height: 1.2;
+  text-align: left;
+  font-size: var(--text);
+}
+.help-steps span {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--small);
+  color: var(--soft);
+}
+.help-steps span .t {
+  font-weight: 600;
+}
+.help-steps .round {
+  width: 48px;
+  height: 48px;
+  font-size: 25px;
+  background: var(--lime-dark);
+  box-shadow: none;
+}
+/* Tamil words are the longest. */
+.help-steps [lang='ta'] {
+  font-size: 16px;
+  line-height: 1.2;
+}
+.help-steps span [lang='ta'] {
+  font-size: 14px;
+}
+.call {
+  grid-column: 1/-1;
+  min-height: 56px;
+  color: #fff;
+  background: var(--leaf);
+  text-decoration: none;
+  box-shadow: 0 5px 0 var(--leaf-dark);
+}
+.call:active {
+  box-shadow: 0 2px 0 var(--leaf-dark);
+}
+.call strong {
+  font-size: var(--line);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.04em;
+}
+/* the way back to it, under the home button */
+.helpline-button {
+  position: absolute;
+  z-index: 3;
+  left: var(--side);
+  top: calc(var(--head) + 64px);
+  color: #fff;
+  background: var(--leaf);
+  box-shadow: 0 4px 0 var(--leaf-dark), 0 8px 14px rgba(40, 10, 20, 0.25);
+  animation: pop 0.35s var(--spring);
+}
+.stop ~ .helpline-button {
+  z-index: 5;
+}
+@container game (min-width: 700px) and (min-height: 600px) {
+  .helpline-button {
+    left: 28px;
+    top: 88px;
+  }
+}
+/* small phones: all of it fits without scrolling */
+@container game (max-height: 700px) and (orientation: portrait) {
+  .helpline {
+    padding-top: calc(var(--head) + 4px);
+    padding-bottom: 10px;
+  }
+  .helpline .paper {
+    padding: 12px 12px 10px;
+  }
+  .helpline h2 {
+    margin-bottom: 6px;
+  }
+  .helpline em {
+    display: none;
+  }
+  .helpline .help-steps {
+    gap: 7px;
+  }
+  .helpline .help-steps li {
+    grid-template-columns: 1fr 44px;
+    gap: 5px 8px;
+    padding: 6px 9px 8px;
+  }
+  .helpline .help-steps p {
+    line-height: 1.12;
+  }
+  /* The words get the whole card, and the speaker stands next to the number. */
+  .helpline .help-steps li:not(:first-child) p {
+    grid-column: 1/-1;
+  }
+  .helpline .help-steps .round + .call {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .helpline .help-steps li:not(:first-child) .round {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .helpline h2 [lang='ta'] {
+    font-size: 19px;
+  }
+  .helpline .main [lang='ta'] {
+    font-size: 17px;
+  }
+  .helpline .help-steps .round {
+    width: 44px;
+    height: 44px;
+  }
+  .helpline .call {
+    min-height: 44px;
+  }
+  .helpline .call strong {
+    font-size: 28px;
+  }
+  .helpline .main:not(.call) {
+    margin-top: 8px;
+    min-height: 50px;
+  }
+}
+/* phones held sideways: the two numbers next to each other */
+@container game (orientation: landscape) and (max-height: 599px) {
+  .helpline {
+    padding-top: 13px;
+    padding-bottom: 8px;
+  }
+  .helpline .paper {
+    width: min(760px, 100%);
+    padding: 8px 14px 9px;
+  }
+  .helpline h2 {
+    margin-bottom: 4px;
+  }
+  .helpline .help-steps {
+    grid-template-columns: 1fr 1fr;
+    gap: 7px 12px;
+  }
+  .helpline .help-steps li {
+    grid-template-rows: 1fr auto;
+    gap: 5px 10px;
+    padding: 6px 10px 9px;
+  }
+  .helpline .help-steps li:first-child {
+    grid-column: 1/-1;
+    padding: 3px 10px;
+  }
+  .helpline .help-steps p {
+    line-height: 1.1;
+  }
+  .helpline .call {
+    min-height: 42px;
+  }
+  .helpline .call strong {
+    font-size: 28px;
+  }
+  .helpline .main:not(.call) {
+    min-height: 46px;
+    margin-top: 7px;
+  }
+}
+/* the smallest phones */
+@container game (max-height: 600px) and (orientation: portrait) {
+  .helpline .help-steps [lang='ta'] {
+    font-size: 15px;
+  }
+  .helpline .main [lang='ta'] {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .helpline .help-steps span .t {
+    font-size: 14px;
+    line-height: 1.15;
+  }
+  .helpline .help-steps .t {
+    line-height: 1.15;
+  }
+  .helpline .main:not(.call) {
+    min-height: 44px;
+    margin-top: 6px;
+  }
+  .helpline .help-steps {
+    gap: 5px;
+  }
+}
