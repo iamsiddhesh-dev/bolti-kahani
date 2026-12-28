@@ -21,7 +21,7 @@ The child is the boy in *The Boy Who Cried Wolf*.
 3. **They win someone over in their own words.** When the wolf is real, nobody believes the boy. Old Dada ji asks "Is it another joke?", and there is no line to read. The child says anything they can. He says their idea back in full, correct English and asks one small question. If they answer in their home language, he understands and gives them an English sentence to try.
 4. **They come back.** Every day with a finished story opens a marigold on the tail of a kite.
 
-The storyteller and the screen are in **Hindi, Marathi, Bengali, Tamil, Gujarati or English**, with a calm or a playful voice. What the child says is always English. Three taps lead into the story, with no login and no form.
+The storyteller and the screen are in **ten languages**: Hindi, Marathi, Bengali, Tamil, Gujarati, Telugu, Kannada, Odia, Punjabi and English, with a calm or a playful voice. What the child says is always English. Three taps lead into the story, with no login and no form.
 
 A child has played it from start to finish on a phone, and it runs on an iPhone 15 and a Poco X3 Pro.
 
