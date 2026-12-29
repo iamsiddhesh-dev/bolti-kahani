@@ -1,6 +1,7 @@
 import { Vector3 } from 'three'
 import type { Company } from '../../cast/company'
 import { makeCups } from '../../cast/cup'
+import { pose } from '../../cast/gestures'
 import type { Rig } from '../../cast/rig'
 import { smooth } from '../../math'
 import { heightAt } from '../../world/ground'
@@ -31,7 +32,9 @@ export function makeVillagers({ villagers, faces, boy }: Company) {
     hand.y += 0.3 + Math.sin(now * 3) * 0.03
     dada.root.worldToLocal(hand)
     dada.bend(0.18 * amount)
-    dada.reach(hand.x > 0 ? 'ArmL' : 'ArmR', hand, new Vector3(Math.sign(hand.x) * 0.9, 1.1, 0.2), amount)
+    // His free hand lies on the boy's hair. The other one has the stick.
+    const { x, y, z } = hand
+    pose(dada, 1, { at: [x + 0.06, y, z - 0.13], elbow: [0.9, 1.1, 0.2], fingers: [-0.4, -0.12, 0.9], palm: [0, -1, -0.12], curl: 0.2 }, amount)
   }
 
   function drinkTea(aunty: Rig, t: number, now: number) {

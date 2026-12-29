@@ -1,6 +1,8 @@
 # Talking Tales
 
-**A 3D story game where children in India learn to speak English by talking inside the story.** The story only moves when they speak.
+**A 3D story game where children in India hear a story in the language they speak at home, and speak English to move it forward.**
+
+Hear the story in your mother tongue. Speak English to move it.
 
 **[Play it](https://talking-tales.onrender.com)** on a phone or a computer, with the sound on. Allow the mic when the browser asks.
 

@@ -8,10 +8,10 @@ import { FLOWER, LATER_BUD, NEXT_BUD, WEEK } from '../Flower'
 import { Hand } from '../Hand'
 import { PlayIcon } from '../icons'
 import { Kite } from '../Kite'
-import { T } from '../kit'
 import { burst } from '../petals'
 import { makeAir, type Cloud } from './engine'
 import './air.css'
+import { KiteName } from './KiteName'
 
 const CLOUDS: Cloud[] = [
   { x: 0.12, y: 0.5, near: 0.85, size: 0.7 }, { x: 0.85, y: 0.75, near: 0.9, size: 0.8 },
@@ -96,7 +96,7 @@ export function Air() {
           >
             <Kite colors={colors} pattern="sun" />
             <img src={picture} alt="" draggable={false} />
-            <span className={`kite-name ${words ? 'is-news' : ''}`}><T en={!ready ? 'Opening…' : (words ?? en)} /></span>
+            <KiteName en={!ready ? 'Opening…' : (words ?? en)} isNews={!!words} />
             <span className="kite-go"><PlayIcon /></span>
           </button>
         )

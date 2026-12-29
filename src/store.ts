@@ -5,8 +5,9 @@ import type { Screen } from './scenes'
 import type { Words } from './scenes/scene'
 
 /** What the flower mic shows. It must always be true. 'next' is while the narrator says that it's the child's turn next.
- * 'blocked' is when we may not use the mic, or there is none, so nobody thinks the child was too quiet. */
-export type Mic = 'off' | 'next' | 'ready' | 'speak' | 'hearing' | 'missed' | 'blocked' | 'together' | 'done'
+ * Nobody should think the child was too quiet when it was something else: 'blocked' is when we may not use the mic, or there is
+ * none. 'offline' is without internet, and 'resting' when today's speaking time is used up. */
+export type Mic = 'off' | 'next' | 'ready' | 'speak' | 'hearing' | 'missed' | 'blocked' | 'offline' | 'resting' | 'together' | 'done'
 
 /** The free talk, with Dada ji or the fairy. */
 export type Talk = {

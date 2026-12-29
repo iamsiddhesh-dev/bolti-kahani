@@ -48,15 +48,15 @@
 .air .hand :is(svg, b) {
   animation: none;
 }
-.kite-name,
 .kite-go {
   display: none;
 }
-.is-front .kite-name {
-  display: block;
-  bottom: 39%;
+/* In the middle, where the paper is widest. KiteName.tsx makes it fit on the paper. */
+.kite-name {
+  visibility: hidden;
+  top: 50%;
+  translate: 0 -50%;
   width: max-content;
-  max-width: 80%;
   padding: 4px 12px 1px;
   border-radius: 10px;
   background: var(--geru);
@@ -65,10 +65,12 @@
   line-height: 1.15;
   text-align: center;
   text-wrap: balance;
+}
+.is-front .kite-name {
+  visibility: visible;
   animation: pop 0.3s var(--spring);
 }
 .is-front .kite-name.is-news {
-  max-width: 92%;
   background: var(--leaf-dark);
 }
 .is-front .kite-go {

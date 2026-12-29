@@ -32,9 +32,9 @@
   --leaf: #2f8f4e;
   --leaf-dark: #1d6a38;
   --indigo: #2f3f7a;
-  --night: #2a1d3a;
   /* the sky over the village, for when the village is not drawn */
-  --sky: linear-gradient(#7fb0c6, #f4d3a2 52%, #fbd9a4);
+  --sky-top: #7fb0c6;
+  --sky: linear-gradient(var(--sky-top), #f4d3a2 52%, #fbd9a4);
   --bamboo: linear-gradient(#e9c67a, #c9973f 55%, #9c6d2a);
   --small: 15px;
   --text: 18px;
@@ -63,7 +63,7 @@ body,
   margin: 0;
   height: 100%;
   overflow: hidden;
-  background: var(--night);
+  background: var(--sky-top); /* browsers colour their bars with it */
 }
 body {
   font: 600 var(--text) / 1.25 'Baloo 2', system-ui, sans-serif;
@@ -95,6 +95,29 @@ body {
 }
 [lang='pa'] {
   font-family: 'Baloo Paaji 2', 'Baloo 2', sans-serif;
+}
+/*
+ * The fonts put their letters at different heights in a line. This brings all of them to the height of Hindi and English,
+ * so words stand in the middle of every button and sign.
+ */
+[lang='te'],
+[lang='or'],
+[lang='ta'] {
+  position: relative;
+  top: var(--lower);
+}
+[lang='te'] {
+  --lower: 0.22em;
+}
+[lang='or'] {
+  --lower: 0.06em;
+}
+[lang='ta'] {
+  --lower: -0.08em;
+}
+/* These words in App.tsx only make the browser get the letters early. */
+.game > p[aria-hidden] {
+  opacity: 0;
 }
 button {
   font: inherit;
@@ -488,6 +511,11 @@ button:active > .round,
 }
 .small-kite > :not(.paper-kite) {
   position: absolute;
+}
+/* It stands in the middle only without a top, so it is moved in another way. */
+.small-kite > [lang] {
+  top: auto;
+  translate: 0 var(--lower, 0);
 }
 .small-kite img {
   top: 24%;

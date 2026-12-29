@@ -1,9 +1,10 @@
 import { Vector3 } from 'three'
 import type { Company } from '../../cast/company'
+import { holdCheeks, lookFar } from '../../cast/gestures'
 import { clamp, smooth } from '../../math'
 import { heightAt, pointOnPath } from '../../world/ground'
 import { BOY_SPOT } from '../../world/places'
-import { callOut, SIDES } from '../callOut'
+import { callOut } from '../callOut'
 import { angleTo, turnTo } from '../crowd'
 import { T } from './timeline'
 import { wolfAt } from './wolf'
@@ -15,7 +16,6 @@ const direction = new Vector3()
 /** He sees the wolf, calls for help, waits for people who don't come, and runs to get them. */
 export function moveBoy({ boy, face, dust }: Company, t: number, now: number, dt: number) {
   const { root } = boy
-  const size = boy.person.height!
   const wolf = wolfAt(t)
   const toWolf = angleTo(wolf.x - BOY_SPOT.x, wolf.z - BOY_SPOT.z)
   const toVillage = Math.PI - 0.15
@@ -47,10 +47,7 @@ export function moveBoy({ boy, face, dust }: Company, t: number, now: number, dt
     // He looks back at the wolf now and then.
     const back = smooth(T.turn + 1, T.turn + 1.2, t) * Math.max(0, Math.sin(now * 1.4)) ** 4 * (1 - breathing)
     boy.turnHead(0.9 * back, 0)
-    for (const { arm, side } of SIDES) {
-      const cheek = new Vector3(side * 0.17, 1.28 * size + jump * 0.12, 0.17)
-      boy.reach(arm, cheek, new Vector3(side * 1.1, 0.4, 0.1), scared * (1 - breathing))
-    }
+    holdCheeks(boy, scared * (1 - breathing), Math.max(0, jump) * 0.03)
   }
 
   /** One hand over his eyes, looking down the path. Then his shoulders drop. */
@@ -58,7 +55,7 @@ export function moveBoy({ boy, face, dust }: Company, t: number, now: number, dt
     const look = smooth(T.quiet, T.quiet + 0.1, t) * (1 - smooth(T.quiet + 3, T.quiet + 3.6, t))
     const sad = smooth(T.quiet + 3.2, T.quiet + 3.8, t) * (1 - smooth(T.go - 0.1, T.go, t))
     boy.turnHead(Math.sin(now * 1.2) * 0.4 * look, 0.35 * sad)
-    boy.reach('ArmR', new Vector3(-0.1, 1.62 * size, 0.24), new Vector3(-0.9, 1.2 * size, 0.2), look)
+    lookFar(boy, look)
     root.scale.y = 1 - sad * 0.025
   }
 

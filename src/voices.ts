@@ -6,14 +6,27 @@ const files = new Map<string, Promise<AudioBuffer | undefined>>()
 
 const decode = (mp3: ArrayBuffer) => new OfflineAudioContext(1, 1, 24_000).decodeAudioData(mp3)
 
+/** Nothing if there is no such file. Fails only if the network does. */
+async function fetchVoice(name: string) {
+  const file = await fetch(`/voices/${name}.mp3`)
+  if (file.ok) return file.arrayBuffer()
+  console.warn(`no voice for ${name}:`, file.status)
+}
+
 async function load(name: string) {
+  let mp3: ArrayBuffer | undefined
   try {
-    const file = await fetch(`/voices/${name}.mp3`)
-    if (!file.ok) throw new Error(`${file.status}`)
-    return await decode(await file.arrayBuffer())
+    mp3 = await fetchVoice(name)
+  } catch (problem) {
+    files.delete(name) // the internet may come back, so the next one who asks tries again
+    console.warn(`no voice for ${name}:`, problem)
+  }
+  if (!mp3) return
+  try {
+    return await decode(mp3)
   } catch (problem) {
     // The words are on the screen too, so the story goes on without this voice.
-    console.warn(`no voice for ${name}:`, problem)
+    console.warn(`could not open ${name}:`, problem)
   }
 }
 

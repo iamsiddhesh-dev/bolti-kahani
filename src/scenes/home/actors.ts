@@ -1,5 +1,6 @@
-import { Group, Vector3 } from 'three'
+import { Group } from 'three'
 import type { Actors, Company } from '../../cast/company'
+import { pose } from '../../cast/gestures'
 import { CALM, FLOCK, type Sheep, type SheepMood } from '../../cast/sheep'
 import { clamp, smooth } from '../../math'
 import { inVillage } from '../../stage/onScreen'
@@ -8,33 +9,30 @@ import { onGround } from '../../world/ground'
 import { tapped } from './touch'
 
 const NEAR: Sheep[] = [
-  { x: -1.35, z: -0.6, turn: 0.7, size: 1 },
+  { x: -1.3, z: -0.6, turn: 0.32, size: 1 },
   { x: 1.75, z: -0.4, turn: -0.7, size: 0.72 },
   { x: -2.6, z: -2.2, turn: 2.2, size: 1.05 },
   { x: 2.7, z: -2.4, turn: -0.9, size: 0.95 },
   FLOCK[3], FLOCK[4], FLOCK[6],
 ]
-const NAPPING = NEAR.map((each) => ({ ...each, nap: 1 }))
 const LOOKING: SheepMood = { alert: true, fright: () => 0 }
 const LOOKS_SECONDS = 2.6
+const ON_STRING = { fingers: [-0.5, 0.1, 0.85], palm: [-0.85, 0, -0.5], curl: 1 } satisfies Partial<Parameters<typeof pose>[2]>
 
 const secondsSince = (ms: number) => (performance.now() - ms) / 1000
 
-/** Evening, and the sheep sleep. After the first tap it is day, and the boy flies his kite. Everyone is calm. */
+/** The boy in his village, with his sheep. After the first tap he flies his kite. Everyone is calm. */
 export function stageHome({ boy, face, villagers, wolf, sheep, dust, shadows, placeSheep }: Company): Actors {
   const spot = onGround(0.45, -0.3)
-  const right = { hand: new Vector3(), elbow: new Vector3(-1, 0.4, -0.2) }
-  const left = { hand: new Vector3(), elbow: new Vector3(1, 0.2, -0.2) }
   inVillage.boy.copy(spot).y += 0.8
   inVillage.sheep = NEAR.slice(0, 4).map(({ x, z }) => onGround(x, z))
   for (const place of inVillage.sheep) place.y += 0.6
 
   function update(now: number, dt: number) {
     const { page, blooming, leaving } = useGame.getState()
-    const isEvening = page === 'open'
     const flies = page === 'language' || (page === 'home' && !leaving)
     for (const rig of [...villagers, wolf]) rig.root.visible = false
-    placeSheep(isEvening ? NAPPING : NEAR)
+    placeSheep(NEAR)
     sheep.update(now, secondsSince(tapped.sheep) < LOOKS_SECONDS ? LOOKING : CALM)
 
     boy.root.visible = true
@@ -52,10 +50,12 @@ export function stageHome({ boy, face, villagers, wolf, sheep, dust, shadows, pl
     boy.turnHead(Math.sin(now * 0.35) * 0.12 * (1 - looks), up * (1 - looks) + looks * nod)
     if (flies) {
       const pull = Math.sin(now * 0.8) * 0.03
-      boy.reach('ArmR', right.hand.set(-0.27, 1.32 + pull, 0.26), right.elbow, 1)
-      boy.reach('ArmL', left.hand.set(0.12, 1.02 + pull, 0.36), left.elbow, 1)
+      // Both hands are closed round the string, one above the other.
+      pose(boy, -1, { ...ON_STRING, at: [0.2, 0.99 + pull, 0.17], elbow: [1, 0.4, -0.1] }, 1)
+      pose(boy, 1, { ...ON_STRING, at: [0.02, 0.83 + pull * 0.6, 0.2], elbow: [1, 0.3, -0.1] }, 1)
     }
-    boy.bones.WristR.getWorldPosition(inVillage.hand)
+    boy.root.updateWorldMatrix(true, true)
+    boy.bones.WristR.localToWorld(inVillage.hand.copy(boy.inRightGrip))
     face.openMouth((blooming ? 0.45 : 0.28) + looks * 0.15, 1)
     face.shutEyes(now % 3.9 < 0.13)
 

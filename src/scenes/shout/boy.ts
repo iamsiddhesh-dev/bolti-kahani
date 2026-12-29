@@ -1,16 +1,15 @@
-import { Vector3 } from 'three'
 import type { Company } from '../../cast/company'
+import { holdBelly, pose } from '../../cast/gestures'
 import { clamp, lerp, smooth } from '../../math'
 import { heightAt } from '../../world/ground'
 import { BOY_SPOT } from '../../world/places'
-import { callOut, SIDES } from '../callOut'
-import { SEAT_Z, sitBored } from '../sitting'
+import { callOut } from '../callOut'
+import { restOnKnee, SEAT_Z, sitBored } from '../sitting'
 import { T } from './timeline'
 
 /** Bored on his stone, he gets an idea, stands up, waits, shouts, waves to them, then laughs at everyone. */
 export function moveBoy({ boy, face }: Company, t: number, now: number, dt: number) {
   const { root } = boy
-  const size = boy.person.height!
   const standing = smooth(T.ready - 0.35, T.ready + 0.15, t)
   const sitting = 1 - standing
 
@@ -51,8 +50,8 @@ export function moveBoy({ boy, face }: Company, t: number, now: number, dt: numb
     const pop = Math.sin(clamp((t - T.idea) / 0.4) * Math.PI)
     root.position.y += pop * 0.09
     boy.turnHead(Math.sin(now * 3) * 0.12 * idea * sitting, -0.16 * idea * sitting)
-    boy.reach('ArmR', new Vector3(-0.27, 1.72 * size, 0.16), new Vector3(-1, 0.6, 0), idea * sitting)
-    boy.reach('ArmL', new Vector3(0.13, 0.98 * size, 0.27), new Vector3(0.7, 0.5, 0.1), idea * sitting)
+    pose(boy, -1, { at: [0.215, 1.02, 0.13], elbow: [1, 0.5, -0.1], fingers: [0.12, 0.98, 0.1], palm: [-0.15, 0, 1], curl: 0.1 }, idea * sitting)
+    restOnKnee(boy, idea * sitting)
     face.openMouth(0.45 * sitting, 1)
     face.shutEyes(false)
   }
@@ -72,9 +71,6 @@ export function moveBoy({ boy, face }: Company, t: number, now: number, dt: numb
     face.openMouth(laughing * (0.5 + shake * 0.3), 1)
     if (laughing > 0.5) face.shutEyes(true)
     // Both hands on his belly.
-    for (const { arm, side } of SIDES) {
-      const belly = new Vector3(side * 0.08 * size, 1.1 * size, 0.17 * size)
-      boy.reach(arm, belly, new Vector3(side * 1.1, 0.7, -0.2), laughing)
-    }
+    holdBelly(boy, laughing)
   }
 }

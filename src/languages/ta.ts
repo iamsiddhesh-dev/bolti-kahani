@@ -94,8 +94,14 @@ export const ta: Translations = {
   'Do you want to stop the story?': 'கதையை நிறுத்த வேண்டுமா?',
   'Keep playing': 'தொடர்ந்து விளையாடுங்கள்',
   'Go home': 'முகப்புக்குச் செல்லுங்கள்',
+  'The kite is stuck!': 'பட்டம் மாட்டிக்கொண்டது!',
+  'There is no page here.': 'இங்கே எந்தப் பக்கமும் இல்லை.',
   'Hear it again': 'மறுபடியும் கேளுங்கள்',
   'Mic not working? Go on': 'மைக் வேலை செய்யவில்லையா? கதையைத் தொடருங்கள்',
+  'There is no internet. Please try again in a little while':
+    'இணையம் இல்லை. சிறிது நேரம் கழித்து மீண்டும் முயலுங்கள்',
+  'The mic is resting for today. Please tap “Go on”':
+    'மைக் இன்று ஓய்வெடுக்கிறது. “கதையைத் தொடருங்கள்” தொடுங்கள்',
   'You are not alone.': 'நீங்கள் தனியாக இல்லை.',
   'Please tell a grown-up you trust.': 'நீங்கள் நம்பும் பெரியவரிடம் சொல்லுங்கள்.',
   'You did nothing wrong.': 'உங்கள் மேல் எந்தத் தவறும் இல்லை.',
@@ -108,6 +114,7 @@ export const ta: Translations = {
   'Phone numbers for help': 'உதவிக்கான ஃபோன் எண்கள்',
 
   // first steps
+  'Tap to start': 'தொடங்கத் தொடுங்கள்',
   'Hello! Let’s speak English in a story!': 'வணக்கம்! வாருங்கள், கதைக்குள் ஆங்கிலம் பேசலாம்!',
   'Which language do you speak at home?': 'நீங்கள் வீட்டில் எந்த மொழி பேசுவீர்கள்?',
   'Which voice do you like?': 'உங்களுக்கு எந்தக் குரல் பிடிக்கும்?',

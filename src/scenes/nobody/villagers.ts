@@ -1,6 +1,7 @@
-import { Group, Vector3 } from 'three'
+import { Group } from 'three'
 import type { Company } from '../../cast/company'
 import { makeCups, sipping } from '../../cast/cup'
+import { pose } from '../../cast/gestures'
 import { smooth } from '../../math'
 import { heightAt } from '../../world/ground'
 import { angleTo, clipOffset, lips, turnTo } from '../crowd'
@@ -51,8 +52,8 @@ export function makeVillagers({ villagers, faces }: Company) {
       // "No, no": Aunty looks at Uncle, shakes her head and waves it away.
       const no = i === AUNTY ? smooth(T.joke, T.joke + 0.2, t) * (1 - smooth(T.back - 0.1, T.back + 0.3, t)) : 0
       villager.turnHead(no * (0.35 + Math.sin(now * 4) * 0.16), listens * -0.12)
-      const wave = new Vector3(-0.42 + Math.sin(now * 4) * 0.08, 1.25 * height, 0.38)
-      villager.reach('ArmR', wave, new Vector3(-0.8, 0.8, 0.1), no)
+      const wave = Math.sin(now * 4)
+      pose(villager, -1, { at: [0.27 + wave * 0.04, 1.27 * height, 0.31], elbow: [0.85, 0.75, 0], fingers: [0.1 + wave * 0.22, 1, 0.1], palm: [0, -0.1, 1] }, no)
 
       cups.hold(villager, i, (1 - listens) * sipping(now, i))
     })

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-52 -52 104 118">
+  <path d="M0,46 L-12,63 L-7,61 L-4,65 L0,62 L4,65 L7,61 L12,63Z" fill="#f07f13" stroke="#571a17" stroke-width="1.5" stroke-linejoin="round" />
+  <path d="M0,48 L-4.5,61 M0,48 L4.5,61" stroke="#571a17" stroke-width=".9" opacity=".6" />
+  <path d="M0,-50 L0,0 L-50,0Z" fill="#ffa01f" />
+  <path d="M0,-50 L50,0 L0,0Z" fill="#ffc341" />
+  <path d="M-50,0 L0,0 L0,50Z" fill="#f07f13" />
+  <path d="M50,0 L0,50 L0,0Z" fill="#e06a10" />
+  <path d="M0,-50 L16,-34 L0,-18 L-16,-34Z" fill="#e06a10" opacity=".55" />
+  <path d="M-50,0 L-34,-16 L-34,16Z M50,0 L34,-16 L34,16Z M0,50 L-14,36 H14Z" fill="#ffc341" opacity=".8" />
+  <path d="M-49,0 Q0,-44 49,0 M0,-49 V49" fill="none" stroke="#571a17" stroke-width="2.6" opacity=".4" />
+  <path d="M-49,0 Q0,-44 49,0 M0,-49 V49" fill="none" stroke="#e9c67a" stroke-width="1.1" opacity=".75" />
+  <path d="M0,-46 L46,0 L0,46 L-46,0Z" fill="none" stroke="#fff" opacity=".32" />
+  <path d="M0,-50 L50,0 L0,50 L-50,0Z" fill="none" stroke="#571a17" stroke-width="2.4" stroke-linejoin="round" />
+</svg>

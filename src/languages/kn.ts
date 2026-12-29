@@ -89,8 +89,14 @@ export const kn: Translations = {
   'Do you want to stop the story?': 'ಕಥೆಯನ್ನು ನಿಲ್ಲಿಸಬೇಕಾ?',
   'Keep playing': 'ಆಟ ಮುಂದುವರಿಸಿ',
   'Go home': 'ಹೋಮ್‌ಗೆ ಹೋಗಿ',
+  'The kite is stuck!': 'ಗಾಳಿಪಟ ಸಿಕ್ಕಿಹಾಕಿಕೊಂಡಿದೆ!',
+  'There is no page here.': 'ಇಲ್ಲಿ ಯಾವ ಪುಟವೂ ಇಲ್ಲ.',
   'Hear it again': 'ಮತ್ತೆ ಕೇಳಿ',
   'Mic not working? Go on': 'ಮೈಕ್ ಕೆಲಸ ಮಾಡುತ್ತಿಲ್ಲವೇ? ಮುಂದೆ ಹೋಗಿ',
+  'There is no internet. Please try again in a little while':
+    'ಇಂಟರ್ನೆಟ್ ಇಲ್ಲ. ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ',
+  'The mic is resting for today. Please tap “Go on”':
+    'ಮೈಕ್ ಇಂದು ವಿಶ್ರಾಂತಿ ಪಡೆಯುತ್ತಿದೆ. “ಮುಂದೆ ಹೋಗಿ” ಮುಟ್ಟಿ',
   'You are not alone.': 'ನೀವು ಒಬ್ಬರೇ ಅಲ್ಲ.',
   'Please tell a grown-up you trust.': 'ನೀವು ನಂಬುವ ದೊಡ್ಡವರಿಗೆ ಹೇಳಿ.',
   'You did nothing wrong.': 'ನಿಮ್ಮದು ಯಾವ ತಪ್ಪೂ ಇಲ್ಲ.',
@@ -103,6 +109,7 @@ export const kn: Translations = {
   'Phone numbers for help': 'ಸಹಾಯದ ಫೋನ್ ಸಂಖ್ಯೆಗಳು',
 
   // first steps
+  'Tap to start': 'ಶುರು ಮಾಡಲು ಮುಟ್ಟಿ',
   'Hello! Let’s speak English in a story!': 'ನಮಸ್ಕಾರ! ಬನ್ನಿ, ಕಥೆಯಲ್ಲಿ ಇಂಗ್ಲಿಷ್ ಮಾತಾಡೋಣ!',
   'Which language do you speak at home?': 'ನೀವು ಮನೆಯಲ್ಲಿ ಯಾವ ಭಾಷೆ ಮಾತಾಡುತ್ತೀರಿ?',
   'Which voice do you like?': 'ನಿಮಗೆ ಯಾವ ಧ್ವನಿ ಇಷ್ಟ?',

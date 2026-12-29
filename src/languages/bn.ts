@@ -90,8 +90,12 @@ export const bn: Translations = {
   'Do you want to stop the story?': 'আপনি কি গল্পটা থামাতে চান?',
   'Keep playing': 'খেলতে থাকুন',
   'Go home': 'হোমে যান',
+  'The kite is stuck!': 'ঘুড়ি আটকে গেছে!',
+  'There is no page here.': 'এখানে কোনো পেজ নেই।',
   'Hear it again': 'আবার শুনুন',
   'Mic not working? Go on': 'মাইক কাজ করছে না? এগিয়ে যান',
+  'There is no internet. Please try again in a little while': 'ইন্টারনেট নেই। একটু পরে আবার চেষ্টা করুন',
+  'The mic is resting for today. Please tap “Go on”': 'মাইক আজ বিশ্রাম নিচ্ছে। “এগিয়ে যান” চাপুন',
   'You are not alone.': 'আপনি একা নন।',
   'Please tell a grown-up you trust.': 'যে বড় মানুষকে আপনি বিশ্বাস করেন, তাঁকে বলুন।',
   'You did nothing wrong.': 'আপনার কোনো দোষ নেই।',
@@ -104,6 +108,7 @@ export const bn: Translations = {
   'Phone numbers for help': 'সাহায্যের ফোন নম্বর',
 
   // first steps
+  'Tap to start': 'শুরু করতে চাপ দিন',
   'Hello! Let’s speak English in a story!': 'নমস্কার! চলুন, গল্পের ভেতরে ইংরেজি বলি!',
   'Which language do you speak at home?': 'আপনি বাড়িতে কোন ভাষায় কথা বলেন?',
   'Which voice do you like?': 'কোন আওয়াজটা আপনার ভালো লাগে?',

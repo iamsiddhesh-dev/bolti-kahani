@@ -1,6 +1,7 @@
 import { Vector3 } from 'three'
 import type { Company } from '../../cast/company'
 import { makeCups, sipping } from '../../cast/cup'
+import { pose } from '../../cast/gestures'
 import { clamp, smooth } from '../../math'
 import { useGame } from '../../store'
 import { heightAt, pointOnPath } from '../../world/ground'
@@ -57,7 +58,7 @@ export function makeVillagers({ villagers, faces, dust }: Company) {
     dada.turnHand('ArmR', STICK_UPRIGHT.fingers, STICK_UPRIGHT.palm, leans)
     nod(dada, t - T.believe - 0.2)
     // "Everyone, come to the hill!" He opens his free hand to them.
-    dada.reach('ArmL', new Vector3(0.42, 1.2, 0.34), new Vector3(1, 0.7, 0), calls * still)
+    pose(dada, 1, { at: [0.36, 1.24, 0.28], elbow: [1, 0.7, -0.1], fingers: [0.6, 0.4, 0.7], palm: [-0.3, 0.9, 0.2] }, calls * still)
     return Math.max(sipping(now, 0.8) * (1 - smooth(T.stop - 1, T.stop - 0.5, t)), thinks * 0.85)
   }
 

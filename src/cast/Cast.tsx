@@ -28,6 +28,21 @@ function kitePictures() {
   return Promise.all(pictures.map((picture) => picture.decode().catch(() => {})))
 }
 
+const FIRST_WAIT_MS = 1_000
+const LONGEST_WAIT_MS = 10_000
+
+/** Without the people there is no story. If the internet is gone, it tries again until they are here, or until the page is gone. */
+async function keepLoadingModels(isGone: () => boolean) {
+  for (let ms = FIRST_WAIT_MS; !isGone(); ms = Math.min(ms * 1.5, LONGEST_WAIT_MS)) {
+    try {
+      return await loadModels()
+    } catch (problem) {
+      console.warn('the people did not load:', problem)
+      await new Promise((resolve) => setTimeout(resolve, ms))
+    }
+  }
+}
+
 /** Only the very first words must be here before play. These come next, on the first screen. */
 const loadScene = (scene: Screen) => loadVoices([...voicesIn(storyOf(scene)), ...coachVoices()])
 
@@ -44,12 +59,16 @@ export function Cast() {
   const lastScreen = useRef<Screen>(undefined)
 
   useEffect(() => {
-    // The flying words are painted in this font, so it must be here first.
-    const font = document.fonts.load("800 40px 'Baloo 2'", 'Wolf!')
+    let isGone = false
+    // The flying words are painted in this font, so it must be here first. A browser does not load it twice.
+    const font = document.fonts.load("800 40px 'Baloo 2'", 'Wolf!').catch(() => {})
     const voices = loadVoices([narrated(firstWords(storyOf(sceneToPlay())!))])
-    void Promise.all([loadModels(), font, voices, kitePictures()])
+    void Promise.all([keepLoadingModels(() => isGone), font, voices, kitePictures()])
       .then(() => document.fonts.ready) // the letters of the picked language, see App.tsx
-      .then(() => setLoaded(true))
+      .then(() => isGone || setLoaded(true))
+    return () => {
+      isGone = true
+    }
   }, [])
 
   useEffect(() => {

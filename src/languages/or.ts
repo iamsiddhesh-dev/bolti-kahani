@@ -89,8 +89,13 @@ export const or: Translations = {
   'Do you want to stop the story?': 'ଆପଣ ଗପଟି ବନ୍ଦ କରିବାକୁ ଚାହାଁନ୍ତି କି?',
   'Keep playing': 'ଖେଳି ଚାଲନ୍ତୁ',
   'Go home': 'ହୋମକୁ ଯାଆନ୍ତୁ',
+  'The kite is stuck!': 'ଗୁଡ଼ି ଅଟକିଗଲା!',
+  'There is no page here.': 'ଏଠାରେ କୌଣସି ପୃଷ୍ଠା ନାହିଁ।',
   'Hear it again': 'ଆଉ ଥରେ ଶୁଣନ୍ତୁ',
   'Mic not working? Go on': 'ମାଇକ୍ କାମ କରୁନି? ଆଗକୁ ଯାଆନ୍ତୁ',
+  'There is no internet. Please try again in a little while':
+    'ଇଣ୍ଟରନେଟ୍ ନାହିଁ। ଟିକେ ପରେ ଆଉ ଥରେ ଚେଷ୍ଟା କରନ୍ତୁ',
+  'The mic is resting for today. Please tap “Go on”': 'ମାଇକ୍ ଆଜି ବିଶ୍ରାମ ନେଉଛି। “ଆଗକୁ ଯାଆନ୍ତୁ” ଛୁଅନ୍ତୁ',
   'You are not alone.': 'ଆପଣ ଏକା ନୁହଁନ୍ତି।',
   'Please tell a grown-up you trust.': 'ଯେଉଁ ବଡ଼ଙ୍କ ଉପରେ ଆପଣଙ୍କର ଭରସା ଅଛି, ତାଙ୍କୁ କୁହନ୍ତୁ।',
   'You did nothing wrong.': 'ଆପଣଙ୍କର କୌଣସି ଭୁଲ ନାହିଁ।',
@@ -103,6 +108,7 @@ export const or: Translations = {
   'Phone numbers for help': 'ସାହାଯ୍ୟ ପାଇଁ ଫୋନ୍ ନମ୍ବର',
 
   // first steps
+  'Tap to start': 'ଆରମ୍ଭ କରିବାକୁ ଛୁଅନ୍ତୁ',
   'Hello! Let’s speak English in a story!': 'ନମସ୍କାର! ଆସନ୍ତୁ, ଗପରେ ଇଂରାଜୀ କହିବା!',
   'Which language do you speak at home?': 'ଆପଣ ଘରେ କେଉଁ ଭାଷା କୁହନ୍ତି?',
   'Which voice do you like?': 'ଆପଣଙ୍କୁ କେଉଁ ସ୍ୱର ଭଲ ଲାଗେ?',

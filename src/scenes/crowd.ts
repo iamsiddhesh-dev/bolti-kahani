@@ -1,4 +1,5 @@
 import { Vector3 } from 'three'
+import { pose } from '../cast/gestures'
 import type { Rig } from '../cast/rig'
 import { clamp, smooth } from '../math'
 import { voiceLoudness } from '../sound'
@@ -42,8 +43,11 @@ export function clapOnce(person: Rig, since: number) {
   const size = person.person.height ?? 1
   const raised = smooth(0, 0.35, since) * (1 - smooth(1.5, 2, since))
   const apart = 0.2 * (1 - smooth(0.35, 0.55, since))
-  for (const { arm, side } of SIDES) {
-    person.reach(arm, new Vector3(side * (0.03 + apart), 1.22 * size, 0.3), new Vector3(side * 1.1, 0.7, 0), raised)
+  const isBoy = person.person.kind === 'boy' // his arms are short
+  for (const { side } of SIDES) {
+    pose(person, side, {
+      at: [0.035 * size + apart * size, 1.2 * size, isBoy ? 0.19 : 0.3], elbow: [1.1, 0.7 * size, 0], fingers: [0, 0.6, 0.8], palm: [-1, 0, 0], curl: 0,
+    }, raised)
   }
 }
 

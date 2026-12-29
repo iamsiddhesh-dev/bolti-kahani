@@ -1,5 +1,6 @@
 import { Vector3 } from 'three'
 import type { Company } from '../../cast/company'
+import { beg, openHands, pose } from '../../cast/gestures'
 import { clamp, lerp, smooth } from '../../math'
 import { voice } from '../../speech/voice'
 import { useGame } from '../../store'
@@ -59,23 +60,19 @@ export function makeBoy({ boy, face, dust }: Company) {
     hopes += ((isHoping ? 1 : 0) - hopes) * (1 - Math.exp(-dt * 6))
     boy.turnHead(Math.sin(now * 2.3) * 0.1 * talks, -0.3 + 0.12 * puffed)
     if (talks > 0.05) face.openMouth(talks * (0.12 + voice.level * 0.75))
+    openHands(boy, talks, voice.level * 0.07 + Math.sin(now * 3) * 0.02, Math.sin(now * 2.1) * 0.02)
     for (const { arm, side } of SIDES) {
-      const swing = Math.sin(now * 3 + side) * (0.03 + voice.level * 0.06)
-      const open = new Vector3(side * (0.3 + swing), (1.05 + voice.level * 0.35) * size + swing, 0.24)
-      boy.reach(arm, open, new Vector3(side * 1.2, 0.5, -0.1), talks)
       const knee = new Vector3(side * 0.13, 0.62 * size, 0.24)
       boy.reach(arm, knee, new Vector3(side * 1.1, 0.8, -0.2), puffed)
-      // Hands together: please.
-      const please = new Vector3(side * 0.035, 1.12 * size, 0.24)
-      boy.reach(arm, please, new Vector3(side * 1.1, 0.5, 0), hopes * (1 - talks) * (1 - puffed))
     }
+    beg(boy, hopes * (1 - talks) * (1 - puffed))
     if (talk.partner === 'talking') boy.turnHead(Math.sin(now * 3) * 0.05, 0)
 
     const joy = smooth(T.believe, T.believe + 0.15, t) * here
     if (joy <= 0) return
     // They believe him! A big smile, a hand on his heart, and a nod.
     face.openMouth(0.35 * joy, 0.9)
-    boy.reach('ArmR', new Vector3(0.02, 1.16 * size, 0.19), new Vector3(-1.1, 0.7, 0), joy)
+    pose(boy, -1, { at: [0.09, 0.715, 0.125], elbow: [1.1, 0.5, 0], fingers: [-0.85, 0.5, 0.1], palm: [0, 0, -1] }, joy)
     nod(boy, t - T.believe - 0.9)
   }
 }

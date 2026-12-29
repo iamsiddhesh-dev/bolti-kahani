@@ -54,8 +54,9 @@ function headShape() {
   b.blob([0, -0.05, 0.27], [0.085, 0.075, 0.09], 'dark', SKIN)
   for (const side of [-1, 1]) {
     b.blob([0.17 * side, 0.03, 0.04], [0.1, 0.035, 0.055], 'dark', SKIN) // ear
-    b.blob([0.098 * side, 0.045, 0.2], [0.034, 0.04, 0.034], 'cloud', { rough: 0, detail: 1, shade: [1, 1] })
-    b.blob([0.118 * side, 0.045, 0.222], [0.018, 0.024, 0.018], 'dark', { rough: 0, detail: 0, shade: [0.4, 0.4] })
+    // Both eyes look forward, so one sheep has two of them from the front and from half the side.
+    b.blob([0.066 * side, 0.08, 0.243], [0.044, 0.049, 0.042], 'cloud', { rough: 0, detail: 1, shade: [1, 1] })
+    b.blob([0.069 * side, 0.097, 0.272], [0.024, 0.028, 0.019], 'dark', { rough: 0, detail: 1, shade: [0.4, 0.4] })
   }
   b.blob([0, 0.14, 0.04], [0.14, 0.1, 0.13], 'whiteCloth', WOOL)
   // Red collar and a brass bell.
@@ -144,7 +145,7 @@ export function makeSheep() {
       const down = Math.max(grazing[i] * (1 - nap), nod)
       const chew = Math.sin(now * 9 + i) * 0.03 * (1 - nap)
       const lookRound = (1 - down) * (1 - walking) * Math.sin(now * 0.7 + i * 3) * 0.55
-      const head = place([0, 0.74 - down * 0.36, 0.5 + down * 0.04], [0.1 + down * 0.95 + chew, lookRound, 0])
+      const head = place([0, 0.74 - down * 0.36, 0.5 + down * 0.04], [0.1 + down * 0.86 + chew, lookRound, 0])
       heads.setMatrixAt(i, head.premultiply(body))
 
       for (let leg = 0; leg < 4; leg++) {

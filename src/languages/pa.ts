@@ -90,8 +90,13 @@ export const pa: Translations = {
   'Do you want to stop the story?': 'ਕੀ ਤੁਸੀਂ ਕਹਾਣੀ ਰੋਕਣਾ ਚਾਹੁੰਦੇ ਹੋ?',
   'Keep playing': 'ਖੇਡਦੇ ਰਹੋ',
   'Go home': 'ਹੋਮ ’ਤੇ ਜਾਓ',
+  'The kite is stuck!': 'ਪਤੰਗ ਫਸ ਗਿਆ!',
+  'There is no page here.': 'ਇੱਥੇ ਕੋਈ ਪੇਜ ਨਹੀਂ ਹੈ।',
   'Hear it again': 'ਫਿਰ ਤੋਂ ਸੁਣੋ',
   'Mic not working? Go on': 'ਮਾਈਕ ਨਹੀਂ ਚੱਲ ਰਿਹਾ? ਅੱਗੇ ਵਧੋ',
+  'There is no internet. Please try again in a little while':
+    'ਇੰਟਰਨੈੱਟ ਨਹੀਂ ਹੈ। ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ',
+  'The mic is resting for today. Please tap “Go on”': 'ਮਾਈਕ ਅੱਜ ਆਰਾਮ ਕਰ ਰਿਹਾ ਹੈ। “ਅੱਗੇ ਵਧੋ” ਦਬਾਓ',
   'You are not alone.': 'ਤੁਸੀਂ ਇਕੱਲੇ ਨਹੀਂ ਹੋ।',
   'Please tell a grown-up you trust.': 'ਜਿਸ ਵੱਡੇ ’ਤੇ ਤੁਹਾਨੂੰ ਭਰੋਸਾ ਹੈ, ਉਨ੍ਹਾਂ ਨੂੰ ਦੱਸੋ।',
   'You did nothing wrong.': 'ਤੁਹਾਡੀ ਕੋਈ ਗਲਤੀ ਨਹੀਂ ਹੈ।',
@@ -104,6 +109,7 @@ export const pa: Translations = {
   'Phone numbers for help': 'ਮਦਦ ਦੇ ਫ਼ੋਨ ਨੰਬਰ',
 
   // first steps
+  'Tap to start': 'ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਦਬਾਓ',
   'Hello! Let’s speak English in a story!': 'ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ! ਆਓ, ਕਹਾਣੀ ਵਿੱਚ ਅੰਗਰੇਜ਼ੀ ਬੋਲੀਏ!',
   'Which language do you speak at home?': 'ਤੁਸੀਂ ਘਰ ਵਿੱਚ ਕਿਹੜੀ ਭਾਸ਼ਾ ਬੋਲਦੇ ਹੋ?',
   'Which voice do you like?': 'ਤੁਹਾਨੂੰ ਕਿਹੜੀ ਆਵਾਜ਼ ਪਸੰਦ ਹੈ?',

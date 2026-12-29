@@ -1,7 +1,8 @@
 import { Vector3 } from 'three'
 import type { Company } from '../../cast/company'
+import { pose } from '../../cast/gestures'
 import type { Rig } from '../../cast/rig'
-import { clamp, lerp, smooth } from '../../math'
+import { lerp, smooth } from '../../math'
 import { heightAt, pointOnPath } from '../../world/ground'
 import { BOY_SPOT, HILL_TREE } from '../../world/places'
 import { angleTo, clipOffset, CROWD_SPOTS, handsOnHips, laneOf, lips, turnTo } from '../crowd'
@@ -88,8 +89,7 @@ function beCross(villager: Rig, i: number, t: number, now: number) {
   if (i === DADA_JI) {
     // He opens his free hand as he talks: why?
     const talking = cross * (1 - smooth(T.tea - 0.4, T.tea, t))
-    const open = new Vector3(0.36, 1.14 + Math.sin(now * 2) * 0.03, 0.34)
-    villager.reach('ArmL', open, new Vector3(0.9, 0.7, 0), talking)
+    pose(villager, 1, { at: [0.29, 1.19 + Math.sin(now * 2) * 0.03, 0.31], elbow: [0.9, 0.7, -0.1], fingers: [0.3, 0.25, 0.9], palm: [-0.15, 0.95, -0.2] }, talking)
     villager.bend(0.08 * talking)
   } else if (i % 3 !== 2) {
     handsOnHips(villager, cross)

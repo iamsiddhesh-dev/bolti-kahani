@@ -89,8 +89,12 @@ export const gu: Translations = {
   'Do you want to stop the story?': 'શું તમારે વાર્તા અટકાવવી છે?',
   'Keep playing': 'રમતા રહો',
   'Go home': 'હોમ પર જાઓ',
+  'The kite is stuck!': 'પતંગ ફસાઈ ગયો!',
+  'There is no page here.': 'અહીં કોઈ પેજ નથી.',
   'Hear it again': 'ફરીથી સાંભળો',
   'Mic not working? Go on': 'માઇક ચાલતું નથી? આગળ વધો',
+  'There is no internet. Please try again in a little while': 'ઇન્ટરનેટ નથી. થોડી વાર પછી ફરી પ્રયત્ન કરો',
+  'The mic is resting for today. Please tap “Go on”': 'માઇક આજે આરામ કરે છે. “આગળ વધો” દબાવો',
   'You are not alone.': 'તમે એકલા નથી.',
   'Please tell a grown-up you trust.': 'જે મોટા પર તમને ભરોસો છે, તેમને કહો.',
   'You did nothing wrong.': 'તમારો કોઈ વાંક નથી.',
@@ -103,6 +107,7 @@ export const gu: Translations = {
   'Phone numbers for help': 'મદદના ફોન નંબર',
 
   // first steps
+  'Tap to start': 'શરૂ કરવા દબાવો',
   'Hello! Let’s speak English in a story!': 'નમસ્તે! ચાલો, વાર્તામાં અંગ્રેજી બોલીએ!',
   'Which language do you speak at home?': 'તમે ઘરે કઈ ભાષા બોલો છો?',
   'Which voice do you like?': 'તમને કયો અવાજ ગમે છે?',

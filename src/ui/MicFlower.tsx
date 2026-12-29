@@ -9,8 +9,9 @@ const RING = Array.from({ length: 16 }, (_, i) => i)
 const COLORS = ['var(--outer)', 'var(--middle)', 'var(--inner)']
 const VOICE_EVERY_MS = 90
 
-/** 'blocked' looks like 'missed'. Only its words are different. */
-export const looksLike = (mic: Mic) => (mic === 'blocked' ? 'missed' : mic)
+/** All of these look like 'missed'. Only their words are different. */
+const NOT_HEARD: readonly Mic[] = ['missed', 'blocked', 'offline', 'resting']
+export const looksLike = (mic: Mic) => (NOT_HEARD.includes(mic) ? 'missed' : mic)
 
 /**
  * The flower that shows the mic. It has the same size and the same place everywhere, and only its colours and the ring
