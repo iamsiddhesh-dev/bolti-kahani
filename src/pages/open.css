@@ -21,8 +21,46 @@
   will-change: transform;
   animation: sway 6s ease-in-out infinite;
 }
-.enter .mic {
-  position: relative;
+/* The same places as on the kites of Home. */
+.enter > :not(.paper-kite) {
+  position: absolute;
+}
+.enter-flower {
+  top: 14%;
+  font-size: calc(var(--kite) * 0.24);
+  line-height: 0;
+}
+.enter-words {
+  top: 50%;
+  translate: 0 -50%;
+  width: max-content;
+  padding: 8px 14px 4px;
+  border-radius: 12px;
+  background: var(--geru);
+  color: var(--lime);
+  font-size: calc(var(--kite) * 0.074);
+  line-height: 1.15;
+  text-align: center;
+  text-wrap: balance;
+}
+.enter-words b {
+  display: block;
+}
+.enter-words b + b {
+  font-size: 0.84em;
+  color: #ffc53d;
+}
+.enter-go {
+  top: 66%;
+  width: 20%;
+  height: 20%;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: var(--leaf);
+  font-size: calc(var(--kite) * 0.12);
+  box-shadow: 0 5px 0 var(--leaf-dark), inset 0 0 0 4px rgba(255, 255, 255, 0.4);
 }
 /* The time is KITE_LIFTS_MS in open.ts. */
 .open.is-flying .enter {
@@ -38,9 +76,6 @@
   }
   .open .logo {
     font-size: 64px;
-  }
-  .open .mic {
-    scale: 1.3;
   }
 }
 @container game (orientation: landscape) and (max-height: 480px) {

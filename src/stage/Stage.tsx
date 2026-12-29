@@ -11,7 +11,6 @@ import { isPaper, type PageName } from '../pages/names'
 import { useGame } from '../store'
 import { watchFirstFrames } from '../ui/curtain'
 import { buildWorld } from '../world/world'
-import { makeDawn } from './dawn'
 import { findOnScreen } from './onScreen'
 import { BEST_SHARPNESS, makeQualityWatcher } from './quality'
 import { aimCamera, type Shot } from './shot'
@@ -21,10 +20,9 @@ const toSun = new Vector3(...light.sun.direction).normalize()
 const sunPosition = MIDDLE.clone().addScaledVector(toSun, 90)
 
 function World() {
-  const { gl, scene } = useThree()
+  const { gl } = useThree()
   const world = useMemo(buildWorld, [])
   const watchQuality = useMemo(() => makeQualityWatcher(gl, world.grass), [gl, world])
-  const riseSun = useMemo(() => makeDawn(gl, scene, world.dome), [gl, scene, world])
   const sun = useRef<DirectionalLight>(null!)
 
   useEffect(() => {
@@ -39,7 +37,6 @@ function World() {
     const isHome = useGame.getState().screen === 'home'
     world.liftBirds(isHome)
     world.update(clock.elapsedTime, camera)
-    riseSun(Math.min(dt, 0.1))
     if (isHome) findOnScreen(camera, size)
     if (!isBehindPaper(useGame.getState())) watchQuality(dt, size) // a slow background is not a slow phone
   })

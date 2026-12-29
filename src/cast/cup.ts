@@ -36,7 +36,7 @@ export function makeCups(count: number) {
   /** `lift` 1 is a sip. `held` 0 puts the cup away and lets the arm go. */
   function hold(villager: Rig, i: number, lift: number, held = 1) {
     const height = villager.person.height ?? 1
-    wrist.set(0.21 - lift * 0.05, (1.19 + lift * 0.37) * height, 0.24 + lift * 0.03)
+    wrist.set(0.21 - lift * 0.05, (1.19 + lift * 0.44) * height, 0.24 + lift * 0.075)
     // A sip tips the top of the cup towards the mouth.
     const tip = lift * 0.75
     up.set(0, Math.cos(tip), -Math.sin(tip))

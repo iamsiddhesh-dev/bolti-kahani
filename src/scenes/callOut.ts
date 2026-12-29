@@ -1,12 +1,9 @@
-import { Vector3 } from 'three'
 import type { Company } from '../cast/company'
+import { callFar } from '../cast/gestures'
 import { smooth } from '../math'
 import { voice } from '../speech/voice'
 
-export const SIDES = [
-  { arm: 'ArmL', side: 1 },
-  { arm: 'ArmR', side: -1 },
-] as const
+export { SIDES } from '../cast/gestures'
 
 type Boy = Pick<Company, 'boy' | 'face'>
 type Times = { speak: number; heard: number; done: number }
@@ -22,7 +19,5 @@ export function callOut({ boy, face }: Boy, t: number, now: number, { speak, hea
   root.scale.set(1 - pulse * 0.5, 1 + breath * 0.03 + shout * 0.03 + pulse, 1 - pulse * 0.5)
   boy.turnHead(0, -0.1 * breath - 0.2 * shout)
   face.openMouth(t < heard ? 0.25 + voice.level * 0.4 : 0.75 + Math.sin(now * 18) * 0.15)
-  for (const { arm, side } of SIDES) {
-    boy.reach(arm, new Vector3(side * 0.15, 0.85, 0.2), new Vector3(side * 1.3, 0.5, 0), lift)
-  }
+  callFar(boy, lift)
 }

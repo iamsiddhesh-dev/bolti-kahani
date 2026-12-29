@@ -92,8 +92,14 @@ export const te: Translations = {
   'Do you want to stop the story?': 'మీరు కథను ఆపాలనుకుంటున్నారా?',
   'Keep playing': 'ఆడుతూ ఉండండి',
   'Go home': 'హోమ్‌కు వెళ్ళండి',
+  'The kite is stuck!': 'గాలిపటం చిక్కుకుంది!',
+  'There is no page here.': 'ఇక్కడ ఏ పేజీ లేదు.',
   'Hear it again': 'మళ్ళీ వినండి',
   'Mic not working? Go on': 'మైక్ పని చేయడం లేదా? ముందుకు వెళ్ళండి',
+  'There is no internet. Please try again in a little while':
+    'ఇంటర్నెట్ లేదు. కాసేపటి తర్వాత మళ్ళీ ప్రయత్నించండి',
+  'The mic is resting for today. Please tap “Go on”':
+    'మైక్ ఈరోజు విశ్రాంతి తీసుకుంటోంది. “ముందుకు వెళ్ళండి” తాకండి',
   'You are not alone.': 'మీరు ఒంటరి కాదు.',
   'Please tell a grown-up you trust.': 'మీరు నమ్మే ఒక పెద్దవారికి చెప్పండి.',
   'You did nothing wrong.': 'మీ తప్పు ఏమీ లేదు.',
@@ -106,6 +112,7 @@ export const te: Translations = {
   'Phone numbers for help': 'సహాయం కోసం ఫోన్ నంబర్లు',
 
   // first steps
+  'Tap to start': 'మొదలుపెట్టడానికి తాకండి',
   'Hello! Let’s speak English in a story!': 'నమస్కారం! రండి, కథలో ఇంగ్లీష్ మాట్లాడదాం!',
   'Which language do you speak at home?': 'మీరు ఇంట్లో ఏ భాష మాట్లాడతారు?',
   'Which voice do you like?': 'మీకు ఏ గొంతు నచ్చింది?',

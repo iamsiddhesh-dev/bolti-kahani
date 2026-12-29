@@ -6,7 +6,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import { withAir } from '../world/material'
-import { addGrip } from './grip'
+import { addGrip, ROUND_CUP, ROUND_THIN } from './grip'
 import { PLAIN, SLOTS, type Kind, type Person } from './people'
 
 type Clip =
@@ -51,6 +51,8 @@ export class Rig {
   inGrip = new Vector3()
   /** The same for the right hand. */
   inRightGrip = new Vector3()
+  /** Some of the men have a walking stick. Their right hand never lets it go. */
+  private hasStick = false
   private mixer: AnimationMixer
   private actions = new Map<string, AnimationAction>()
   private playing = ''
@@ -95,8 +97,11 @@ export class Rig {
     this.mesh.geometry = geometry
     this.mesh.material = this.person.kind === 'wolf' ? fur : skin
     if (this.person.kind !== 'wolf') {
-      this.inGrip = addGrip(this.mesh, 'L')
-      this.inRightGrip = addGrip(this.mesh, 'R')
+      const round = this.person.kind === 'boy' ? ROUND_THIN : ROUND_CUP
+      this.inGrip = addGrip(this.mesh, 'L', round).held
+      const right = addGrip(this.mesh, 'R', round)
+      this.inRightGrip = right.held
+      this.hasStick = right.hasStick
     }
     this.mesh.frustumCulled = false
     this.mesh.receiveShadow = true
@@ -108,6 +113,8 @@ export class Rig {
     if (!next) throw new Error(`no clip called ${name}`)
     next.timeScale = speed
     if (this.playing === name) return
+    // The mixer keeps the bones as they are now, and gives them back later. A posed hand would stay bent for good.
+    this.unpose()
     const previous = this.actions.get(this.playing)
     next.reset().play()
     next.time = offset * next.getClip().duration
@@ -119,16 +126,21 @@ export class Rig {
   update(dt: number) {
     this.turnSmoothly(dt)
     this.grip(0)
-    this.gripRight(0)
-    for (const { bone, position, turn } of this.clipPose) {
-      bone.position.copy(position)
-      bone.quaternion.copy(turn)
-    }
+    this.gripRight(this.hasStick ? 1 : 0)
+    this.unpose()
     // The mixer leaves out bones that a clip holds still, so they must keep their last pose or they jump.
     this.mixer.update(dt)
     for (const { bone, position, turn } of this.clipPose) {
       position.copy(bone.position)
       turn.copy(bone.quaternion)
+    }
+  }
+
+  /** Back to what the clips made of the bones. */
+  private unpose() {
+    for (const { bone, position, turn } of this.clipPose) {
+      bone.position.copy(position)
+      bone.quaternion.copy(turn)
     }
   }
 
@@ -149,6 +161,12 @@ export class Rig {
   }
   gripRight(amount: number) {
     if (this.mesh.morphTargetInfluences) this.mesh.morphTargetInfluences[1] = amount
+  }
+  /** Moves one hand towards how far closed it should be. `side` 1 is the left hand. */
+  curl(side: 1 | -1, goal: number, amount: number) {
+    const closed = this.mesh.morphTargetInfluences
+    const hand = side > 0 ? 0 : 1
+    if (closed && !(side < 0 && this.hasStick)) closed[hand] = MathUtils.lerp(closed[hand], goal, amount)
   }
 
   turnHead(sideways: number, down = 0) {

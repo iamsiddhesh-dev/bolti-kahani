@@ -15,6 +15,7 @@ type SarvamEvent = {
   utterance_idx?: number
   text?: string
   message?: string
+  code?: string
   is_fatal?: boolean
 }
 
@@ -44,6 +45,9 @@ async function openMicSoon() {
 /** We may not use the mic, or there is none. False if something else went wrong, like the network. */
 export const isMicOff = (problem: unknown) =>
   problem instanceof DOMException && ['NotAllowedError', 'NotFoundError'].includes(problem.name)
+
+/** Our server says that today's speaking time is used up. */
+export const isDayOver = (problem: unknown) => problem instanceof Error && problem.cause === 'daily_limit'
 
 function closeMic(stream: MediaStream) {
   if (!stream.active) return
@@ -149,7 +153,7 @@ export function listen(handlers: Handlers, { startMs, quietMs, longestMs }: Pati
               resolve()
               break
             case 'error':
-              if (message.is_fatal !== false) reject(new Error(message.message))
+              if (message.is_fatal !== false) reject(new Error(message.message, { cause: message.code }))
               break
           }
         }

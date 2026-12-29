@@ -1,6 +1,7 @@
 import { Group, Vector3 } from 'three'
 import type { Company } from '../../cast/company'
 import type { Rig } from '../../cast/rig'
+import { shadeEyes } from '../../cast/gestures'
 import { Sign } from '../../cast/sign'
 import { clamp, easeOut, lerp, smooth } from '../../math'
 import { heightAt, pointOnPath } from '../../world/ground'
@@ -104,12 +105,10 @@ function catchBreath({ villager, i, t, now }: Moment) {
   const start = T.arrive + 1.8 + i * 0.13
   const still = smooth(start, start + 0.5, t)
   if (still <= 0) return
-  const height = villager.person.height ?? 1
   villager.root.scale.y = 1 + Math.sin(now * 7 + i) * still * 0.008
   villager.turnHead(Math.sin(now * (0.9 + (i % 3) * 0.2) + i * 2) * 0.5 * still, 0.04)
   if (i % 3 === 0) {
-    const aboveEyes = new Vector3(0.09, 1.76, 0.2).multiplyScalar(height)
-    villager.reach('ArmL', aboveEyes, new Vector3(0.9, 1.4, 0.3), still)
+    shadeEyes(villager, still)
   }
   if (i % 4 === 1) handsOnHips(villager, still)
 }

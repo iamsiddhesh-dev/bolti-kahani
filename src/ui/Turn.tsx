@@ -13,6 +13,8 @@ const LABELS: Record<Mic, English> = {
   hearing: 'I can hear you',
   missed: 'I didn’t hear you. Please try again',
   blocked: 'The mic is off',
+  offline: 'There is no internet. Please try again in a little while',
+  resting: 'The mic is resting for today. Please tap “Go on”',
   together: 'Please say it with me',
   done: 'Well said!',
 }
@@ -31,7 +33,7 @@ type Props = {
  * its place. A tap on it tries again after a miss.
  */
 export function Turn({ mic, speak = LABELS.speak, onHear, children }: Props) {
-  const isMissed = mic === 'missed' || mic === 'blocked'
+  const isMissed = looksLike(mic) === 'missed'
   const isDone = mic === 'done'
   return (
     <Panel className="sheet">

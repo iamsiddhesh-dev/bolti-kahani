@@ -87,8 +87,13 @@ export const hi = {
   'Do you want to stop the story?': 'क्या आप कहानी रोकना चाहते हैं?',
   'Keep playing': 'खेलते रहिए',
   'Go home': 'होम पर जाइए',
+  'The kite is stuck!': 'पतंग अटक गई!',
+  'There is no page here.': 'यहाँ कोई पेज नहीं है।',
   'Hear it again': 'फिर से सुनिए',
   'Mic not working? Go on': 'माइक नहीं चल रहा? आगे बढ़िए',
+  'There is no internet. Please try again in a little while':
+    'इंटरनेट नहीं है। थोड़ी देर में फिर से कोशिश कीजिए',
+  'The mic is resting for today. Please tap “Go on”': 'माइक आज आराम कर रहा है। “आगे बढ़िए” दबाइए',
   'You are not alone.': 'आप अकेले नहीं हैं।',
   'Please tell a grown-up you trust.': 'जिस बड़े पर आपको भरोसा है, उन्हें बताइए।',
   'You did nothing wrong.': 'आपकी कोई गलती नहीं है।',
@@ -101,6 +106,7 @@ export const hi = {
   'Phone numbers for help': 'मदद के फ़ोन नंबर',
 
   // first steps
+  'Tap to start': 'शुरू करने के लिए दबाइए',
   'Hello! Let’s speak English in a story!': 'नमस्ते! चलिए, कहानी में अंग्रेज़ी बोलते हैं!',
   'Which language do you speak at home?': 'आपके घर में कौन सी भाषा बोलते हैं?',
   'Which voice do you like?': 'आपको कौन सी आवाज़ पसंद है?',

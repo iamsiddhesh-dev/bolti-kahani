@@ -1,5 +1,6 @@
 import { Vector3 } from 'three'
 import type { Company } from '../../cast/company'
+import { holdBelly, openHands } from '../../cast/gestures'
 import { clamp, smooth } from '../../math'
 import { voice } from '../../speech/voice'
 import { BOY_SPOT } from '../../world/places'
@@ -30,10 +31,7 @@ export function moveBoy({ boy, face }: Company, t: number, now: number, dt: numb
     const shake = Math.abs(Math.sin(now * 6)) * laughing
     root.position.y += shake * 0.02
     boy.turnHead(0, -0.2 * laughing + shake * 0.05)
-    for (const { arm, side } of SIDES) {
-      const belly = new Vector3(side * 0.08 * size, 1.1 * size, 0.17 * size)
-      boy.reach(arm, belly, new Vector3(side * 1.1, 0.7, -0.2), laughing)
-    }
+    holdBelly(boy, laughing)
   }
 
   /** Hands behind his back and eyes down. A voice starts: he looks up. The line is heard: a shy smile. */
@@ -56,10 +54,9 @@ export function moveBoy({ boy, face }: Company, t: number, now: number, dt: numb
     for (const { arm, side } of SIDES) {
       const behind = new Vector3(side * 0.05, 0.98 * size, -0.2)
       boy.reach(arm, behind, new Vector3(side * 1.2, 1.1 * size, -0.5), shy * (1 - oops))
-      // Both hands turn out: sorry!
-      const out = new Vector3(side * 0.33, 1.12 * size, 0.2)
-      boy.reach(arm, out, new Vector3(side * 0.5, 0.6 * size, -0.3), shy * oops)
     }
+    // Both hands turn out: sorry!
+    openHands(boy, shy * oops)
     // A foot draws in the dust.
     const draw = shy * (1 - lookUp)
     const toe = new Vector3(-0.12 * size + Math.sin(now * 2.4) * 0.05, 0.08, 0.13 + Math.cos(now * 2.4) * 0.04)

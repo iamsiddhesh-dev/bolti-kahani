@@ -1,0 +1,15 @@
+{
+  "name": "Talking Tales",
+  "short_name": "Talking Tales",
+  "description": "Hear the story in your mother tongue. Speak English to move it.",
+  "lang": "en",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#7fb0c6",
+  "theme_color": "#7fb0c6",
+  "icons": [
+    { "src": "/marigold.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

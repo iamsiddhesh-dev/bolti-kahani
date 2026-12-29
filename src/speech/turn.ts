@@ -1,7 +1,7 @@
 import { rememberSaid } from '../progress'
 import { useGame } from '../store'
 import { hush } from '../voices'
-import { isMicOff, listen } from './listen'
+import { isDayOver, isMicOff, listen } from './listen'
 import { FOR_A_LINE, FOR_OWN_WORDS, type Patience } from './patience'
 import { setLoudness } from './voice'
 import { isSaid, lightUp, wordsIn } from './words'
@@ -10,6 +10,22 @@ import { isSaid, lightUp, wordsIn } from './words'
 const GET_READY_MS = 700
 
 let turn: ReturnType<typeof listen> | undefined
+
+type Failure = 'missed' | 'blocked' | 'offline' | 'resting'
+/** An answer that takes longer is as bad as none. */
+const ANSWER_MS = 2_000
+
+/** The child should read the real reason. */
+async function whatFailed(problem: unknown): Promise<Failure> {
+  if (isMicOff(problem)) return 'blocked'
+  if (isDayOver(problem)) return 'resting'
+  try {
+    await fetch('/', { method: 'HEAD', cache: 'no-store', signal: AbortSignal.timeout(ANSWER_MS) })
+    return 'missed'
+  } catch {
+    return 'offline'
+  }
+}
 
 /** Opens the mic and keeps the flower true. Settles when the mic is shut: did it work, or was it stopped? */
 async function openMic(onHeard: (text: string, isFinal: boolean) => void, patience: Patience) {
@@ -30,12 +46,12 @@ async function openMic(onHeard: (text: string, isFinal: boolean) => void, patien
   )
   turn = thisTurn
 
-  let failed: 'missed' | 'blocked' | undefined
+  let failed: Failure | undefined
   try {
     await thisTurn.done
   } catch (problem) {
     console.warn('speech stopped:', problem)
-    failed = isMicOff(problem) ? 'blocked' : 'missed'
+    failed = await whatFailed(problem)
   }
   if (turn !== thisTurn) return 'stopped'
   endTurn()

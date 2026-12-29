@@ -1,9 +1,10 @@
 import { Vector3 } from 'three'
 import type { Company } from '../../cast/company'
+import { callFar, lookFar, openHands, pose } from '../../cast/gestures'
 import { smooth } from '../../math'
 import { heightAt, onGround, pointOnPath } from '../../world/ground'
 import { BOY_SPOT } from '../../world/places'
-import { callOut, SIDES } from '../callOut'
+import { callOut } from '../callOut'
 import { angleTo } from '../crowd'
 import { inStep } from '../inStep'
 import { SEAT_Z, sitBored } from '../sitting'
@@ -25,7 +26,6 @@ const inHello = inStep(T.you, 6)
 /** He walks up, says hello to the child, calls his sheep, and then he has nothing to do. */
 export function moveBoy({ boy, face }: Company, t: number, now: number, dt: number) {
   const { root } = boy
-  const size = boy.person.height!
   const sitting = t >= T.alone ? 1 : 0
   root.scale.setScalar(1)
   face.openMouth(0)
@@ -60,12 +60,9 @@ export function moveBoy({ boy, face }: Company, t: number, now: number, dt: numb
     const you = during(told, 1.2, 2.5)
     const speak = during(told, 2.4, 4.3)
     const moves = during(told, 4.2, 6.2)
-    boy.reach('ArmR', new Vector3(-0.1, 1.3 * size, 0.6), new Vector3(-0.9, 0.4, 0.1), you)
-    for (const { arm, side } of SIDES) {
-      boy.reach(arm, new Vector3(side * 0.13, 0.85, 0.2), new Vector3(side * 1.3, 0.5, 0), speak)
-      const wide = new Vector3(side * 0.5, 1.45 * size + Math.sin(now * 2.5) * 0.03, 0.15)
-      boy.reach(arm, wide, new Vector3(side, 0.2, -0.3), moves)
-    }
+    pose(boy, -1, { at: [0.07, 0.78, 0.25], elbow: [0.9, 0.35, 0.1], fingers: [-0.1, 0.15, 1], palm: [-0.2, 0.97, -0.15] }, you)
+    callFar(boy, speak)
+    openHands(boy, moves, 0.1 + Math.sin(now * 2.5) * 0.02, 0.05)
     if (speak > 0.3) face.openMouth(0.4 + Math.abs(Math.sin(now * 9)) * 0.4)
   }
 
@@ -80,7 +77,7 @@ export function moveBoy({ boy, face }: Company, t: number, now: number, dt: numb
 
     // A hand over his eyes: where did they go? Then he looks back at the child.
     const looking = during(t, T.far + 0.2, T.far + 2) + during(t, T.far + 3, T.line - 0.2)
-    boy.reach('ArmR', new Vector3(-0.09, 1.76 * size, 0.24), new Vector3(-0.9, 1.4, 0.3), looking)
+    lookFar(boy, looking)
     boy.turnHead(looking * Math.sin(now * 1.6) * 0.45, 0)
     boy.turnHead(during(t, T.far + 1.9, T.far + 3.1) * -0.9)
     if (facesUs) boy.turnHead(Math.sin(now * 1.1) * 0.25 * (1 - smooth(T.speak, T.speak + 0.3, t)), 0)
@@ -91,8 +88,8 @@ export function moveBoy({ boy, face }: Company, t: number, now: number, dt: numb
     face.openMouth(0.5 - pats * 0.2, 0.9)
     boy.bend(0.35 * pats)
     boy.turnHead(0, 0.15 * pats)
-    const head = new Vector3(-0.02, 0.58 + Math.sin(now * 4) * 0.03, 0.42)
-    boy.reach('ArmR', head, new Vector3(-0.8, 0.7, -0.1), pats)
+    const head: [number, number, number] = [0.02, 0.58 + Math.sin(now * 4) * 0.03, 0.42]
+    pose(boy, -1, { at: head, elbow: [0.8, 0.7, -0.1], fingers: [-0.1, -0.1, 1], palm: [0, -1, -0.1], curl: 0.2 }, pats)
   }
 
   function beBored() {
@@ -106,7 +103,8 @@ export function moveBoy({ boy, face }: Company, t: number, now: number, dt: numb
     // He stretches one arm, and the other hand goes to his mouth.
     root.scale.y = 1 + yawn * 0.03
     boy.turnHead(0.1 * yawn, -0.42 * yawn)
-    boy.reach('ArmL', new Vector3(0.42, 1.95 * size, 0), new Vector3(1, 1, -0.2), yawn)
+    boy.reach('ArmL', new Vector3(0.42, 1.95 * boy.person.height!, 0), new Vector3(1, 1, -0.2), yawn)
+    pose(boy, -1, { at: [0.09, 0.915, 0.215], elbow: [0.8, 0.2, 0.4], fingers: [-0.62, 0.75, 0.1], palm: [0, -0.1, -1], curl: 0.25 }, yawn)
     face.openMouth(yawn * 0.95)
     if (yawn > 0.45) face.shutEyes(true)
   }

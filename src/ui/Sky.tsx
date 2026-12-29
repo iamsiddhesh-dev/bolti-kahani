@@ -11,7 +11,7 @@ const FAR_AWAY = [PINK_KITE, TEAL_KITE, YELLOW_KITE]
  */
 export function Sky({ page }: { page: PageName }) {
   return (
-    <div className={`sky ${page === 'open' ? 'is-evening' : page === 'practice' ? 'is-low' : ''}`} aria-hidden>
+    <div className={`sky ${page === 'practice' ? 'is-low' : ''}`} aria-hidden>
       <div className="glow" />
       <div className="far">
         {FAR_AWAY.map((colors) => (
