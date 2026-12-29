@@ -8,9 +8,9 @@
 
 A 3D story game that gets children in India speaking English. The storyteller talks in the language the family speaks at home, the child is the hero, and the story only moves when they speak.
 
-### [Play it now](https://talking-tales.onrender.com)
+### [Play it now](https://talking-tales.onrender.com) · [Watch the demo](https://youtu.be/Wv-CXaKzbZA)
 
-Free, in the browser, on iPhone, Android and laptops. No login and nothing to install. Turn the sound on and allow the mic.
+Free, in the browser, on iPhone, Android and laptops. No login and nothing to install. Turn the sound on and allow the mic. The demo is 3 minutes, with subtitles.
 
 <p align="center">
   <img src="docs/kite.webp" width="32%" alt="The child picks Hindi from ten kites, pulls the story kite, and flies into the village.">
