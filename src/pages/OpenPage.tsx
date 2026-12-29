@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { LANGUAGES } from '../languages'
 import { useLanguage } from '../progress'
 import { useFitOnKite } from '../ui/air/KiteName'
 import { FlowerIcon } from '../ui/Flower'
@@ -16,6 +17,11 @@ export function OpenPage() {
   const [flying, setFlying] = useState(false)
   const language = useLanguage() // nobody has picked one yet, so this is our guess, and the English stands below it
   const words = useFitOnKite(language)
+  // The letters of the next page. Without them the browser looks for others in nine scripts, just when the kites fly in.
+  useEffect(() => {
+    const names = LANGUAGES.map(({ letter, name }) => letter + name).join('')
+    void document.fonts.load("800 1em 'Kite Names'", names).catch(() => {}) // they come later then
+  }, [])
   function open(kite: Element) {
     if (flying) return
     burst(middleOf(kite), 18, 1.5)
@@ -26,7 +32,7 @@ export function OpenPage() {
     <section className={`open ${flying ? 'is-flying' : ''}`}>
       <Logo />
       <button className="enter" onClick={(tap) => open(tap.currentTarget)}>
-        <Kite colors={MARIGOLD_KITE} pattern="sun" />
+        <Kite colors={MARIGOLD_KITE} />
         <span className="enter-flower"><FlowerIcon /></span>
         <span ref={words} className="enter-words">
           <T en="Tap to start" />

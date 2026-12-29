@@ -1,9 +1,20 @@
 .is-howto .garland {
   width: max-content;
 }
+/* Long words on a small phone: the picture gets smaller, so the button under it is always seen. */
+.is-howto .page-body > .paper {
+  flex: 0 1 auto;
+  min-height: 290px;
+  display: flex;
+  flex-direction: column;
+}
+.is-howto .paper > :not(.howto-show) {
+  flex: none;
+}
 /* The picture fills the sheet down to its edge: the sun over two hills. */
 .howto-show {
   position: relative;
+  min-height: 130px;
   height: min(38cqh, 300px);
   margin: 0 -18px -14px;
   border-radius: 0 0 5px 5px;
@@ -21,6 +32,10 @@
   color: #fff;
   font-size: var(--small);
   white-space: nowrap;
+}
+/* Odia letters reach lower */
+.howto-tag:has([lang='or']) {
+  padding-bottom: 5px;
 }
 /* listen: the voice reaches his ear */
 .howto-story {

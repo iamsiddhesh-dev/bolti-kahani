@@ -13,7 +13,7 @@ export const stageOffer = (company: Company, kind: AxeKind, T: Times) =>
   stageAtPond(company, ({ woodcutter: man, fairy, axes, water, drops, shadows }, t, now, dt) => {
     man.stand(MAN_AT.x, MAN_AT.z, TO_FAIRY, now, dt)
     shadows.add(MAN_AT.x, MAN_AT.z, 0.36)
-    const no = smooth(T.heard, T.heard + 0.2, t) * (1 - smooth(T.glad, T.glad + 0.4, t))
+    const no = smooth(T.heard, T.heard + 0.35, t) * (1 - smooth(T.glad, T.glad + 0.4, t))
     man.rig.turnHead(shakeHead(t - T.heard - 0.1), 0)
     man.refuse(no, now)
     man.face.openMouth(t < T.heard ? voice.level * 0.4 : 0.3 * no)

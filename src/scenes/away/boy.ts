@@ -1,8 +1,8 @@
-import { Vector3 } from 'three'
 import type { Company } from '../../cast/company'
+import { fistsOnHips } from '../../cast/gestures'
 import { smooth } from '../../math'
 import { BOY_SPOT } from '../../world/places'
-import { callOut, SIDES } from '../callOut'
+import { callOut } from '../callOut'
 import { angleTo, clapOnce, turnTo } from '../crowd'
 import { BESIDE_BOY, END_BOY, STONE, TO_WOLF } from './spots'
 import { T } from './timeline'
@@ -44,12 +44,8 @@ export function moveBoy({ boy, face }: Company, t: number, now: number, dt: numb
 
   /** Fists on his hips, chin up. */
   function beBrave() {
-    const size = boy.person.height!
     const ready = 1 - smooth(T.speak, T.speak + 0.4, t)
-    for (const { arm, side } of SIDES) {
-      const hip = new Vector3(side * 0.2 * size, 1 * size, 0.05)
-      boy.reach(arm, hip, new Vector3(side * 1.3, 1.1 * size, -0.4), ready)
-    }
+    fistsOnHips(boy, ready)
     boy.turnHead(0, -0.08 * ready)
   }
 }

@@ -33,7 +33,7 @@ export function showStory(picked: StoryId) {
   openPage('home')
 }
 
-// These times are in the css too: `lift` in open.css and `picked` in language.css.
+// These times are in the css too: `lift` in open.css and `lift-off` in language.css.
 const KITE_LIFTS_MS = 750
 const KITE_PICKED_MS = 900
 
@@ -44,7 +44,7 @@ export async function openGame() {
   openPage('language')
 }
 
-/** The picked kite grows and the others fly off. The hello goes on over the next page. */
+/** The others fly off, and the picked kite grows and follows them. The hello goes on over the next page. */
 export async function pickLanguage(language: Language) {
   hush()
   const mine = visit

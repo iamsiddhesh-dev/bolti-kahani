@@ -52,7 +52,7 @@ export function moveBoy({ boy, face, dust }: Company, t: number, now: number, dt
 
   /** One hand over his eyes, looking down the path. Then his shoulders drop. */
   function waitForNobody() {
-    const look = smooth(T.quiet, T.quiet + 0.1, t) * (1 - smooth(T.quiet + 3, T.quiet + 3.6, t))
+    const look = 1 - smooth(T.quiet + 3, T.quiet + 3.6, t)
     const sad = smooth(T.quiet + 3.2, T.quiet + 3.8, t) * (1 - smooth(T.go - 0.1, T.go, t))
     boy.turnHead(Math.sin(now * 1.2) * 0.4 * look, 0.35 * sad)
     lookFar(boy, look)

@@ -187,7 +187,7 @@ section :is(button, .page-body) {
   width: 0;
   height: 0;
   display: grid;
-  place-items: center;
+  place-content: center; /* the middle of the picture is the spot, so it turns and grows around itself */
   pointer-events: none;
 }
 .flying svg {
@@ -358,13 +358,24 @@ button:active > .round,
   height: 28px;
   font-size: 22px;
 }
-.garland .is-open {
+.garland span {
+  grid-area: 1 / 1;
+}
+.garland span:not([hidden]) {
+  display: grid;
+}
+.garland :is(.is-open, .is-next) {
   font-size: 28px;
+}
+/* A flower on its way to its bud is in front of the others. */
+.garland .is-next {
+  z-index: 1;
+}
+.garland .flower {
   animation: bloom 0.7s var(--spring);
 }
-.garland .is-next {
-  font-size: 28px;
-  animation: bob 2.4s ease-in-out infinite;
+.garland .is-next .bud {
+  animation: wake 0.6s var(--soft-in), bob 2.4s ease-in-out infinite;
 }
 
 /* the mic */
@@ -404,6 +415,10 @@ button:active > .round,
 .mic.is-done .mic-tick {
   scale: 1;
   opacity: 1;
+}
+/* Its flower leaves for the garland first, and then the tick is seen. */
+.mic.is-done :is(.mic-core, .mic-tick) {
+  transition-delay: 0.3s;
 }
 .mic:is(.is-speak, .is-hearing, .is-together, .is-done) {
   --outer: #f07f13;
@@ -567,6 +582,11 @@ button:active > .round,
 @keyframes bloom {
   from {
     scale: 0.3;
+  }
+}
+@keyframes wake {
+  from {
+    scale: 0.79;
   }
 }
 @keyframes sway {

@@ -1,4 +1,4 @@
-import { Float32BufferAttribute, Matrix4, Vector3, type SkinnedMesh } from 'three'
+import { Bone, Float32BufferAttribute, Matrix4, Quaternion, Vector3, type SkinnedMesh } from 'three'
 import { smooth } from '../math'
 import { SLOTS } from './people'
 
@@ -79,6 +79,49 @@ export function addGrip(mesh: SkinnedMesh, side: 'L' | 'R', round = ROUND_CUP) {
   }
   return { held, hasStick: stick.length > 0 }
 }
+
+/**
+ * Gives the walking stick a bone of its own, so it can stand on the ground while the hand moves.
+ * The bone is in metres. It starts where the hand holds the stick, and y goes up along the stick.
+ */
+export function loosenStick(mesh: SkinnedMesh, held: Vector3, size: number) {
+  const { geometry, skeleton } = mesh
+  const wrist = skeleton.bones.findIndex((bone) => bone.name === 'WristR')
+  const toWrist = skeleton.boneInverses[wrist].clone().multiply(mesh.bindMatrix)
+  const positions = geometry.getAttribute('position')
+  const slots = geometry.getAttribute('_slot')
+  const stick: number[] = []
+  const low = new Vector3(-Infinity)
+  const high = new Vector3(Infinity)
+  const at = new Vector3()
+  for (let vertex = 0; vertex < positions.count; vertex++) {
+    if (slots.getX(vertex) !== WOOD) continue
+    stick.push(vertex)
+    at.fromBufferAttribute(positions, vertex).applyMatrix4(toWrist)
+    // The thumb is up when he leans on it, and in the right hand it is on the -x side.
+    if (at.x > low.x) low.copy(at)
+    if (at.x < high.x) high.copy(at)
+  }
+
+  const inHand = new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), high.sub(low).normalize())
+  const toStick = new Matrix4()
+    .makeRotationFromQuaternion(inHand.clone().invert())
+    .scale(new Vector3().setScalar(size))
+    .multiply(new Matrix4().makeTranslation(held.clone().negate()))
+  const bone = new Bone()
+  bone.name = 'Stick'
+  // All copies of a model share this list, so it must not be changed.
+  skeleton.boneInverses = [...skeleton.boneInverses, toStick.multiply(skeleton.boneInverses[wrist])]
+  skeleton.bones.push(bone)
+  skeleton.init()
+  const [bones, weights] = [geometry.getAttribute('skinIndex'), geometry.getAttribute('skinWeight')]
+  for (const vertex of stick) {
+    bones.setXYZW(vertex, skeleton.bones.length - 1, 0, 0, 0)
+    weights.setXYZW(vertex, 1, 0, 0, 0)
+  }
+  return { bone, inHand, below: held.distanceTo(low) * size }
+}
+export type Stick = ReturnType<typeof loosenStick>
 
 /** An open hand has its fingers apart. In a closed one they lie side by side. */
 function besideOthers({ x, y }: Vector3) {

@@ -5,8 +5,10 @@ import {
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
+import { smooth } from '../math'
+import { heightAt } from '../world/ground'
 import { withAir } from '../world/material'
-import { addGrip, ROUND_CUP, ROUND_THIN } from './grip'
+import { addGrip, loosenStick, ROUND_CUP, ROUND_THIN, type Stick } from './grip'
 import { PLAIN, SLOTS, type Kind, type Person } from './people'
 
 type Clip =
@@ -39,6 +41,10 @@ const fur = makeMaterial()
 const FASTEST_TURN = 9
 /** In metres. Nobody goes this far in one frame, so they were moved behind a cut. */
 const FARTHEST_STEP = 1.2
+/** In these clips a walking stick stands on the ground. In all others it is carried. */
+const LEANS_IN = ['Idle', 'Idle_Neutral', 'Walk']
+/** In seconds, to put a stick down or take it up. */
+const STICK_TAKES = 0.35
 const X_AXIS = new Vector3(1, 0, 0)
 const Y_AXIS = new Vector3(0, 1, 0)
 
@@ -51,8 +57,15 @@ export class Rig {
   inGrip = new Vector3()
   /** The same for the right hand. */
   inRightGrip = new Vector3()
-  /** Some of the men have a walking stick. Their right hand never lets it go. */
-  private hasStick = false
+  /** Some of the men have a walking stick. Their right hand never lets it go, so no pose can move that arm. */
+  hasStick = false
+  private stick?: Stick
+  /** 0 is carried, and 1 stands on the ground. */
+  private planted = 0
+  /** In radians a second. */
+  private turning = 0
+  /** How far the arms are held away from a wide sari, 0 to 1. */
+  private spread = 0
   private mixer: AnimationMixer
   private actions = new Map<string, AnimationAction>()
   private playing = ''
@@ -77,6 +90,11 @@ export class Rig {
 
     this.root.add(body)
     body.scale.set(height * width, height, height * width)
+    if (this.hasStick) {
+      this.root.updateWorldMatrix(true, true)
+      this.stick = loosenStick(this.mesh, this.inRightGrip, this.bones.WristR.getWorldScale(new Vector3()).y)
+      this.root.add(this.stick.bone)
+    }
     this.bones.Head?.scale.setScalar(head)
     this.clipPose = Object.values(this.bones).map((bone) => ({
       bone,
@@ -124,7 +142,7 @@ export class Rig {
 
   /** Call this after placing the root and before any posing below, because it starts again from the clip. */
   update(dt: number) {
-    this.turnSmoothly(dt)
+    const wasMoved = this.turnSmoothly(dt)
     this.grip(0)
     this.gripRight(this.hasStick ? 1 : 0)
     this.unpose()
@@ -134,6 +152,16 @@ export class Rig {
       position.copy(bone.position)
       turn.copy(bone.quaternion)
     }
+    if (this.person.kind === 'sari') {
+      // A sari is wide, and arms that swing would go through it.
+      const swings = this.playing === 'Walk' || this.playing === 'Run'
+      this.spread = wasMoved ? +swings : MathUtils.clamp(this.spread + (swings ? 4 : -4) * dt, 0, 1)
+      if (this.spread > 0) this.armsOut(0.16 * this.spread)
+    }
+    if (!this.stick) return
+    const most = wasMoved ? 1 : dt / STICK_TAKES
+    this.planted = MathUtils.clamp(this.planted + (LEANS_IN.includes(this.playing) ? most : -most), 0, 1)
+    this.holdStick()
   }
 
   /** Back to what the clips made of the bones. */
@@ -150,9 +178,60 @@ export class Rig {
     const wasMoved = this.lastPlace.distanceTo(position) > FARTHEST_STEP
     const most = wasMoved ? Infinity : FASTEST_TURN * dt
     const gap = MathUtils.euclideanModulo(rotation.y - this.lastTurn + Math.PI, Math.PI * 2) - Math.PI
-    this.lastTurn += MathUtils.clamp(gap, -most, most)
+    const turn = MathUtils.clamp(gap, -most, most)
+    this.turning = wasMoved || dt <= 0 ? 0 : Math.abs(turn) / dt
+    this.lastTurn += turn
     this.lastPlace.copy(position)
     rotation.y = this.lastTurn
+    return wasMoved
+  }
+
+  /** The stick stands beside him with its foot on the ground, and his hand is round it. It steps with his left foot. */
+  private holdStick() {
+    const { stick, root } = this
+    if (!stick) return
+    const hand = this.bones.WristR
+    const { height = 1, width = 1.08 } = this.person
+    const wide = (height * width) / 1.08
+    const planted = smooth(0, 1, this.planted)
+    root.updateWorldMatrix(true, true)
+
+    const foot = new Vector3()
+    if (planted > 0) {
+      const step = this.bones.FootL.getWorldPosition(new Vector3())
+      const stepUp = Math.max(0, step.y - heightAt(step.x, step.z) - 0.03)
+      root.worldToLocal(step)
+      const shoulder = root.worldToLocal(this.bones.UpperArmR.getWorldPosition(new Vector3()))
+      // When he bends far down, the stick goes in front of him, and its top leans away from his head.
+      const far = Math.max(0, shoulder.z - 0.25)
+      root.localToWorld(foot.set(-0.46 * wide, 0, 0.36 + step.z * 0.8 + far))
+      foot.y = heightAt(foot.x, foot.z) + stepUp * 0.8 + Math.min(0.05, this.turning * 0.04)
+
+      const grip = shoulder.add(new Vector3(-0.18 * wide - far * 0.6, -0.26 * height, 0.26 + step.z * 0.25))
+      const up = grip.clone().sub(root.worldToLocal(foot.clone())).normalize()
+      const fingers = new Vector3(0.12, -0.1, 1)
+      fingers.addScaledVector(up, -fingers.dot(up)).normalize()
+      const palm = up.clone().cross(fingers)
+      const { x, y, z } = this.inRightGrip.clone().multiplyScalar(hand.getWorldScale(new Vector3()).y)
+      const wrist = grip.addScaledVector(up, x).addScaledVector(fingers, -y).addScaledVector(palm, z)
+      this.bendLimb('ArmR', wrist, new Vector3(-0.75 * wide, 0.85 * height, -0.25), planted)
+      this.aimHand('ArmR', fingers, palm, planted)
+      root.updateWorldMatrix(true, true)
+    }
+
+    // The hand is where it is now. The stick goes through it, and through the place where it stands.
+    const held = hand.localToWorld(this.inRightGrip.clone())
+    const turn = hand.getWorldQuaternion(new Quaternion()).multiply(stick.inHand)
+    let below = stick.below
+    if (planted > 0) {
+      const up = held.clone().sub(foot)
+      below = MathUtils.lerp(below, up.length(), planted)
+      const swing = new Quaternion().setFromUnitVectors(Y_AXIS.clone().applyQuaternion(turn), up.normalize())
+      turn.slerp(swing.multiply(turn), planted)
+    }
+    held.addScaledVector(Y_AXIS.clone().applyQuaternion(turn), stick.below - below)
+    stick.bone.position.copy(root.worldToLocal(held))
+    stick.bone.quaternion.copy(root.getWorldQuaternion(new Quaternion()).invert().multiply(turn))
   }
 
   /** Closes the left hand. 0 is open. */
@@ -175,13 +254,27 @@ export class Rig {
     head.quaternion.multiply(new Quaternion().setFromAxisAngle(X_AXIS, down))
   }
 
+  private armsOut(amount: number) {
+    this.root.updateWorldMatrix(true, true)
+    const ahead = new Vector3(0, 0, 1).applyQuaternion(this.root.getWorldQuaternion(new Quaternion()))
+    for (const side of [1, -1]) {
+      const arm = this.bones[side > 0 ? 'UpperArmL' : 'UpperArmR']
+      const axis = ahead.clone().applyQuaternion(arm.parent!.getWorldQuaternion(new Quaternion()).invert())
+      arm.quaternion.premultiply(new Quaternion().setFromAxisAngle(axis, amount * side))
+    }
+  }
+
   /** Leans forward from the waist. Below 0 leans back. */
   bend(amount: number) {
     this.bones.Abdomen.quaternion.multiply(new Quaternion().setFromAxisAngle(X_AXIS, amount))
+    if (amount) this.holdStick()
   }
 
   /** Points the fingers and the palm two ways, in the person's own space. Call it after `reach`. */
   turnHand(limb: 'ArmL' | 'ArmR', fingers: Vector3, palm: Vector3, amount: number) {
+    if (limb === 'ArmL' || !this.hasStick) this.aimHand(limb, fingers, palm, amount)
+  }
+  private aimHand(limb: 'ArmL' | 'ArmR', fingers: Vector3, palm: Vector3, amount: number) {
     if (amount <= 0.001) return
     const wrist = this.bones['Wrist' + limb.at(-1)]
     // A hand's fingers point along y, and its palm looks along -z.
@@ -200,6 +293,9 @@ export class Rig {
    * Both are in the person's own space. `amount` blends from the clip (0) to the pose (1).
    */
   reach(limb: Limb, target: Vector3, bend: Vector3, amount: number) {
+    if (limb !== 'ArmR' || !this.hasStick) this.bendLimb(limb, target, bend, amount)
+  }
+  private bendLimb(limb: Limb, target: Vector3, bend: Vector3, amount: number) {
     if (amount <= 0.001) return
     const side = limb.at(-1)
     const isLeg = limb.startsWith('Leg')

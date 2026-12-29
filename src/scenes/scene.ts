@@ -95,8 +95,11 @@ export type Story = {
   captions: Record<string, Words>
   /** A laugh. It is a voice file too, but it has no words to show. */
   laugh?: string
-  /** The times leave more room than one voice needs, so before the line the clock hurries when nobody talks. */
-  hurries?: boolean
+  /**
+   * The same words take 4 seconds in one language and 7 in another. When the voice of a part is over, the clock leaves out what
+   * is left of these times, `[from, to]`. Each one ends where the picture cuts, so nobody sees it. No sound may start in one.
+   */
+  rests?: [from: number, to: number][]
   /** The clock waits at `speak` for the child's voice, and at `heard` until they are done. */
   times: { speak: number; heard: number; end: number }
   /** Which part of the scene we are in. It must be 'line' while the child can speak, and 'end' at the end. */

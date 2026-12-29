@@ -13,9 +13,6 @@ const DADA_JI = 0
 /** After how many answers each of them puts the tea down and listens. */
 const LISTENS_AFTER = [0, 1, 1, 2, 2, 2, 1, 2]
 
-/** How his right hand must turn for the stick in it to stand on the ground. */
-const STICK_UPRIGHT = { fingers: new Vector3(0.45, -0.66, 0.6), palm: new Vector3(-0.8, 0, 0.6) }
-
 const point = new Vector3()
 const direction = new Vector3()
 
@@ -40,8 +37,6 @@ export function makeVillagers({ villagers, faces, dust }: Company) {
     const isTalking = dadaJi === 'talking' || saysAgain || saysBelieve
     thinks = follow(thinks, dadaJi === 'thinking' ? 1 : 0, 9, dt)
     talks = follow(talks, isTalking ? 1 : 0, 7, dt)
-    const believes = smooth(T.believe, T.believe + 0.3, t)
-    const doubts = smooth(T.again - 0.2, T.again + 0.2, t) * (1 - thinks) * (1 - believes)
 
     faces[DADA_JI].openMouth(isTalking || dadaJi === 'thinking' ? lips() : 0)
     // Down to the boy. Up at the sky when he thinks.
@@ -49,15 +44,10 @@ export function makeVillagers({ villagers, faces, dust }: Company) {
     dada.turnHead(-0.16 * thinks + Math.sin(now * 2.4) * 0.04 * talks, 0.1 * looksDown - 0.3 * thinks)
     dada.bend(0.1 * looksDown * (1 - thinks) + 0.1 * talks)
 
-    const hip = new Vector3(-0.17, 1.04, 0.05)
-    dada.reach('ArmR', hip, new Vector3(-1.2, 1.1, -0.5), doubts)
-    // He thinks over a sip of tea, leaning on his stick. When he believes, he leans on it and nods once.
-    const calls = smooth(T.go - 0.1, T.go + 0.25, t)
-    const leans = Math.max(thinks, believes) * still
-    dada.reach('ArmR', new Vector3(-0.36, 1, 0.3), new Vector3(-1, 0.9, -0.2), leans)
-    dada.turnHand('ArmR', STICK_UPRIGHT.fingers, STICK_UPRIGHT.palm, leans)
+    // He thinks over a sip of tea. When he believes, he nods once.
     nod(dada, t - T.believe - 0.2)
     // "Everyone, come to the hill!" He opens his free hand to them.
+    const calls = smooth(T.go - 0.1, T.go + 0.25, t)
     pose(dada, 1, { at: [0.36, 1.24, 0.28], elbow: [1, 0.7, -0.1], fingers: [0.6, 0.4, 0.7], palm: [-0.3, 0.9, 0.2] }, calls * still)
     return Math.max(sipping(now, 0.8) * (1 - smooth(T.stop - 1, T.stop - 0.5, t)), thinks * 0.85)
   }

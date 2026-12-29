@@ -47,6 +47,19 @@ function place(villager: Rig, i: number, t: number, now: number) {
   root.rotation.y = toBoy
   villager.play(i % 3 === 2 ? 'Idle' : 'Idle_Neutral', { fade: 0.3 })
   if (i === DADA_JI) return
+  if (i === UNDER_SHEEP.who && t < T.tree) {
+    root.position.set(UNDER_SHEEP.x, 0, UNDER_SHEEP.z)
+    root.rotation.y = UNDER_SHEEP.facing
+    return
+  }
+  if (i === BEHIND_TREE.who && t > T.tree && t < T.ask) {
+    // Out on one side of the trunk, then out on the other.
+    const side = lerp(-1.35, 1.35, smooth(T.tree + 0.75, T.tree + 1.15, t))
+    const out = side * smooth(T.tree + 0.1, T.tree + 0.4, t)
+    root.position.set(BEHIND_TREE.x - out * 0.62, 0, BEHIND_TREE.z + out * 0.78)
+    root.rotation.y = BEHIND_TREE.facing
+    return
+  }
   // They look all over the hill, then turn to the boy one by one.
   const turned = smooth(T.stare + i * 0.09, T.stare + 0.5 + i * 0.09, t)
   root.rotation.y = turnTo(toBoy + Math.sin(now * 0.8 + i * 2) * 1.6, toBoy, turned)
@@ -54,28 +67,20 @@ function place(villager: Rig, i: number, t: number, now: number) {
 
 function lookUnderSheep(villager: Rig, t: number) {
   if (t > T.tree) return
-  const { root } = villager
   const down = smooth(0.1, 0.8, t)
-  root.position.set(UNDER_SHEEP.x, heightAt(UNDER_SHEEP.x, UNDER_SHEEP.z) - down * 0.5, UNDER_SHEEP.z)
-  root.rotation.y = UNDER_SHEEP.facing
+  villager.root.position.y -= down * 0.5
   for (const side of [1, -1]) {
     const foot = new Vector3(side * 0.16, 0.08 + down * 0.5, side * 0.12)
     villager.reach(side > 0 ? 'LegL' : 'LegR', foot, new Vector3(side * 0.4, 0.9, 2), down)
   }
   villager.bend(1.35 * down)
+  // His free hand is on the ground.
+  pose(villager, 1, { at: [0.3, 0.68, 0.62], elbow: [1.2, 1, 0.2], fingers: [0.25, -0.35, 0.9], palm: [0, -0.9, -0.35] }, down)
   villager.turnHead(Math.sin(t * 5) * 0.3 * down, -0.35 * down)
 }
 
 function lookBehindTree(villager: Rig, t: number) {
   if (t < T.tree || t > T.ask) return
-  const { root } = villager
-  // Out on one side of the trunk, then out on the other.
-  const side = lerp(-1.35, 1.35, smooth(T.tree + 0.75, T.tree + 1.15, t))
-  const out = side * smooth(T.tree + 0.1, T.tree + 0.4, t)
-  const x = BEHIND_TREE.x - out * 0.62
-  const z = BEHIND_TREE.z + out * 0.78
-  root.position.set(x, heightAt(x, z), z)
-  root.rotation.y = BEHIND_TREE.facing
   villager.turnHead(Math.sin(t * 6) * 0.3, 0)
 }
 

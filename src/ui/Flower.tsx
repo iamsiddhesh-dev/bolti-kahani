@@ -36,6 +36,9 @@ export const FLOWER: Drawing = {
   ],
 }
 
+/** The mic is this flower too, but bigger. Half of the width of its picture, and the scale of the flower in it. */
+export const MIC = { half: 72, scale: 1.22 }
+
 /** A stem, two leaves and a green cup, with the tips of the petals looking out. */
 function makeBud(tips: { turn: number; color: string }[], length: number): Drawing {
   const [side, top, middle] = [length, length - 1.4, length + 1]
@@ -99,12 +102,6 @@ export const DoneIcon = () => (
     </g>
   </svg>
 )
-
-/** The same as text, for a flower that flies over the page. */
-export const drawingAsText = ({ pieces, half }: Drawing, size: number) =>
-  `<svg viewBox="${-half} ${-half} ${half * 2} ${half * 2}" width="${size}" height="${size}">${pieces
-    .map(({ d, fill = 'none', stroke = 'none', turn = 0 }) => `<path d="${d}" fill="${fill}" stroke="${stroke}" transform="rotate(${turn})"/>`)
-    .join('')}</svg>`
 
 /** The same on a canvas, `size` pixels big in both directions. */
 export function paintDrawing({ pieces, half }: Drawing, size: number) {

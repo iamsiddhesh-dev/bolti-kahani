@@ -117,7 +117,7 @@
   bottom: max(8px, env(safe-area-inset-bottom));
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: 1fr;
+  grid-auto-columns: minmax(min-content, 1fr); /* one long word gets the room it needs */
 }
 .nav button {
   display: grid;
@@ -143,6 +143,10 @@
   color: #fff4dd;
   -webkit-text-stroke: 0.26em var(--geru-dark);
   paint-order: stroke fill;
+}
+.nav .t {
+  min-width: min-content;
+  padding-inline: 3px;
 }
 /* Tamil words are the longest. */
 :is(.nav, .again) [lang='ta'] {
@@ -230,6 +234,11 @@
   }
 }
 /* low phones: under the tail of the second kite */
+@container game (max-height: 700px) and (orientation: portrait) {
+  .again {
+    top: 55cqh;
+  }
+}
 @container game (max-height: 600px) and (orientation: portrait) {
   .again {
     top: 58cqh;
@@ -246,7 +255,7 @@
     left: var(--side);
     right: auto;
     bottom: 2px;
-    width: 88px;
+    width: 104px;
     grid-auto-flow: row;
     grid-auto-columns: auto;
   }

@@ -15,7 +15,7 @@ export function Sky({ page }: { page: PageName }) {
       <div className="glow" />
       <div className="far">
         {FAR_AWAY.map((colors) => (
-          <span key={colors.left}><Kite colors={colors} pattern="sides" /></span>
+          <span key={colors.left}><Kite colors={colors} /></span>
         ))}
       </div>
       <svg className="wind" viewBox="0 0 160 40">

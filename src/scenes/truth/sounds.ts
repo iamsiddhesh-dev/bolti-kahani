@@ -26,8 +26,8 @@ const TIMED: { at: number; play: () => void }[] = [
   },
   { at: T.ran, play: () => void say(narrated(captions.ran)) },
   { at: T.tea, play: () => void say(narrated(captions.tea)) },
-  { at: T.leave + 0.4, play: () => void say(narrated(captions.leave)) },
-  { at: T.alone - 0.1, play: () => hiss({ from: 420, to: 260, length: 3.4, volume: 0.12 }) }, // wind
+  { at: T.leave + 0.1, play: () => void say(narrated(captions.leave)) },
+  { at: T.alone, play: () => hiss({ from: 420, to: 260, length: 3.4, volume: 0.12 }) }, // wind
   { at: T.rustle, play: rustle },
   { at: T.rustle + 1.3, play: rustle },
 ]
