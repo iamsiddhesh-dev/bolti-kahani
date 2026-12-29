@@ -6,7 +6,7 @@
 
 **Hear the story in your mother tongue. Speak English to move it.**
 
-A 3D story game that gets children in India speaking English. The storyteller talks in the language the family speaks at home, the child is the hero, and the story only moves when they speak.
+A 3D story game where kids become the hero, hear the story in the language they speak at home, and speak English out loud to move it forward. Two full stories, ten languages, and characters who listen and answer live.
 
 ### [Play it now](https://talking-tales.onrender.com) · [Watch the demo](https://youtu.be/Wv-CXaKzbZA)
 
@@ -79,14 +79,15 @@ Even a wrong link has a story: the kite is stuck in the banyan tree.
 
 ## Sarvam is in every turn
 
-Take Sarvam out and the story can't move. Four models work together each time a child talks to Dada ji or the fairy:
+Take Sarvam out and the story can't move. Saaras, Prism, Sarvam 105B and Bulbul work together each time a child talks to Dada ji or the fairy:
 
 | Model | Its job |
 |---|---|
 | **Saaras** `saaras:v4` | Hears the child live, word by word, so each word lights up while they are still speaking |
 | **Prism** `sarvam-prism` | Decides if the words are safe, if they are English, and if they fit the question. Checks the answer too |
 | **Sarvam 105B** `sarvam-105b-conversations` | Writes what the character answers, and what it means in the child's language |
-| **Bulbul** `bulbul:v4-flash`, `bulbul:v4-pro` | Speaks for Dada ji and the fairy live (flash). Recorded the storytellers in all ten languages (flash, and pro where it sounded better) |
+| **Bulbul v4 Flash** `bulbul:v4-flash` | Speaks for Dada ji and the fairy live, and recorded most of the storytellers' lines in all ten languages |
+| **Bulbul v4 Pro** `bulbul:v4-pro` | Recorded 57 of the voices in the game, in eight languages, where it sounded better than Flash |
 
 ```mermaid
 flowchart LR
@@ -115,7 +116,7 @@ Calling the models is the easy bit. These took the work, each with a measured re
 | A voice sometimes stretches a word, and one line took 4 s or 10 s | Two takes at once, timed against the text. The first good one is played | 10.7 s for one line | **20 of 20 answers with no stretched word** |
 | A child in real trouble must not be missed | Rules rewritten for Prism, one clear question for each kind of trouble | 80 of 96 lines caught | **96 of 96** |
 | "Give me gold" was taken as rude | The rule moved inside the question Prism is asked | 0.89 rude | **0.14** |
-| 1,301 recorded lines in ten languages are too many to check by ear | A script timed every line. Weak ones were recorded again and written back by Saaras | not checked | **97 voices replaced** |
+| 1,301 recorded lines in ten languages are too many to check by ear | A script timed every line. Weak ones were recorded again with Bulbul v4 Pro and Flash, and the better take was picked by ear | not checked | **97 voices replaced, 57 of them by Pro** |
 
 The trouble lines are typed examples that the rules were tuned on. Of 24 new ones, 23 were caught the first time.
 
