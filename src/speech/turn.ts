@@ -48,9 +48,10 @@ async function openMic(onHeard: (text: string, isFinal: boolean) => void, patien
 /**
  * The child's turn to say a line. It lights up the words.
  * When the line is heard it sets `said`, and that is what moves the story.
+ * After they said it together, `anything` they say is enough.
  * Settles with what was heard if the mic worked but the line was not said, or with nothing if there is no need to help.
  */
-export async function takeTurn(line: string) {
+export async function takeTurn(line: string, anything = false) {
   endTurn()
   hush()
   let lit = wordsIn(line).map(() => false)
@@ -63,11 +64,15 @@ export async function takeTurn(line: string) {
       endTurn()
       rememberSaid(line)
       useGame.setState({ lit, said: true, mic: 'done' })
+    } else if (anything && isFinal && text.trim()) {
+      skipTurn(line)
     } else {
       useGame.setState({ lit, mic: isFinal ? 'speak' : 'hearing' })
     }
   }, FOR_A_LINE)
-  return mic === 'worked' ? heard : undefined
+  if (mic !== 'worked') return undefined
+  if (!anything || !heard.trim()) return heard.trim()
+  skipTurn(line)
 }
 
 /**
@@ -91,6 +96,12 @@ export function endTurn() {
   turn = undefined
   last?.stop()
   setLoudness(0)
+}
+
+/** The child stays quiet, also after all the help. The story waits, and the help menu has a way to hear it again and a way on. */
+export function waitForChild() {
+  endTurn()
+  useGame.setState({ mic: 'missed', help: true })
 }
 
 /** Goes on as if the line was said. */

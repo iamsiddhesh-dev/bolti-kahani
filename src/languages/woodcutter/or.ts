@@ -10,7 +10,7 @@ export const or: Record<keyof typeof hi, string> = {
   'Oh no! His axe fell into the water!': 'ଆରେ! ତା’ର କୁରାଢ଼ି ପାଣିରେ ପଡ଼ିଗଲା!',
   'The water is deep, so he does not go in. Please call for help!':
     'ପାଣି ଗଭୀର, ସେଥିପାଇଁ ସେ ଭିତରକୁ ଯାଏ ନାହିଁ। ସାହାଯ୍ୟ ପାଇଁ ଡାକନ୍ତୁ!',
-  'Please help me!': 'ମୋତେ ସାହାଯ୍ୟ କରନ୍ତୁ!',
+  'Please help me!': 'ଦୟାକରି ମୋତେ ସାହାଯ୍ୟ କରନ୍ତୁ!',
   'Maybe nobody heard. Let’s call again.': 'ବୋଧହୁଏ କେହି ଶୁଣିଲେ ନାହିଁ। ଚାଲନ୍ତୁ, ଆଉଥରେ ଡାକିବା।',
   'Look! A water fairy! She wants to help.': 'ଦେଖନ୍ତୁ! ଜଳପରୀ! ସେ ସାହାଯ୍ୟ କରିବାକୁ ଚାହୁଁଛି।',
 

@@ -175,6 +175,8 @@ test.each([
   ['my acts fell in the water', 'my axe fell in the water'],
   ['she asks me what happened', 'she asks me what happened'],
   ['the axe', 'the axe'],
+  ['It is udan.', 'It is wooden.'],
+  ['my old udan ax fell', 'my old wooden axe fell'],
 ])('“%s” is read as “%s”, and it is still English', async (said, sent) => {
   const { calls, hear } = await setup({ chances: { fell: 0.9 } })
   expect(await hear(said)).toMatchObject({ fits: true })

@@ -23,6 +23,8 @@ type Progress = {
   picked?: StoryId
   /** The scene they left before the end, and the day. */
   left?: { screen: Screen; day: string }
+  /** The last day on which they did the practice to its end, and spoke in it. */
+  practised?: string
   /** Lines from the stories that were heard right. Never anything from the free talk. */
   said: string[]
 }
@@ -91,6 +93,12 @@ export function finishStory(id: StoryId, today = dayName()) {
     last: { story: id, day: today },
     left: undefined,
   })
+  return openFlower(today)
+}
+
+/** The practice is over, and the child has spoken in it. It opens the flower of the day too. Tells if that one is new. */
+export function finishPractice(today = dayName()) {
+  useProgress.setState({ practised: today })
   return openFlower(today)
 }
 

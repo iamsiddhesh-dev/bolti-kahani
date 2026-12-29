@@ -89,6 +89,17 @@ export const FlowerIcon = () => <Picture of={FLOWER} />
 /** A day or a scene that is still to come. */
 export const BudIcon = ({ isNext }: { isNext?: boolean }) => <Picture of={isNext ? NEXT_BUD : LATER_BUD} />
 
+/** An open flower with a small green tick: this is done for today. */
+export const DoneIcon = () => (
+  <svg viewBox="-46 -46 92 92" width="1em" height="1em" aria-hidden>
+    <Pieces of={FLOWER} />
+    <g transform="translate(27 26)">
+      <circle r="18" fill="#2f8f4e" stroke="#fffaf0" strokeWidth="5" />
+      <path d="M-8,0 L-2,6 L8,-6" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+    </g>
+  </svg>
+)
+
 /** The same as text, for a flower that flies over the page. */
 export const drawingAsText = ({ pieces, half }: Drawing, size: number) =>
   `<svg viewBox="${-half} ${-half} ${half * 2} ${half * 2}" width="${size}" height="${size}">${pieces

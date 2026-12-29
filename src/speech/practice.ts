@@ -1,9 +1,9 @@
 import { pickedLanguage } from '../progress'
-import { lineVoice, narrated, promptOf, type Line } from '../scenes/scene'
+import { lineVoice, promptOf, type Line } from '../scenes/scene'
 import { useGame } from '../store'
 import { say } from '../voices'
-import { newRun, sayNowYou, stopCoach, TOGETHER } from './coach'
-import { skipTurn, takeTurn } from './turn'
+import { newRun, sayNowYou, sayTogether, stopCoach } from './coach'
+import { takeTurn } from './turn'
 
 /** What the child has done with this line so far. */
 let misses = 0
@@ -17,7 +17,7 @@ type Look = {
 
 /**
  * The storyteller says what a line means, and the child says it in English from memory. After one miss they see and hear it.
- * After two they say it together. A child who listens in English hears the line itself first, and then it shuts.
+ * After two they say it together, and then anything they say is enough. A child who listens in English hears the line itself first, and then it shuts.
  */
 export function practise(line: Line, look: Look) {
   misses = 0
@@ -38,17 +38,17 @@ async function ask(line: Line, look: Look, isHelp = false): Promise<void> {
   await sayNowYou()
   if (isOver()) return
   if (!isHelp) look.onOpen(false)
-  const heard = await takeTurn(line.en)
-  if (useGame.getState().said || heard) look.onSpoke()
+  const heard = await speaks(line, look)
   if (isOver() || heard === undefined) return
 
   misses++
   if (misses === 1) return ask(line, look, true)
   look.onOpen(true)
-  useGame.setState({ aside: TOGETHER, mic: 'off', lit: [] })
-  await say(narrated(TOGETHER))
-  if (isOver()) return
-  useGame.setState({ aside: null, mic: 'together' })
-  await say(lineVoice(line))
-  if (!isOver()) skipTurn(line.en)
+  await sayTogether(lineVoice(line), () => speaks(line, look, true), isOver)
+}
+
+async function speaks(line: Line, look: Look, anything = false) {
+  const heard = await takeTurn(line.en, anything)
+  if (useGame.getState().said || heard) look.onSpoke()
+  return heard
 }

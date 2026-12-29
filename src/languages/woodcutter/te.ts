@@ -11,7 +11,7 @@ export const te: Record<keyof typeof hi, string> = {
   'Oh no! His axe fell into the water!': 'అయ్యో! అతని గొడ్డలి నీళ్ళలో పడిపోయింది!',
   'The water is deep, so he does not go in. Please call for help!':
     'నీళ్ళు లోతుగా ఉన్నాయి, అందుకే అతను లోపలికి వెళ్ళడు. సహాయం కోసం పిలవండి!',
-  'Please help me!': 'నాకు సహాయం చేయండి!',
+  'Please help me!': 'దయచేసి నాకు సహాయం చేయండి!',
   'Maybe nobody heard. Let’s call again.': 'ఎవరికీ వినిపించలేదేమో. రండి, మళ్ళీ పిలుద్దాం.',
   'Look! A water fairy! She wants to help.': 'చూడండి! జలదేవత! ఆమె సహాయం చేయాలనుకుంటోంది.',
 

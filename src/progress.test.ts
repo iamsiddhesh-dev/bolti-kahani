@@ -1,5 +1,5 @@
 import { beforeEach, expect, test } from 'vitest'
-import { dayName, finishStory, garlandOf, garlandToday, longestGarland, openFlower, rememberSaid, useProgress } from './progress'
+import { dayName, finishPractice, finishStory, garlandOf, garlandToday, longestGarland, openFlower, rememberSaid, useProgress } from './progress'
 
 beforeEach(() => useProgress.setState({ days: [], stories: {}, said: [] }))
 
@@ -49,4 +49,14 @@ test('late in the evening it is still today', () => {
 test('a line is kept once, the newest last', () => {
   for (const line of ['Come here!', 'Help! Help!', 'Come here!']) rememberSaid(line)
   expect(useProgress.getState().said).toEqual(['Help! Help!', 'Come here!'])
+})
+
+test('it knows if the practice was done today. A story is no practice', () => {
+  useProgress.setState({ practised: undefined })
+  finishStory('wolf', '2026-12-27')
+  expect(useProgress.getState().practised).toBeUndefined()
+  expect(finishPractice('2026-12-27')).toBe(false)
+  expect(useProgress.getState().practised).toBe('2026-12-27')
+  expect(finishPractice('2026-12-28')).toBe(true)
+  expect(useProgress.getState().days).toEqual(['2026-12-27', '2026-12-28'])
 })

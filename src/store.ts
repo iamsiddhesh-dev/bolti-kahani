@@ -26,6 +26,8 @@ export const NO_TALK: Talk = { hint: null, partner: 'waiting', answers: 0, helpl
 type Game = {
   /** The people are loaded and the story can start. */
   ready: boolean
+  /** The village is drawn and can be seen. Before that there is only the curtain, so nobody sees half a page. */
+  open: boolean
   screen: Screen
   /** What is shown over the village while no story plays. */
   page: PageName
@@ -58,6 +60,7 @@ type Game = {
 
 export const useGame = create<Game>(() => ({
   ready: false,
+  open: false,
   screen: 'home',
   page: useProgress.getState().welcomed ? 'home' : 'open',
   blooming: false,

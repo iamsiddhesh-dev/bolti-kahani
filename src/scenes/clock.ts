@@ -18,7 +18,7 @@ const LET_GO = 2
  */
 export function nextTime(t: number, dt: number, { speak, heard, end }: Story['times'], mic: Mic, said: boolean) {
   if (t >= heard) return Math.min(t + dt, end)
-  if (said) return t + dt * CATCH_UP
+  if (said) return Math.min(t + dt * CATCH_UP, heard) // a big step would start the next voice while the turn ends, and nobody would hear it
   if (mic === 'hearing') return Math.min(t + dt, heard - 0.01)
   if (t < speak) return Math.min(t + dt, speak)
   return Math.max(t - dt * LET_GO, speak)

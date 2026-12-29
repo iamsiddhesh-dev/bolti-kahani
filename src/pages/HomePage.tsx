@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import { LANGUAGES, type English } from '../languages'
-import { garlandOf, garlandToday, useProgress } from '../progress'
+import { dayName, garlandOf, garlandToday, useProgress } from '../progress'
 import { useGame } from '../store'
 import { sceneLeft } from '../story'
 import { FLOWER_LANDS_MS } from '../ui/air/engine'
-import { BudIcon, FlowerIcon } from '../ui/Flower'
+import { BudIcon, DoneIcon, FlowerIcon } from '../ui/Flower'
 import { AgainIcon, HelpIcon, KitesIcon, MicIcon, SettingsIcon } from '../ui/icons'
 import { Logo, Panel, T } from '../ui/kit'
 import { petalsFall } from '../ui/petals'
@@ -30,7 +30,7 @@ const NEWS: Partial<Record<ReturnType<typeof garlandToday>, English>> = {
 export function HomePage() {
   const { ready, blooming, goodbye, asking, starting, leaving } = useGame()
   const progress = useProgress()
-  const { days, language } = progress
+  const { days, language, practised } = progress
   const flowers = garlandOf(days).length
   const today = garlandToday(days)
   const news = !blooming && !goodbye ? NEWS[today] : undefined
@@ -77,7 +77,7 @@ export function HomePage() {
         <>
           {canPractise(progress) && (
             <button className={`paper today ${news ? 'has-news' : ''}`} disabled={starting} onClick={() => openPage('practice')}>
-              <BudIcon isNext />
+              {practised === dayName() ? <DoneIcon /> : <BudIcon isNext />}
               <span>
                 <T en="Today’s practice" />
                 {news && <small><T en={news} /></small>}

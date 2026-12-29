@@ -13,7 +13,7 @@ vi.mock('../voices', () => ({
 }))
 vi.mock('./turn', () => ({
   endTurn: () => {},
-  skipTurn: () => log.push('go on'),
+  waitForChild: () => log.push('wait'),
   takeTurn: async () => {
     log.push('mic')
     const heard = turns.shift()
@@ -51,20 +51,21 @@ test('a child who listens in English hears the line, and then it shuts', async (
 })
 
 test('after one miss they see and hear the English, after two they say it together', async () => {
-  turns.push('', '')
+  turns.push('', '', SAID)
   await practise(line, look)
   expect(log).toEqual([
     'shut', 'hi/calm/2-line', 'hi/calm/now-you', 'shut', 'mic',
     'open', 'hi/calm/english/2-line', 'hi/calm/now-you', 'mic',
-    'open', 'hi/calm/together', 'hi/calm/english/2-line', 'go on',
+    'open', 'hi/calm/together', 'hi/calm/english/2-line', 'hi/calm/now-you', 'mic', 'spoke',
   ])
   expect(useGame.getState().aside).toBeNull()
 })
 
 test('silence is not speaking, but wrong words are', async () => {
-  turns.push('', 'bananas')
+  turns.push('', 'bananas', '', '')
   await practise(line, look)
   expect(log.filter((entry) => entry === 'spoke')).toHaveLength(1)
+  expect(log.at(-1)).toBe('wait') // quiet to the end
 })
 
 test('asking for help is not a miss', async () => {
@@ -73,6 +74,6 @@ test('asking for help is not a miss', async () => {
   log.length = 0
   await hearPractice(line, look)
   expect(log.slice(0, 4)).toEqual(['open', 'hi/calm/english/2-line', 'hi/calm/now-you', 'mic'])
-  expect(log).not.toContain('go on')
+  expect(log).not.toContain('hi/calm/together')
   expect(log.filter((entry) => entry === 'mic')).toHaveLength(2)
 })

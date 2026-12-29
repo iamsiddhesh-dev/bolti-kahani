@@ -5,7 +5,7 @@ import { lineVoice, meaningOf, narrated, type FreeTalk, type Part, type Words } 
 import { soundIsBack } from '../sound'
 import { useGame, type Talk } from '../store'
 import { openVoice, say, voicesDone, type Voice } from '../voices'
-import { newRun, sayNowYou, stopCoach, TOGETHER } from './coach'
+import { newRun, sayNowYou, sayTogether, stopCoach } from './coach'
 import { openHelpline } from './helpline'
 import { skipTurn, takeFreeTurn } from './turn'
 
@@ -74,15 +74,25 @@ async function childSpeaks(story: FreeTalk, { again = [], card, nowYou }: Before
   if (isOver()) return
   if (nowYou) await sayNowYou()
   if (isOver()) return
-  const thought = thinkAhead(story, { asked, part: part + 1, turn, tries, language: pickedLanguage() })
-  const said = await takeFreeTurn(thought.hear)
-  const answering = thought.finish(isOver() ? undefined : said)
-  if (isOver() || said === undefined) return
-  if (!said) {
+  const answer = await answerToChild(story, isOver)
+  if (!answer) {
+    if (answer === undefined) return
     // The first help is for a child who already talks.
     tries = Math.max(tries + 1, 2)
     return helpThem(story)
   }
+  const { answers, helpline } = useGame.getState().talk
+  setTalk({ answers: answers + 1, helpline: helpline || isTrouble(answer) })
+  return partnerAnswers(story, answer)
+}
+
+/** Opens the mic, and gets an answer to what the child says. Gives '' if they were quiet, and nothing if the mic failed or something newer has started. */
+async function answerToChild(story: FreeTalk, isOver: () => boolean): Promise<Answer | '' | undefined> {
+  const thought = thinkAhead(story, { asked, part: part + 1, turn, tries, language: pickedLanguage() })
+  const said = await takeFreeTurn(thought.hear)
+  const answering = thought.finish(isOver() ? undefined : said)
+  if (isOver() || said === undefined) return
+  if (!said) return ''
 
   setTalk({ partner: 'thinking', hint: null })
   useGame.setState({ aside: quoted(story.hmm), mic: 'off' })
@@ -91,15 +101,12 @@ async function childSpeaks(story: FreeTalk, { again = [], card, nowYou }: Before
   if (!isEarly) await say(story.hmm.voice)
   const answer = await answering
   if (isOver()) return
-
   last =
     'made' in answer
       ? [{ words: { voice: '', en: answer.made.en, meaning: answer.made.meaning }, voice: openVoice(answer.made.voice) }]
       : answer.recorded.flatMap((name) => story.recorded[name] ?? []).map(ready)
   asked = englishOf(last)
-  const { answers, helpline } = useGame.getState().talk
-  setTalk({ answers: answers + 1, helpline: helpline || isTrouble(answer) })
-  return partnerAnswers(story, answer)
+  return answer
 }
 
 const isTrouble = (answer: Answer) => 'recorded' in answer && answer.recorded.includes('soundsHard')
@@ -149,7 +156,7 @@ const quoted = (words: Words): Words => ({
 
 /**
  * First Dada ji or the fairy has something they can say. `meant` is what the child just meant, in English, and it is said already.
- * Then the storyteller has something shorter. Then they say it together, and the story goes on.
+ * Then the storyteller has something shorter. Then they say it together, and after that anything the child says is enough.
  */
 async function helpThem(story: FreeTalk, meant?: string): Promise<void> {
   goOn = () => helpThem(story, meant)
@@ -164,19 +171,23 @@ async function helpThem(story: FreeTalk, meant?: string): Promise<void> {
     setTalk({ hint: meant ? { voice: '', en: meant, meaning: '' } : now.ideaLine })
     return childSpeaks(story, { nowYou: true })
   }
-  const isTogether = tries > 2
-  const kind = isTogether ? TOGETHER : story.stuck
   setTalk({ partner: 'waiting' })
-  useGame.setState({ aside: kind, mic: 'off' })
-  await say(narrated(kind))
-  if (isOver()) return
+  if (tries === 2) {
+    useGame.setState({ aside: story.stuck, mic: 'off' })
+    await say(narrated(story.stuck))
+    if (isOver()) return
+    setTalk({ hint: now.line })
+    useGame.setState({ aside: null })
+    return childSpeaks(story, { card: now.line, nowYou: true })
+  }
   setTalk({ hint: now.line })
-  useGame.setState({ aside: null })
-  if (!isTogether) return childSpeaks(story, { card: now.line, nowYou: true })
-
-  useGame.setState({ mic: 'together' })
-  await say(lineVoice(now.line))
-  if (isOver()) return
+  // Any words are enough now. They still go to our server, because a child may tell of real trouble at any time.
+  const answer = await sayTogether(lineVoice(now.line), () => answerToChild(story, isOver), isOver)
+  if (isOver() || !answer) return
+  if (isTrouble(answer)) {
+    setTalk({ helpline: true })
+    return partnerAnswers(story, answer)
+  }
   const next: Part | undefined = story.parts[part + 1]
   if (!next?.ask) return finish()
   startPart(part + 1)

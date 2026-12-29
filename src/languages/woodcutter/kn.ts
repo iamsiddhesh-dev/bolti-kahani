@@ -11,7 +11,7 @@ export const kn: Record<keyof typeof hi, string> = {
   'Oh no! His axe fell into the water!': 'ಅಯ್ಯೋ! ಅವನ ಕೊಡಲಿ ನೀರಿಗೆ ಬಿತ್ತು!',
   'The water is deep, so he does not go in. Please call for help!':
     'ನೀರು ಆಳವಾಗಿದೆ, ಅದಕ್ಕೇ ಅವನು ಒಳಗೆ ಹೋಗುವುದಿಲ್ಲ. ಸಹಾಯಕ್ಕಾಗಿ ಕೂಗಿ!',
-  'Please help me!': 'ನನಗೆ ಸಹಾಯ ಮಾಡಿ!',
+  'Please help me!': 'ದಯವಿಟ್ಟು ನನಗೆ ಸಹಾಯ ಮಾಡಿ!',
   'Maybe nobody heard. Let’s call again.': 'ಯಾರಿಗೂ ಕೇಳಿಸಲಿಲ್ಲ ಅನ್ಸುತ್ತೆ. ಬನ್ನಿ, ಮತ್ತೆ ಕೂಗೋಣ.',
   'Look! A water fairy! She wants to help.': 'ನೋಡಿ! ಜಲದೇವತೆ! ಅವಳು ಸಹಾಯ ಮಾಡಲು ಬಯಸುತ್ತಾಳೆ.',
 

@@ -1,7 +1,7 @@
 import { lineVoice, narrated, promptOf, type Line, type Words } from '../scenes/scene'
 import { useGame } from '../store'
 import { hush, say, voicesDone } from '../voices'
-import { endTurn, skipTurn, takeTurn } from './turn'
+import { endTurn, takeTurn, waitForChild } from './turn'
 
 export const NOW_YOU: Words = { voice: 'now-you', told: true, en: 'Now you!' }
 export const TOGETHER: Words = { voice: 'together', told: true, en: 'Let’s say it together!' }
@@ -12,7 +12,7 @@ let misses = 0
 
 /**
  * The narrator says the line, then the child does. After one miss the narrator helps. After two
- * they say it together and the story goes on. The mic is only open while no voice plays.
+ * they say it together, and then anything the child says is enough. The mic is only open while no voice plays.
  * Every voice has its own words on screen: in the caption, on the line's card, or under the flower.
  */
 export async function coach(line: Line) {
@@ -72,13 +72,34 @@ async function ask(line: Line, prompt: string[], before: Words[] = []): Promise<
   misses++
   const isFirst = misses === 1
   const first = line.afterYes && saysYes(heard) ? line.afterYes : line.stuck
-  const aside = isFirst ? first : TOGETHER
-  useGame.setState({ aside, mic: 'off', lit: [] })
-  await say(narrated(aside))
-  if (isOver()) return
-  if (isFirst) return hearLine(line)
+  if (!isFirst) {
+    await sayTogether(lineVoice(line), () => takeTurn(line.en, true), isOver)
+    return
+  }
+  useGame.setState({ aside: first, mic: 'off', lit: [] })
+  await say(narrated(first))
+  if (!isOver()) return hearLine(line)
+}
 
-  useGame.setState({ aside: null, mic: 'together' })
-  await say(lineVoice(line))
-  if (!isOver()) skipTurn(line.en)
+/** She invites a quiet child this many times. */
+const INVITES = 2
+
+/**
+ * The last help. She says it with them, and then the mic opens once more. The story only moves when they speak, so a child who
+ * is still quiet is invited once more, and then the story waits. Gives what `takeWords` gave, if that was not silence.
+ */
+export async function sayTogether<Heard>(voice: string, takeWords: () => Promise<Heard | ''>, isOver: () => boolean) {
+  for (let i = 0; i < INVITES; i++) {
+    useGame.setState({ aside: TOGETHER, mic: 'off', lit: [] })
+    await say(narrated(TOGETHER))
+    if (isOver()) return
+    useGame.setState({ aside: null, mic: 'together' })
+    await say(voice)
+    if (isOver()) return
+    await sayNowYou()
+    if (isOver()) return
+    const words = await takeWords()
+    if (isOver() || words !== '') return words
+  }
+  waitForChild()
 }

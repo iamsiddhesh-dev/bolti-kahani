@@ -1,5 +1,5 @@
 import type { Language } from '../languages'
-import { finishStory, forgetPlace, openFlower, useProgress } from '../progress'
+import { finishPractice, finishStory, forgetPlace, useProgress } from '../progress'
 import { storyWith } from '../scenes'
 import { startScene } from '../scenes/clock'
 import { narrated } from '../scenes/scene'
@@ -122,7 +122,7 @@ export async function endStory() {
 }
 
 /** The practice is over. It opens the flower of the day too, if the child has spoken. */
-export const endPractice = (hasSpoken: boolean) => (hasSpoken ? comeHome(openFlower()) : openPage('home'))
+export const endPractice = (hasSpoken: boolean) => (hasSpoken ? comeHome(finishPractice()) : openPage('home'))
 
 /** Home, with a new flower or without one. It always invites them to the next story. */
 async function comeHome(isNew: boolean) {
