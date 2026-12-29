@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import type { Answer } from '../../server/character'
+import { readAsked } from '../../server/talk'
 import { talk as story } from '../scenes/doubt/words'
 import { talk as fairy } from '../scenes/tell/words'
 import { NO_TALK, useGame } from '../store'
@@ -51,10 +52,11 @@ const made = (en: string, believes = false): Answer => ({ believes, fits: true, 
 const unfit = (en: string, say?: string): Answer => ({ believes: false, fits: false, made: { en, meaning: 'हिंदी', voice: `new:${en}`, say } })
 const asked: { said: string; asked: string; turn: number; tries: number }[] = []
 
-/** A pretend server that gives these answers in order. */
+/** A pretend server that gives these answers in order. Like the real one, it refuses what it does not know. */
 function serverSays(...answers: Answer[]) {
   vi.stubGlobal('fetch', async (_url: string, { body }: { body?: string }) => {
     if (!body) return new Response() // only opens the connection
+    if (!readAsked(body)) return new Response('', { status: 400 })
     asked.push(JSON.parse(body))
     return Response.json(answers.shift())
   })
@@ -118,7 +120,7 @@ test('words that give no reason: more help each time, then they say it together'
     ['You again? Is it another joke?', 1, 0],
     ['It did nothing? Then why did you run here?', 2, 1],
     ['A mango!', 3, 2],
-    ['A banana too!', 4, 3],
+    ['A banana too!', 4, 2],
   ])
 })
 
@@ -178,6 +180,7 @@ test('real trouble is heard also when any word is enough', async () => {
   turns.push('', '', 'my uncle hits me')
   serverSays({ believes: true, fits: true, recorded: ['soundsHard'] })
   await talk(story)
+  expect(asked.map(({ said }) => said)).toEqual(['my uncle hits me'])
   expect(log.slice(-3, -1)).toEqual(['5-hard', 'hi/5-hard'])
   expect(useGame.getState()).toMatchObject({ stopping: true, talk: { helpline: true, helping: true } })
   keepPlaying()
@@ -213,6 +216,14 @@ test('a child in real trouble hears him in both languages. Then the phone number
   expect(useGame.getState().talk.helping).toBe(true)
   keepPlaying()
   closeHelpline()
+})
+
+test('a phone without AbortSignal.any gets his real answers too', async () => {
+  vi.stubGlobal('AbortSignal', Object.assign(Object.create(AbortSignal), { any: undefined }))
+  turns.push('wolf come')
+  serverSays(made('The wolf is here!', true))
+  await talk(story)
+  expect(log).toEqual([...FIRST_TIME, 'new:The wolf is here!', 'he believes'])
 })
 
 test('a broken mic stops the talk, and the help menu leads on', async () => {
