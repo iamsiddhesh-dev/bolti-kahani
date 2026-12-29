@@ -94,7 +94,7 @@ function beCross(villager: Rig, i: number, t: number, now: number) {
   if (i === DADA_JI) {
     // He opens his free hand as he talks: why?
     const talking = cross * (1 - smooth(T.tea - 0.4, T.tea, t))
-    pose(villager, 1, { at: [0.29, 1.19 + Math.sin(now * 2) * 0.03, 0.31], elbow: [0.9, 0.7, -0.1], fingers: [0.3, 0.25, 0.9], palm: [-0.15, 0.95, -0.2] }, talking)
+    pose(villager, 1, { at: [0.33, 1.23 + Math.sin(now * 2) * 0.03, 0.31], elbow: [0.9, 0.7, -0.1], fingers: [0.3, 0.25, 0.9], palm: [-0.15, 0.95, -0.2] }, talking)
     villager.bend(0.08 * talking)
   } else if (i % 3 !== 2) {
     handsOnHips(villager, cross)

@@ -75,7 +75,10 @@ export function stageMine(company: Company) {
       fairy.offer(axes.old, 1, now)
       if (gives > 0) fairy.invite(gives, now)
       fairy.greet(waves, now)
-      if (gives > 0) fairy.rig.grip(1 - gives)
+      if (gives > 0) {
+        fairy.rig.grip(1 - gives)
+        fairy.rig.gripRight(1 - gives)
+      }
       nod(fairy.rig, t - T.heard - 0.6)
       nod(fairy.rig, t - T.honest)
       // She looks at the axe she talks about.

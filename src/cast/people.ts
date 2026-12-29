@@ -5,10 +5,18 @@ export const SLOTS = [
 export type Palette = Partial<Record<(typeof SLOTS)[number], string>>
 
 export type Kind = 'boy' | 'elder' | 'kurta' | 'lungi' | 'sari' | 'salwar' | 'wolf'
-export type Person = { kind: Kind; colors: Palette; height?: number; width?: number; head?: number }
+export type Person = {
+  kind: Kind
+  colors: Palette
+  height?: number
+  width?: number
+  head?: number
+  /** Holds thin things, like the handle of an axe, so the hands close further than round a cup. */
+  holdsThin?: boolean
+}
 
 export const BOY: Person = {
-  kind: 'boy', height: 0.59, head: 2.12, width: 1.02,
+  kind: 'boy', height: 0.59, head: 2.12, width: 1.02, holdsThin: true,
   colors: {
     top: '#ffb21e', trim: '#d93a2b', bottom: '#2f6f9f', skin: '#c98a5c', skinDark: '#7a3426', feet: '#7a4527',
     cloth: '#ffffff',

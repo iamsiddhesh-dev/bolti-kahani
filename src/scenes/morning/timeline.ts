@@ -10,12 +10,11 @@ export const T = {
   follow: 42.4, // we fly with the words
   after: 43.7, // the sheep trot home
   nap: 45.6, // all but one
-  wake: 47.2,
-  home: 47.7, // it runs to him
-  day: 50, // "All day, only sheep." It is with him
-  alone: 51.6, // he sits down
-  yawn: 54,
-  end: 56.3,
+  wake: 46.8,
+  home: 47.3, // it runs to him, and he pats it
+  alone: 50.7, // he sits down: "All day, only sheep."
+  yawn: 53.2,
+  end: 56,
 }
 
 /** When the voice is over, the rest of the shot is left out. See `rests` in scene.ts. */
@@ -32,6 +31,6 @@ export function beatAt(t: number) {
   if (t < T.far) return 'you'
   if (t < T.line) return 'far'
   if (t < T.after) return 'line'
-  if (t < T.day) return 'after'
+  if (t < T.alone) return 'after'
   return t < T.end ? 'alone' : 'end'
 }

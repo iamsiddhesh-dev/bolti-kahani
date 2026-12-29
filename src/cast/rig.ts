@@ -8,6 +8,7 @@ import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import { smooth } from '../math'
 import { heightAt } from '../world/ground'
 import { withAir } from '../world/material'
+import { giveArms } from './arms'
 import { addGrip, loosenStick, ROUND_CUP, ROUND_THIN, type Stick } from './grip'
 import { PLAIN, SLOTS, type Kind, type Person } from './people'
 
@@ -85,6 +86,7 @@ export class Rig {
       if ((node as Bone).isBone) this.bones[node.name] = node as Bone
     })
     this.mesh = meshes.find((mesh) => mesh.name === kind)!
+    if (kind === 'elder') giveArms(this.mesh, meshes.find((mesh) => mesh.name === 'kurta')!)
     for (const mesh of meshes) if (mesh !== this.mesh) mesh.removeFromParent()
     this.dress()
 
@@ -115,7 +117,7 @@ export class Rig {
     this.mesh.geometry = geometry
     this.mesh.material = this.person.kind === 'wolf' ? fur : skin
     if (this.person.kind !== 'wolf') {
-      const round = this.person.kind === 'boy' ? ROUND_THIN : ROUND_CUP
+      const round = this.person.holdsThin ? ROUND_THIN : ROUND_CUP
       this.inGrip = addGrip(this.mesh, 'L', round).held
       const right = addGrip(this.mesh, 'R', round)
       this.inRightGrip = right.held
