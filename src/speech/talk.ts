@@ -13,6 +13,9 @@ import { skipTurn, takeFreeTurn } from './turn'
 const HMM_AFTER_MS = 500
 const GIVE_UP_MS = 5_000
 const MOST_LETTERS = 300
+/** The server refuses more than these, and then nobody checks if the child is in trouble. */
+const MOST_TURNS = 4
+const MOST_TRIES = 2
 
 type Spoken = { words: Words; voice: Voice }
 const ready = (words: Words): Spoken => ({ words, voice: narrated(words) })
@@ -88,7 +91,13 @@ async function childSpeaks(story: FreeTalk, { again = [], card, nowYou }: Before
 
 /** Opens the mic, and gets an answer to what the child says. Gives '' if they were quiet, and nothing if the mic failed or something newer has started. */
 async function answerToChild(story: FreeTalk, isOver: () => boolean): Promise<Answer | '' | undefined> {
-  const thought = thinkAhead(story, { asked, part: part + 1, turn, tries, language: pickedLanguage() })
+  const thought = thinkAhead(story, {
+    asked,
+    part: part + 1,
+    turn: Math.min(turn, MOST_TURNS),
+    tries: Math.min(tries, MOST_TRIES),
+    language: pickedLanguage(),
+  })
   const said = await takeFreeTurn(thought.hear)
   const answering = thought.finish(isOver() ? undefined : said)
   if (isOver() || said === undefined) return
@@ -247,7 +256,8 @@ async function askPartner({ path, offline }: FreeTalk, question: Question, stopp
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ...question, said: said.slice(0, MOST_LETTERS), asked: asked.slice(0, MOST_LETTERS) }),
-      signal: AbortSignal.any([stopped, AbortSignal.timeout(GIVE_UP_MS)]),
+      // iPhones before iOS 17.4 don't have `any`. The server gives up by itself too.
+      signal: AbortSignal.any?.([stopped, AbortSignal.timeout(GIVE_UP_MS)]) ?? stopped,
     })
     if (!response.ok) throw new Error(`${response.status}`)
     return await response.json()

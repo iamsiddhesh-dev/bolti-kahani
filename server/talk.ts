@@ -74,7 +74,8 @@ async function readBody(req: IncomingMessage) {
   return body.length > MOST_BYTES ? '' : body
 }
 
-function readAsked(body: string): Asked | undefined {
+/** Gives nothing if the page asks for something we don't know. */
+export function readAsked(body: string): Asked | undefined {
   try {
     const { said, asked, part = 1, turn, tries, language } = JSON.parse(body)
     const isText = (text: unknown) => typeof text === 'string' && text.trim() !== '' && text.length <= MOST_LETTERS

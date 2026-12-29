@@ -4,7 +4,7 @@
 
 Hear the story in your mother tongue. Speak English to move it.
 
-**[Play it](https://talking-tales.onrender.com)** on a phone or a computer, with the sound on. Allow the mic when the browser asks.
+**[Play it](https://talking-tales.onrender.com)** in Chrome or Safari, on a phone or a computer, with the sound on. Allow the mic when the browser asks.
 
 ![A kite for each story, the boy speaking, Dada ji answering, and the water fairy with a gold axe](docs/game.jpg)
 
