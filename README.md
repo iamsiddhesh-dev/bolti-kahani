@@ -89,20 +89,7 @@ Take Sarvam out and the story can't move. Saaras, Prism, Sarvam 105B and Bulbul 
 | **Bulbul v4 Flash** `bulbul:v4-flash` | Speaks for Dada ji and the fairy live, and recorded most of the storytellers' lines in all ten languages |
 | **Bulbul v4 Pro** `bulbul:v4-pro` | Recorded 57 of the voices in the game, in eight languages, where it sounded better than Flash |
 
-```mermaid
-flowchart LR
-  Child([Child speaks]) --> Saaras[Saaras v4<br>live words]
-  Saaras -->|a line of the story| Story[The story moves]
-  Saaras -->|their own words| Safe[Prism<br>safe? English? does it fit?]
-  Safe -->|safe| Answer[Sarvam 105B<br>writes the answer]
-  Safe -->|not safe| Kind[A kind, ready-made line]
-  Safe -->|real trouble| Help[Kind words, then<br>the help page]
-  Answer --> Check[Our rules and Prism<br>check the answer]
-  Check -->|fine| Voice[Bulbul v4<br>says it]
-  Check -->|not fine, or over 4 s| Kind
-  Voice --> Story
-  Kind --> Story
-```
+![The child speaks and Saaras v4 hears it live. A line of the story moves the story on. In the free talk Prism checks if the words are safe, English and fitting, Sarvam 105B writes the answer, our rules and Prism check it, and Bulbul v4 says it. If anything fails or takes over 4 seconds, a kind ready-made line is used. Real trouble opens the help page with 112 and 1098.](docs/sarvam.webp)
 
 If Sarvam is slow or out of reach, a ready-made line steps in, so the talk goes on and the child isn't left waiting.
 
