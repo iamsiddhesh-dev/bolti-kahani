@@ -6,7 +6,7 @@ import { firstWords, narrated, voicesIn } from '../scenes/scene'
 import { coachVoices } from '../speech/coach'
 import { useLanguage, useProgress } from '../progress'
 import { useGame } from '../store'
-import { sceneToPlay } from '../story'
+import { sceneToPlay, STORIES } from '../story'
 import { loadVoices } from '../voices'
 import { gatherCompany, type Actors } from './company'
 import { loadModels } from './rig'
@@ -19,6 +19,13 @@ function build() {
   const group = new Group()
   group.add(company.group, ...Object.values(scenes).map((scene) => scene.group))
   return { group, scenes, company }
+}
+
+const pictures: HTMLImageElement[] = []
+/** The kites come right after the curtain, and their pictures with them. Without one the game works too. */
+function kitePictures() {
+  pictures.push(...Object.values(STORIES).map(({ picture }) => Object.assign(new Image(), { src: picture })))
+  return Promise.all(pictures.map((picture) => picture.decode().catch(() => {})))
 }
 
 /** Only the very first words must be here before play. These come next, on the first screen. */
@@ -40,9 +47,9 @@ export function Cast() {
     // The flying words are painted in this font, so it must be here first.
     const font = document.fonts.load("800 40px 'Baloo 2'", 'Wolf!')
     const voices = loadVoices([narrated(firstWords(storyOf(sceneToPlay())!))])
-    void Promise.all([loadModels(), font, voices]).then(() => {
-      setLoaded(true)
-    })
+    void Promise.all([loadModels(), font, voices, kitePictures()])
+      .then(() => document.fonts.ready) // the letters of the picked language, see App.tsx
+      .then(() => setLoaded(true))
   }, [])
 
   useEffect(() => {

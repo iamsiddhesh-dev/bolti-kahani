@@ -11,7 +11,7 @@ export const ta: Record<keyof typeof hi, string> = {
   'Oh no! His axe fell into the water!': 'ஐயோ! அவருடைய கோடாரி தண்ணீரில் விழுந்துவிட்டது!',
   'The water is deep, so he does not go in. Please call for help!':
     'தண்ணீர் ஆழமாக இருக்கிறது, அதனால் அவர் உள்ளே போகவில்லை. உதவிக்குக் கூப்பிடுங்கள்!',
-  'Please help me!': 'எனக்கு உதவி செய்யுங்கள்!',
+  'Please help me!': 'தயவுசெய்து எனக்கு உதவி செய்யுங்கள்!',
   'Maybe nobody heard. Let’s call again.': 'யாருக்கும் கேட்கவில்லை போல. வாருங்கள், மறுபடியும் கூப்பிடலாம்.',
   'Look! A water fairy! She wants to help.': 'பாருங்கள்! நீர் தேவதை! அவர் உதவ விரும்புகிறார்.',
 

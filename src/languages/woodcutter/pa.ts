@@ -11,7 +11,7 @@ export const pa: Record<keyof typeof hi, string> = {
   'Oh no! His axe fell into the water!': 'ਓਹੋ! ਉਸ ਦੀ ਕੁਹਾੜੀ ਪਾਣੀ ਵਿੱਚ ਡਿੱਗ ਪਈ!',
   'The water is deep, so he does not go in. Please call for help!':
     'ਪਾਣੀ ਡੂੰਘਾ ਹੈ, ਇਸ ਲਈ ਉਹ ਅੰਦਰ ਨਹੀਂ ਜਾਂਦਾ। ਮਦਦ ਲਈ ਆਵਾਜ਼ ਮਾਰੋ!',
-  'Please help me!': 'ਮੇਰੀ ਮਦਦ ਕਰੋ!',
+  'Please help me!': 'ਕਿਰਪਾ ਕਰਕੇ ਮੇਰੀ ਮਦਦ ਕਰੋ!',
   'Maybe nobody heard. Let’s call again.': 'ਸ਼ਾਇਦ ਕਿਸੇ ਨੇ ਸੁਣਿਆ ਨਹੀਂ। ਚਲੋ, ਫਿਰ ਤੋਂ ਆਵਾਜ਼ ਮਾਰੀਏ।',
   'Look! A water fairy! She wants to help.': 'ਦੇਖੋ! ਜਲਪਰੀ! ਉਹ ਮਦਦ ਕਰਨਾ ਚਾਹੁੰਦੀ ਹੈ।',
 

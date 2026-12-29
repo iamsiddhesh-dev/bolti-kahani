@@ -24,7 +24,7 @@ There are two stories, both well known in India, and the child is the hero of ea
 | They practise | calling, warning, convincing someone | asking for help, describing, saying yes and no in full sentences |
 
 1. **They speak, and things happen.** "Come here!" brings the sheep back. "No, it is not mine." sends the gold axe away. Each word lights up as it is heard.
-2. **They get help when they are stuck.** The storyteller says the line first. After one miss she helps, after two they say it together, and the story goes on. Nobody is told they are wrong.
+2. **They get help when they are stuck.** The storyteller says the line first. After one miss she helps. After two they say it together, and then anything the child says moves the story on. If they stay quiet, it waits. Nobody is told they are wrong.
 3. **They talk in their own words.** With Dada ji and the fairy there is no line to read, and the child says anything they can. The answer says their idea back in full, correct English and asks one small question. If the child speaks their home language, they are understood and get an English sentence to try.
 4. **They come back.** Both stories are open at any time. In today's practice they say a few lines from the stories again, from memory. A finished story or a practice opens the marigold of the day on the tail of the kite. A child who has to stop in the middle can go on from the same scene later that day.
 

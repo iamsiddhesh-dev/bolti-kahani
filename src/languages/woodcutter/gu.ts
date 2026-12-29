@@ -10,7 +10,7 @@ export const gu: Record<keyof typeof hi, string> = {
   'Oh no! His axe fell into the water!': 'અરે! એની કુહાડી પાણીમાં પડી ગઈ!',
   'The water is deep, so he does not go in. Please call for help!':
     'પાણી ઊંડું છે, એટલે એ અંદર જતો નથી. મદદ માટે બૂમ પાડો!',
-  'Please help me!': 'મારી મદદ કરો!',
+  'Please help me!': 'કૃપા કરીને મારી મદદ કરો!',
   'Maybe nobody heard. Let’s call again.': 'કદાચ કોઈએ સાંભળ્યું નહીં. ચાલો, ફરીથી બૂમ પાડીએ.',
   'Look! A water fairy! She wants to help.': 'જુઓ! જળપરી! એ મદદ કરવા માગે છે.',
 

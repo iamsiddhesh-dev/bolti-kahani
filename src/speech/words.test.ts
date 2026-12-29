@@ -47,3 +47,9 @@ test('pauses and extra words between the words are fine', () => {
   expect(lightUp('Go away, wolf!', 'Go. Um, away. You, wolf.')).toEqual([true, true, true])
   expect(lightUp('Go away, wolf!', 'go go away wolf wolf')).toEqual([true, true, true])
 })
+
+test('“Yes, it is mine” is as good as “Yes, that is mine!”', () => {
+  const line = 'Yes, that is mine!'
+  for (const heard of ['Yes, it is mine.', 'Yes it is mine', 'yes, mine']) expect(isSaid(line, lightUp(line, heard))).toBe(true)
+  for (const heard of ['Yes.', 'It is mine.', 'No, it is not mine.']) expect(isSaid(line, lightUp(line, heard))).toBe(false)
+})

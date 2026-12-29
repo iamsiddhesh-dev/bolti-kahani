@@ -11,7 +11,7 @@ export const mr: Record<keyof typeof hi, string> = {
   'Oh no! His axe fell into the water!': 'अरे! त्याची कुऱ्हाड पाण्यात पडली!',
   'The water is deep, so he does not go in. Please call for help!':
     'पाणी खोल आहे, म्हणून तो आत जात नाही. मदतीसाठी हाक मारा!',
-  'Please help me!': 'मला मदत करा!',
+  'Please help me!': 'कृपया मला मदत करा!',
   'Maybe nobody heard. Let’s call again.': 'कदाचित कोणी ऐकलं नाही. चला, पुन्हा हाक मारूया.',
   'Look! A water fairy! She wants to help.': 'बघा! जलपरी! तिला मदत करायची आहे.',
 

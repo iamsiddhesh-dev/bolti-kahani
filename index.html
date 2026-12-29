@@ -5,11 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
     <meta name="theme-color" content="#2a1d3a" />
     <meta name="description" content="A story game that helps children speak English. It only moves when they speak." />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource/baloo-2/files/baloo-2-latin-800-normal.woff2" />
+    <link rel="stylesheet" href="/src/ui/styles.css" />
+    <link rel="stylesheet" href="/src/ui/curtain.css" />
     <link rel="icon" href="/marigold.svg" />
     <title>Talking Tales</title>
   </head>
   <body>
     <div id="root"></div>
+    <!-- What a child sees until the village is drawn. It needs no script. The petals open one by one, see curtain.css. -->
+    <div id="curtain">
+      <p class="logo">Talking Tales</p>
+      <div class="opening">
+        <span><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <span><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <span><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

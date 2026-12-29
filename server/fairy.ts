@@ -40,7 +40,7 @@ export function createFairy(options: SarvamOptions): Character {
   async function answer(question: Asked, gone?: AbortSignal): Promise<Answer> {
     if (WANTS_TO_DIE.test(question.said)) return SOUNDS_HARD
     const { asked, part, turn, tries, language } = question
-    const words = withWholeAxes(question.said)
+    const words = asMeant(question.said)
     const said = toEnglishAxe(words, language)
     const timeUp = AbortSignal.timeout(timeLimitMs)
     const signal = gone ? AbortSignal.any([gone, timeUp]) : timeUp
@@ -116,6 +116,9 @@ function afterStory(said: string, looks: number) {
 /** How a speech machine may write “axe” after a small word like “my”. */
 const BROKEN_AXE = /\b(my|the|an?|old|his|your|brown|big|small|wood(?:en)?|iron) (?:ax|acts?|aks|ex|asks|x)\b/gi
 const withWholeAxes = (text: string) => text.replace(BROKEN_AXE, '$1 axe').replace(/\bax\b/gi, 'axe')
+/** Sarvam wrote this when a player said “wooden”. */
+const BROKEN_WOODEN = /\budan\b/gi
+const asMeant = (text: string) => withWholeAxes(text.replace(BROKEN_WOODEN, 'wooden'))
 
 /** What the axe is called at home, as a speech machine writes it in English letters. */
 const HOME_AXE: Record<Exclude<Language, 'en'>, RegExp> = {

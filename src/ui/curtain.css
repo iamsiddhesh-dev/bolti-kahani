@@ -1,0 +1,115 @@
+/*
+ * It covers everything until the village is drawn. It stands in index.html, so it is there before the game.
+ * Every petal is its own layer that only turns and grows, so the flower goes on opening while the phone is busy with the village.
+ */
+#curtain {
+  position: fixed;
+  z-index: 60;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 34px;
+  background: #f4d3a2 var(--sky);
+  transition: opacity 0.5s;
+}
+#curtain.is-open {
+  opacity: 0;
+}
+#curtain .logo {
+  font-size: 44px;
+}
+/* A unit of the drawing is 2 pixels big. The petals are the same as in Flower.tsx. */
+.opening {
+  position: relative;
+  width: 172px;
+  height: 172px;
+  animation: opening-turns 40s linear infinite;
+}
+.opening::after {
+  content: '';
+  position: absolute;
+  inset: 68px;
+  border-radius: 50%;
+  background: #e06a10;
+}
+.opening i {
+  --i: calc(var(--fives, 0) * 5 + var(--ones));
+  --turn: calc(var(--i) / var(--count) * 1turn + var(--more));
+  position: absolute;
+  left: 50%;
+  bottom: 50%;
+  width: calc((var(--wide) + 2) * 2px);
+  height: calc((var(--long) * 1.08 + 2) * 2px);
+  margin: 0 0 -2px calc((var(--wide) + 2) * -1px);
+  background: var(--petal) center / 100% 100%;
+  transform-origin: 50% calc(100% - 2px);
+  will-change: transform;
+  animation: petal-opens 0.42s calc((var(--before) + var(--i)) * 0.034s + 0.05s) cubic-bezier(0.2, 1.35, 0.4, 1) both;
+}
+.opening span:nth-child(1) {
+  --count: 14;
+  --before: 0;
+  --more: 0deg;
+  --long: 40;
+  --wide: 15;
+  --petal: url('./petal-outer.svg');
+}
+.opening span:nth-child(2) {
+  --count: 12;
+  --before: 14;
+  --more: 13deg;
+  --long: 30;
+  --wide: 14;
+  --petal: url('./petal-middle.svg');
+}
+.opening span:nth-child(3) {
+  --count: 9;
+  --before: 26;
+  --more: 26deg;
+  --long: 20;
+  --wide: 12;
+  --petal: url('./petal-inner.svg');
+}
+/* which petal it is: how many fives, and how many more */
+.opening i:nth-child(5n + 1) {
+  --ones: 0;
+}
+.opening i:nth-child(5n + 2) {
+  --ones: 1;
+}
+.opening i:nth-child(5n + 3) {
+  --ones: 2;
+}
+.opening i:nth-child(5n + 4) {
+  --ones: 3;
+}
+.opening i:nth-child(5n + 5) {
+  --ones: 4;
+}
+.opening i:nth-child(n + 6) {
+  --fives: 1;
+}
+.opening i:nth-child(n + 11) {
+  --fives: 2;
+}
+@keyframes petal-opens {
+  from {
+    transform: rotate(calc(var(--turn) - 40deg)) scale(0);
+  }
+  to {
+    transform: rotate(var(--turn));
+  }
+}
+@keyframes opening-turns {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .opening,
+  .opening i {
+    animation-duration: 0s;
+    animation-delay: 0s;
+  }
+}

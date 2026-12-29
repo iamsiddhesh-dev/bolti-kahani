@@ -9,7 +9,7 @@ export const hi = {
   'Oh no! His axe fell into the water!': 'अरे! उसकी कुल्हाड़ी पानी में गिर गई!',
   'The water is deep, so he does not go in. Please call for help!':
     'पानी गहरा है, इसलिए वह अंदर नहीं जाता। मदद के लिए पुकारिए!',
-  'Please help me!': 'मेरी मदद कीजिए!',
+  'Please help me!': 'कृपया मेरी मदद कीजिए!',
   'Maybe nobody heard. Let’s call again.': 'शायद किसी ने सुना नहीं। चलिए, फिर से पुकारते हैं।',
   'Look! A water fairy! She wants to help.': 'देखिए! जलपरी! वह मदद करना चाहती है।',
 

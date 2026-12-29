@@ -61,18 +61,23 @@ const FLIES_MS = 820
 const FLIES_AFTER_MS = 260
 const FLOWER_PX = 34
 
+/**
+ * Where the flower is after a part `u` of its way, from 0 to 1. It goes up first and then more and more to the side.
+ * That makes the bow, and it never flies past its place or turns back.
+ */
+export const onItsWay = (u: number, { x, y }: Spot): Spot => ({ x: u * u * x, y: (1.5 * u - 0.5 * u * u) * y })
+
 /** A flower flies in a bow from the mic to its place. `done` comes when it lands, or at once if there is no way to fly. */
 export function flyFlower(place: Element | undefined, done: () => void) {
   const mic = document.querySelector('.turn .mic')
   if (!mic || !place || wantsCalm()) return done()
   const [from, to] = [middleOf(mic), middleOf(place)]
   burst(from)
-  const [dx, dy] = [to.x - from.x, to.y - from.y]
+  const way = { x: to.x - from.x, y: to.y - from.y }
   const frames = Array.from({ length: 13 }, (_, i) => {
     const u = i / 12
     const v = 1 - u
-    const x = -180 * v * u + u * u * dx
-    const y = (1.5 * v * u + u * u) * dy
+    const { x, y } = onItsWay(u, way)
     return { transform: `translate(${x}px, ${y}px) scale(${2.6 * v * v + 4 * v * u + 0.85 * u * u}) rotate(${u * 300}deg)` }
   })
   let isOver = false

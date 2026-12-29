@@ -9,6 +9,7 @@ import { playTurnSounds } from '../scenes/turnSounds'
 import { followVoice } from '../speech/voice'
 import { isPaper, type PageName } from '../pages/names'
 import { useGame } from '../store'
+import { watchFirstFrames } from '../ui/curtain'
 import { buildWorld } from '../world/world'
 import { makeDawn } from './dawn'
 import { findOnScreen } from './onScreen'
@@ -92,6 +93,13 @@ function Director() {
   return null
 }
 
+/** Opens the curtain when the village and its people are drawn. */
+function Opening() {
+  const watch = useMemo(watchFirstFrames, [])
+  useFrame(() => watch(useGame.getState().ready))
+  return null
+}
+
 const isBehindPaper = ({ screen, page }: { screen: Screen; page: PageName }) => screen === 'home' && isPaper(page)
 
 const GLIDE_MS = 1500
@@ -138,6 +146,7 @@ export function Stage() {
       <Director />
       <World />
       <Cast />
+      <Opening />
     </Canvas>
   )
 }

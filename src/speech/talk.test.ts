@@ -33,6 +33,7 @@ vi.mock('../voices', () => ({
 vi.mock('./turn', () => ({
   endTurn: () => {},
   skipTurn: () => log.push('he believes'),
+  waitForChild: () => log.push('wait'),
   takeFreeTurn: async (onWords: (words: string, isFinal: boolean) => void) => {
     log.push('mic')
     for (const [words, isFinal, ms] of early.heard.splice(0)) {
@@ -99,11 +100,12 @@ test('he says "Hmm" only when his answer takes a while', async () => {
 
 const IDEA = ['5-idea', 'hi/calm/now-you', 'mic']
 const SHORTER = ['hi/calm/5-stuck', 'hi/calm/english/5-line', 'hi/calm/now-you', 'mic']
-const SAID_TOGETHER = ['hi/calm/together', 'hi/calm/english/5-line', 'he believes']
+const TOGETHER = ['hi/calm/together', 'hi/calm/english/5-line', 'hi/calm/now-you', 'mic']
+const SAID_TOGETHER = [...TOGETHER, 'he believes']
 
 test('words that give no reason: more help each time, then they say it together', async () => {
-  turns.push('it did nothing', 'mango', 'banana')
-  serverSays(unfit('It did nothing? Then why did you run here?'), unfit('A mango!'), unfit('A banana too!'))
+  turns.push('it did nothing', 'mango', 'banana', 'apple')
+  serverSays(unfit('It did nothing? Then why did you run here?'), unfit('A mango!'), unfit('A banana too!'), unfit('An apple!'))
   await talk(story)
   expect(log).toEqual([
     ...FIRST_TIME, 'new:It did nothing? Then why did you run here?',
@@ -116,6 +118,7 @@ test('words that give no reason: more help each time, then they say it together'
     ['You again? Is it another joke?', 1, 0],
     ['It did nothing? Then why did you run here?', 2, 1],
     ['A mango!', 3, 2],
+    ['A banana too!', 4, 3],
   ])
 })
 
@@ -139,8 +142,8 @@ test('home language: what they meant, in English, stands on the card. It wins hi
 })
 
 test('quiet after one try: the shorter help comes, and then they say it together', async () => {
-  turns.push('mango', '', 'banana')
-  serverSays(unfit('A mango!'), unfit('A banana!'))
+  turns.push('mango', '', 'banana', 'apple')
+  serverSays(unfit('A mango!'), unfit('A banana!'), unfit('An apple!'))
   await talk(story)
   expect(log).toEqual([...FIRST_TIME, 'new:A mango!', ...IDEA, ...SHORTER, 'new:A banana!', ...SAID_TOGETHER])
 })
@@ -153,12 +156,32 @@ test('quiet once: the narrator gives them something to say. It is not a turn', a
   expect(asked[0]).toMatchObject({ turn: 1, tries: 2 })
 })
 
-test('quiet twice: they say it together and he believes, without the server', async () => {
-  turns.push('', '')
+test('quiet twice: they say it together, and then any word is enough', async () => {
+  turns.push('', '', 'umm')
+  serverSays(unfit('What did you say?'))
+  await talk(story)
+  expect(log.slice(-6)).toEqual(['mic', ...SAID_TOGETHER])
+})
+
+test('quiet all the time: he never believes by himself. She invites them once more, and then the story waits', async () => {
+  turns.push('', '', '', '')
   serverSays()
   await talk(story)
-  expect(log.slice(-4)).toEqual(['mic', 'hi/calm/together', 'hi/calm/english/5-line', 'he believes'])
+  expect(log.slice(-9)).toEqual([...TOGETHER, ...TOGETHER, 'wait'])
+  expect(log).not.toContain('he believes')
   expect(asked).toEqual([])
+  expect(useGame.getState()).toMatchObject({ aside: null, talk: { partner: 'waiting' } })
+})
+
+test('real trouble is heard also when any word is enough', async () => {
+  useGame.setState({ screen: 'doubt', beat: 'line', stopping: false })
+  turns.push('', '', 'my uncle hits me')
+  serverSays({ believes: true, fits: true, recorded: ['soundsHard'] })
+  await talk(story)
+  expect(log.slice(-3, -1)).toEqual(['5-hard', 'hi/5-hard'])
+  expect(useGame.getState()).toMatchObject({ stopping: true, talk: { helpline: true, helping: true } })
+  keepPlaying()
+  closeHelpline()
 })
 
 test('no server: he has a ready-made line, and believes on the next turn', async () => {
@@ -242,9 +265,9 @@ test('if the child goes on after a pause, he answers all of it', async () => {
 })
 
 test('every voice has its own words on screen, also when the child is quiet', async () => {
-  turns.push('', '')
+  turns.push('', '', undefined)
   await talk(story)
-  expect(shown).toEqual(['next', 'Take your time. You can say:', 'The wolf is here!', 'next', 'Let’s say it together!', 'The wolf is here!'])
+  expect(shown).toEqual(['next', 'Take your time. You can say:', 'The wolf is here!', 'next', 'Let’s say it together!', 'The wolf is here!', 'next'])
 })
 
 const LOOKS = 'Your axe fell? What does your axe look like?'
@@ -267,15 +290,15 @@ test('the fairy asks two things. Help starts again with the second one', async (
 })
 
 test('quiet twice in the first part: they say it together, and she still asks the second thing', async () => {
-  turns.push('', '', 'brown')
-  serverSays(made('It is brown!', true))
+  turns.push('', '', 'umm', 'brown')
+  serverSays(unfit('What did you say?'), made('It is brown!', true))
   await talk(fairy)
   expect(log).toEqual([
     ...FIRST_TIME, 'hi/calm/5-stuck', 'hi/calm/english/w2-line-fell', 'hi/calm/now-you',
-    'mic', 'hi/calm/together', 'hi/calm/english/w2-line-fell', 'w2-looks', 'hi/calm/now-you',
+    'mic', 'hi/calm/together', 'hi/calm/english/w2-line-fell', 'hi/calm/now-you', 'mic', 'w2-looks', 'hi/calm/now-you',
     'mic', 'new:It is brown!', 'he believes',
   ])
-  expect(asked).toMatchObject([{ said: 'brown', asked: 'What does your axe look like?', part: 2, turn: 1, tries: 0 }])
+  expect(asked).toMatchObject([{ said: 'umm', part: 1 }, { said: 'brown', asked: 'What does your axe look like?', part: 2, turn: 1, tries: 0 }])
 })
 
 test('no server: the fairy still asks both things, and then looks for the axe', async () => {

@@ -13,7 +13,7 @@ export const T = {
 export function beatAt(t: number) {
   if (t < T.tell) return 'hello'
   if (t < T.line) return 'tell'
-  if (t < T.look) return 'line'
+  if (t < T.heard) return 'line'
   if (t < T.dive) return 'look'
   return t < T.end ? 'dive' : 'end'
 }

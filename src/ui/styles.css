@@ -33,6 +33,8 @@
   --leaf-dark: #1d6a38;
   --indigo: #2f3f7a;
   --night: #2a1d3a;
+  /* the sky over the village, for when the village is not drawn */
+  --sky: linear-gradient(#7fb0c6, #f4d3a2 52%, #fbd9a4);
   --bamboo: linear-gradient(#e9c67a, #c9973f 55%, #9c6d2a);
   --small: 15px;
   --text: 18px;
@@ -144,6 +146,9 @@ section {
 }
 section :is(button, .page-body) {
   pointer-events: auto;
+}
+.view {
+  background: var(--sky);
 }
 .view::after {
   content: '';
