@@ -144,6 +144,10 @@ function close(at: Vector3, round: number) {
       THUMB_FROM.y + y * Math.cos(angle) + z * Math.sin(angle),
       THUMB_FROM.z - y * Math.sin(angle) + z * Math.cos(angle),
     )
+    // Round something thin the end of the thumb bends too, or it would stand straight out beside it.
+    const past = Math.max(0, -at.z - round * 1.6)
+    at.z += past * 0.75
+    at.y += past * 1.1
   } else if (at.y > KNUCKLES) {
     // The fingers go round a circle in front of the palm.
     const angle = ((at.y - KNUCKLES) / (1 - KNUCKLES)) * Math.min((1 - KNUCKLES) / round, FARTHEST_ROUND)

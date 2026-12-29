@@ -113,9 +113,17 @@ function afterStory(said: string, looks: number) {
   return /\b(big|small|little|long|short|huge|tiny|heavy)\b/i.test(said) ? OLD_OR_NEW : BIG_OR_SMALL
 }
 
-/** How a speech machine may write “axe” after a small word like “my”. */
-const BROKEN_AXE = /\b(my|the|an?|old|his|your|brown|big|small|wood(?:en)?|iron) (?:ax|acts?|aks|ex|asks|x)\b/gi
-const withWholeAxes = (text: string) => text.replace(BROKEN_AXE, '$1 axe').replace(/\bax\b/gi, 'axe')
+/** “Axe” is a hard word for a speech machine. It writes “eggs”, “x” or “acts”, and nothing else in this story sounds like that. */
+const LIKE_AXE = String.raw`(?:ax|axis|acks|acts?|aks|eks|eggs?|ex|exe|asks|aches|x)(?![\w-])`
+const AFTER_SMALL_WORD = new RegExp(String.raw`\b(my|the|an?|old|new|his|your|brown|big|small|wood(?:en)?|iron|gold(?:en)?|silver|lost|drop(?:ped)?) ${LIKE_AXE}`, 'gi')
+/** “Eggs fell into the water”, but not “she asks” and not “eggs are nice”. */
+const BEFORE_WHAT_HAPPENED = new RegExp(
+  String.raw`\b${LIKE_AXE}(?= (?:(?:is|was|has|just) )*(?:f[ae]lls?|fallen|falling|feels?|felt|fail(?:s|ed)?|fill|drop(?:s|ped)?|slip(?:s|ped)?|gone|lost|old|brown|big|small|in(?:to)? (?:the )?water)\b)`, 'gi')
+const ALONE = new RegExp(String.raw`^\W*${LIKE_AXE}\W*$`, 'i')
+/** “My axe feel in the water” is “fell”, but “it feels heavy” is not. */
+const BROKEN_FELL = /\b(axe (?:(?:is|was|has|just) )?)(?:feels?|felt|fail(?:s|ed)?|fill)\b(?! (?:(?:very|so|too) )?(?:heavy|light|good|nice|old|new|big|small|sharp|hard|soft|cold|warm|wet|like)\b)/gi
+const withWholeAxes = (text: string) =>
+  text.replace(ALONE, 'axe').replace(AFTER_SMALL_WORD, '$1 axe').replace(BEFORE_WHAT_HAPPENED, 'axe').replace(/\bax\b/gi, 'axe').replace(BROKEN_FELL, '$1fell')
 /** Sarvam wrote this when a player said “wooden”. */
 const BROKEN_WOODEN = /\budan\b/gi
 const asMeant = (text: string) => withWholeAxes(text.replace(BROKEN_WOODEN, 'wooden'))

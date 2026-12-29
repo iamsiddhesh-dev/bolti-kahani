@@ -12,7 +12,7 @@ const TIMED: { at: number; play: () => void }[] = [
   { at: T.you, play: () => tell(captions.you) },
   { at: T.far, play: () => tell(captions.far) },
   { at: T.after + 0.2, play: () => tell(captions.after) }, // the end of the child's turn stops all voices, so not before
-  { at: T.day, play: () => tell(captions.alone) },
+  { at: T.alone + 0.1, play: () => tell(captions.alone) },
   { at: T.follow, play: () => hiss({ from: 500, to: 1900, length: 1.1, volume: 0.26 }) },
   // The last sheep wakes up with a jump.
   { at: T.wake, play: () => note({ from: 420, to: 840, length: 0.16, volume: 0.16 }, 'triangle') },

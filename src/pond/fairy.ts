@@ -13,7 +13,7 @@ import { cloth, measureHair } from './dress'
 import { WATER } from './shore'
 
 const FAIRY: Person = {
-  kind: 'salwar', height: 1, width: 1.02, head: 1.52,
+  kind: 'salwar', height: 1, width: 1.02, head: 1.52, holdsThin: true,
   colors: {
     top: '#22a7a0', trim: '#ffd25a', bottom: '#1f8f97', cloth: '#a8efe2', clothTrim: '#ffd25a', skin: '#cd9063',
     hair: '#173f56', feet: '#ffd25a',
@@ -134,8 +134,11 @@ function makeSkirt() {
   return { mesh, update }
 }
 
-/** Where on the handle her hand is. */
-const HELD_AT = 0.52
+/** Where on the handle her left hand is. */
+const HELD_AT = 0.57
+const HANDS_APART = 0.32
+/** How far the head of the axe is higher than its end, in radians. */
+const SLANT = 0.68
 const matrix = new Matrix4()
 const turn = new Quaternion()
 const spot = new Vector3()
@@ -211,36 +214,38 @@ export function makeFairy() {
     /** A finger to her chin, and she looks up. */
     wonder(amount: number) {
       rig.turnHead(0.14 * amount, -0.2 * amount)
-      rig.reach('ArmR', new Vector3(-0.07, 1.36, 0.22), new Vector3(-0.7, 0.75, 0.1), amount)
-      rig.turnHand('ArmR', new Vector3(0.45, 0.85, -0.1).normalize(), new Vector3(0.55, -0.2, -0.8).normalize(), amount)
+      rig.reach('ArmR', new Vector3(-0.12, 1.41, 0.24), new Vector3(-0.5, 0.4, 0.1), amount)
+      rig.turnHand('ArmR', new Vector3(0.5, 0.75, 0.15).normalize(), new Vector3(0.6, -0.25, -0.75).normalize(), amount)
     },
     /** Open hands: tell me. */
     invite(amount: number, now: number) {
       for (const [arm, side] of [['ArmL', 1], ['ArmR', -1]] as const) {
-        rig.reach(arm, new Vector3(side * 0.24, 1.22 + Math.sin(now * 2.1 + side) * 0.02, 0.34), new Vector3(side * 0.9, 0.85, -0.05), amount)
-        rig.turnHand(arm, new Vector3(side * 0.45, 0.25, 0.85).normalize(), new Vector3(side * -0.1, 0.97, -0.2).normalize(), amount)
+        rig.reach(arm, new Vector3(side * 0.3, 1.31 + Math.sin(now * 2.1 + side) * 0.02, 0.29), new Vector3(side * 0.75, 0.6, -0.3), amount)
+        rig.turnHand(arm, new Vector3(side * 0.38, 0.36, 0.84).normalize(), new Vector3(side * -0.25, 0.85, 0.2).normalize(), amount)
       }
     },
-    /** She holds an axe out in front of her, with its head up. `amount` 0 lets it go under the water. */
+    /** She holds an axe out in front of her on both hands, with its head on her left. `amount` 0 lets it go under the water. */
     offer(axe: Axe, amount: number, now: number) {
       axe.group.visible = amount > 0.01
       if (!axe.group.visible) return
       const { root } = rig
-      const y = lerp(0.8, 1.27, amount) + Math.sin(now * 1.25 + 0.4) * 0.008
-      const slant = 0.9
-      const along = new Vector3(Math.cos(slant), Math.sin(slant), 0)
+      const y = lerp(0.8, 1.33, amount) + Math.sin(now * 1.25 + 0.4) * 0.008
+      const along = new Vector3(Math.cos(SLANT), Math.sin(SLANT), 0)
 
-      // The left hand closes round the handle, and the right one is open under its end.
-      const fingers = new Vector3(0, 0.1, 1)
+      // Both palms look up under the handle, and the fingers close round it.
+      const fingers = new Vector3(0, 0.3, 1)
       fingers.addScaledVector(along, -fingers.dot(along)).normalize()
       const palm = new Vector3().crossVectors(fingers, along)
-      const hold = new Vector3(0.1, y, 0.28)
-      rig.reach('ArmL', hold, new Vector3(0.75, 0.7, -0.1), amount)
+      const left = new Vector3(0.08, y, 0.26)
+      // Each thumb is on the outside, so the right hand is the mirror picture of the left one.
+      const thumbs = 2 * rig.inGrip.x * rig.bones.WristL.getWorldScale(spot).y
+      const right = left.clone().addScaledVector(along, thumbs - HANDS_APART)
+      rig.reach('ArmL', left, new Vector3(0.8, 0.7, -0.2), amount)
       rig.turnHand('ArmL', fingers, palm, amount)
       rig.grip(amount)
-      const under = hold.clone().addScaledVector(along, -0.4).addScaledVector(palm, -0.03)
-      rig.reach('ArmR', under, new Vector3(-0.7, 0.62, -0.1), amount)
-      rig.turnHand('ArmR', new Vector3(0.2, 0.1, 0.97).normalize(), palm, amount)
+      rig.reach('ArmR', right, new Vector3(-0.8, 0.7, -0.2), amount)
+      rig.turnHand('ArmR', fingers, palm, amount)
+      rig.gripRight(amount)
 
       root.updateWorldMatrix(true, true)
       // Its flat side looks at the one she gives it to, and a little up.

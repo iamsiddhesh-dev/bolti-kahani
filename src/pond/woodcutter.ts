@@ -10,7 +10,7 @@ import { cloth, measureHair } from './dress'
 import { shoreAt } from './shore'
 
 const WOODCUTTER: Person = {
-  kind: 'lungi', height: 1, width: 1.12, head: 1.42,
+  kind: 'lungi', holdsThin: true, height: 1, width: 1.12, head: 1.42,
   colors: {
     top: '#fbe9c4', bottom: '#a8392c', clothTrim: '#ffd25a', cloth: '#2f7fb5', skin: '#a8693f', trim: '#e8cf9a', hair: '#2a1a1c',
     feet: '#6b3c22',
@@ -104,7 +104,7 @@ export function makeWoodcutter() {
     },
     /** One flat hand in front of him: no, thank you. */
     refuse(amount: number, now: number) {
-      rig.reach('ArmR', new Vector3(-0.2 + Math.sin(now * 9) * 0.05, 1.28, 0.36), new Vector3(-0.85, 0.8, 0), amount)
+      rig.reach('ArmR', new Vector3(-0.27 + Math.sin(now * 9) * 0.05, 1.36, 0.33), new Vector3(-0.7, 0.5, 0), amount)
       rig.turnHand('ArmR', new Vector3(-0.1, 1, 0.1).normalize(), new Vector3(0, -0.1, 1).normalize(), amount)
     },
     /** One hand on his heart: this is the truth. */
