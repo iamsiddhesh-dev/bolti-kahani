@@ -47,7 +47,7 @@ function Language() {
     <Panel className="my-language" title="Language">
       <button className="row" onClick={() => openPage('language')}>
         <span className="small-kite">
-          <Kite colors={MARIGOLD_KITE} pattern="sun" />
+          <Kite colors={MARIGOLD_KITE} />
           <strong lang={language}>{mine.letter}</strong>
         </span>
         <b className="t" lang={language}>{mine.name}</b>

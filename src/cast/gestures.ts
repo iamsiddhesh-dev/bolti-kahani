@@ -66,12 +66,23 @@ export function holdBelly(boy: Rig, amount: number) {
   }
 }
 
+/** Fists on his hips, to be brave. */
+export const fistsOnHips = (boy: Rig, amount: number) =>
+  both(boy, { at: [0.165, 0.66, 0.02], elbow: [1.2, 0.72, -0.4], fingers: [-0.3, -0.5, 0.81], palm: [-0.95, 0, -0.3], curl: 0.9 }, amount)
+
 /** One hand over his eyes, to look far. */
 export const lookFar = (boy: Rig, amount: number) =>
-  pose(boy, -1, { at: [0.165, 1.035, 0.15], elbow: [1, 0.7, 0.2], fingers: [-0.62, 0.7, 0.3], palm: [-0.7, -0.68, 0.1], curl: 0.06 }, amount)
+  pose(boy, -1, { at: [0.165, 1.03, 0.185], elbow: [1, 0.7, 0.2], fingers: [-0.5, 0.68, 0.54], palm: [-0.7, -0.68, 0.1], curl: 0.06 }, amount)
 
 /** The same for a villager. */
 export function shadeEyes(villager: Rig, amount: number) {
   const size = villager.person.height ?? 1
   pose(villager, 1, { at: [0.25 * size, 1.75 * size, 0.26], elbow: [1, 1.3, 0.3], fingers: [-0.88, 0.32, 0.25], palm: [-0.25, -0.9, 0.05], curl: 0.06 }, amount)
+}
+
+/** A man with a stick waves with his left hand. */
+export function waveFreeHand(villager: Rig, now: number, amount: number) {
+  const size = villager.person.height ?? 1
+  const wave = Math.sin(now * 6)
+  pose(villager, 1, { at: [(0.39 + wave * 0.04) * size, 1.6 * size, 0.2], elbow: [1, 1 * size, 0], fingers: [0.1 + wave * 0.28, 1, 0.08], palm: [0, -0.05, 1], curl: 0.08 }, amount)
 }

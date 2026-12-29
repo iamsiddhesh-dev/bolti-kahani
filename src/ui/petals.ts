@@ -1,4 +1,4 @@
-import { drawingAsText, FLOWER, petal } from './Flower'
+import { FLOWER, MIC, petal } from './Flower'
 
 const COLORS = ['#f07f13', '#ffa01f', '#ffc341']
 const PETAL = petal(20, 9)
@@ -57,38 +57,81 @@ export function petalsFall() {
   for (let i = 0; i < 5; i++) burst({ x: innerWidth * (0.1 + i * 0.2), y: innerHeight * 0.12 }, 5, 0.9)
 }
 
-const FLIES_MS = 820
-const FLIES_AFTER_MS = 260
-const FLOWER_PX = 34
+/**
+ * The whole way of a flower is one movement, so each part starts before the last one ends, in milliseconds: it opens over the mic
+ * until OPEN_MS, leaves, meets its bud, and lands while the bud opens.
+ */
+const OPEN_MS = 260
+const LEAVES_MS = 150
+const MEETS_MS = 1030
+export const LANDS_MS = 1100
+export const RESTS_MS = 1850
+const FRAME_MS = 1000 / 60
+/** How much it opens before it leaves, how small it is when it meets the bud, and how far the bow swings out for its length. */
+const OPEN = 1.12
+const IN_BUD = 0.6
+const BOW = 0.1
+
+const part = (ms: number, from: number, to: number) => Math.min(1, Math.max(0, (ms - from) / (to - from)))
+const soft = (u: number) => u * u * (3 - 2 * u)
+/** It leaves softly, is fastest half way, and comes in softly. */
+const flown = (u: number) => 1 - (1 - u * u) ** 2.3
+/** From 0 to 1, a bit too far and back, like a spring. */
+const spring = (ms: number) => 1 - Math.exp(-ms / 200) * (Math.cos(ms / 70) + 0.35 * Math.sin(ms / 70))
 
 /**
- * Where the flower is after a part `u` of its way, from 0 to 1. It goes up first and then more and more to the side.
- * That makes the bow, and it never flies past its place or turns back.
+ * Where the flower is, seen from its place on the garland, and how big. `mic` is where it starts, and `size` is how big the mic is.
+ * The bow swings out on the other side of the bud, so the flower never flies past its place.
  */
-export const onItsWay = (u: number, { x, y }: Spot): Spot => ({ x: u * u * x, y: (1.5 * u - 0.5 * u * u) * y })
-
-/** A flower flies in a bow from the mic to its place. `done` comes when it lands, or at once if there is no way to fly. */
-export function flyFlower(place: Element | undefined, done: () => void) {
-  const mic = document.querySelector('.turn .mic')
-  if (!mic || !place || wantsCalm()) return done()
-  const [from, to] = [middleOf(mic), middleOf(place)]
-  burst(from)
-  const way = { x: to.x - from.x, y: to.y - from.y }
-  const frames = Array.from({ length: 13 }, (_, i) => {
-    const u = i / 12
-    const v = 1 - u
-    const { x, y } = onItsWay(u, way)
-    return { transform: `translate(${x}px, ${y}px) scale(${2.6 * v * v + 4 * v * u + 0.85 * u * u}) rotate(${u * 300}deg)` }
-  })
-  let isOver = false
-  const flower = fly(drawingAsText(FLOWER, FLOWER_PX), from, frames, { duration: FLIES_MS, delay: FLIES_AFTER_MS, easing: 'cubic-bezier(.45, .05, .35, 1)', fill: 'backwards' })
-  void flower.finished.catch(() => {}).then(() => {
-    if (isOver) return
-    burst(to, 6, 0.4)
-    done()
-  })
-  return () => {
-    isOver = true
-    flower.cancel()
+export function flowerAt(ms: number, mic: Spot, size: number) {
+  const way = flown(part(ms, LEAVES_MS, LANDS_MS))
+  const out = BOW * 4 * way * (1 - way) * (mic.x < 0 ? -1 : 1)
+  const open = size * (1 + (OPEN - 1) * soft(part(ms, 0, OPEN_MS)))
+  return {
+    x: mic.x * (1 - way) + mic.y * out,
+    y: mic.y * (1 - way) - mic.x * out,
+    scale: open + (IN_BUD - open) * way ** 1.6 + (1 - IN_BUD) * spring(Math.max(0, ms - MEETS_MS)),
   }
+}
+
+const framesOf = (ms: number, frameAt: (ms: number) => Keyframe) =>
+  Array.from({ length: Math.round(ms / FRAME_MS) + 1 }, (_, i) => frameAt(i * FRAME_MS))
+
+/**
+ * The new flower of the garland comes from the mic to its bud. It is the same flower all the way, so nothing can jump when it lands.
+ * `done` comes when the bud is open, or at once if there is no way to fly.
+ */
+export function flyFlower(place: Element, done: () => void) {
+  const mic = document.querySelector('.turn .mic-flower')
+  const [flower, bud] = [place.querySelector<HTMLElement>('.flower'), place.querySelector('.bud')]
+  if (!mic || !flower || !bud || wantsCalm()) return done()
+  const [from, to] = [middleOf(mic), middleOf(place)]
+  const way = { x: from.x - to.x, y: from.y - to.y }
+  const size = ((mic.getBoundingClientRect().width / MIC.half) * MIC.scale * FLOWER.half) / flower.clientWidth
+  // With two animations of one element the browser would move it with the processor, and a slow phone is busy with the village.
+  flower.style.animation = 'none'
+  const flight = flower.animate(
+    framesOf(RESTS_MS, (ms) => {
+      const { x, y, scale } = flowerAt(ms, way, size)
+      return { translate: `${x}px ${y}px`, scale: `${scale}`, opacity: part(ms, 0, 120) }
+    }),
+    RESTS_MS,
+  )
+  const opening = bud.animate({ opacity: [1, 0] }, { duration: 140, delay: MEETS_MS, fill: 'forwards' })
+  // Something light has landed: its side of the string goes down a little and swings out.
+  const garland = place.parentElement!
+  const { left, width } = garland.getBoundingClientRect()
+  const side = ((to.x - left) / width) * 2 - 1
+  const swing = garland.animate(
+    framesOf(1100, (ms) => {
+      const now = Math.exp(-ms / 260) * Math.sin(ms / 95)
+      return { translate: `0 ${4 * now}px`, rotate: `${1.6 * side * now}deg` }
+    }),
+    { duration: 1100, delay: MEETS_MS },
+  )
+  opening.onfinish = () => {
+    burst(to, 5, 0.4)
+    done()
+  }
+  return () => [flight, opening, swing].forEach((move) => move.cancel())
 }

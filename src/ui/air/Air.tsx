@@ -94,7 +94,7 @@ export function Air() {
             aria-label={en}
             aria-disabled={!canStart}
           >
-            <Kite colors={colors} pattern="sun" />
+            <Kite colors={colors} />
             <img src={picture} alt="" draggable={false} />
             <KiteName en={!ready ? 'Opening…' : (words ?? en)} isNews={!!words} />
             <span className="kite-go"><PlayIcon /></span>

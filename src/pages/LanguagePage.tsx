@@ -1,9 +1,9 @@
 import { useEffect, useState, type CSSProperties } from 'react'
-import { LANGUAGES, type Language } from '../languages'
+import { LANGUAGES, translate, type Language } from '../languages'
 import { useProgress } from '../progress'
 import { narrated } from '../scenes/scene'
 import { Hand } from '../ui/Hand'
-import { Kite, KiteString, type KitePattern } from '../ui/Kite'
+import { Kite, KiteString } from '../ui/Kite'
 import { CREAM_KITE, MARIGOLD_KITE, PINK_KITE, RED_KITE, TEAL_KITE, YELLOW_KITE } from '../ui/kiteColors'
 import { T } from '../ui/kit'
 import { hush, say } from '../voices'
@@ -15,7 +15,6 @@ import { ask, nameVoice } from './welcomeWords'
 const COLORS = [
   MARIGOLD_KITE, TEAL_KITE, PINK_KITE, RED_KITE, YELLOW_KITE, CREAM_KITE, PINK_KITE, TEAL_KITE, YELLOW_KITE, RED_KITE,
 ]
-const PAINTED: KitePattern[] = ['sun', 'sides', 'corners', 'moon', 'band', 'frame']
 
 /** A kite glows at least this long while its name is said. */
 const NAME_MS = 850
@@ -59,27 +58,32 @@ export function LanguagePage() {
   return (
     <>
       {!picked && <KiteString to=".kite.is-first" />}
-      <section className={`language ${picked ? 'is-picked' : ''}`}>
-        <h1 className="sign"><T en={ask.en} /></h1>
-        {LANGUAGES.map(({ code, letter, name }, i) => {
-          const colors = COLORS[i % COLORS.length]
-          const state = `${code === mine ? 'is-first' : ''} ${i === told ? 'is-told' : ''} ${code === picked ? 'is-mine' : ''}`
-          return (
-            <button
-              key={code}
-              className={`kite ${state}`}
-              style={{ ...placeOf(i), color: colors.ink }}
-              onClick={() => pick(code)}
-            >
-              <Kite colors={colors} pattern={PAINTED[i % PAINTED.length]} />
-              <strong lang={code}>{letter}</strong>
-              <b lang={code}>{name}</b>
-            </button>
-          )
-        })}
-        {!picked && told === LANGUAGES.length && (
-          <span className="kite-hand" style={placeOf(LANGUAGES.findIndex(({ code }) => code === mine))}><Hand /></span>
-        )}
+      {/* Nobody sees it. The browser gets the letters of the new language now, and not when the kite of Home comes. */}
+      {picked && <p aria-hidden><T en="Today’s practice" /></p>}
+      <section className={`language ${told > 0 ? 'has-landed' : ''} ${picked ? 'is-picked' : ''}`}>
+        {/* It keeps its language. New words would make it jump while it flies off. */}
+        <h1 className="sign"><b className="t" lang={mine}>{translate(ask.en, mine)}</b></h1>
+        <div className="kites">
+          {LANGUAGES.map(({ code, letter, name }, i) => {
+            const colors = COLORS[i % COLORS.length]
+            const state = `${code === mine ? 'is-first' : ''} ${i === told ? 'is-told' : ''} ${code === picked ? 'is-mine' : ''}`
+            return (
+              <button
+                key={code}
+                className={`kite ${state}`}
+                style={{ ...placeOf(i), color: colors.ink }}
+                onClick={() => pick(code)}
+              >
+                <Kite colors={colors} />
+                <strong lang={code}>{letter}</strong>
+                <b lang={code}>{name}</b>
+              </button>
+            )
+          })}
+          {!picked && told === LANGUAGES.length && (
+            <span className="kite-hand" style={placeOf(LANGUAGES.findIndex(({ code }) => code === mine))}><Hand /></span>
+          )}
+        </div>
       </section>
     </>
   )

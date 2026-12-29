@@ -54,9 +54,11 @@ function headShape() {
   b.blob([0, -0.05, 0.27], [0.085, 0.075, 0.09], 'dark', SKIN)
   for (const side of [-1, 1]) {
     b.blob([0.17 * side, 0.03, 0.04], [0.1, 0.035, 0.055], 'dark', SKIN) // ear
+    // The head is lumpy, and its left side is further back.
+    const front = side > 0 ? 0.233 : 0.248
     // Both eyes look forward, so one sheep has two of them from the front and from half the side.
-    b.blob([0.066 * side, 0.08, 0.243], [0.044, 0.049, 0.042], 'cloud', { rough: 0, detail: 1, shade: [1, 1] })
-    b.blob([0.069 * side, 0.097, 0.272], [0.024, 0.028, 0.019], 'dark', { rough: 0, detail: 1, shade: [0.4, 0.4] })
+    b.blob([0.064 * side, 0.068, front], [0.031, 0.035, 0.026], 'cloud', { rough: 0, detail: 1, shade: [1, 1] })
+    b.blob([0.065 * side, 0.07, front + 0.021], [0.019, 0.022, 0.012], 'dark', { rough: 0, detail: 1, shade: [0.4, 0.4] })
   }
   b.blob([0, 0.14, 0.04], [0.14, 0.1, 0.13], 'whiteCloth', WOOL)
   // Red collar and a brass bell.

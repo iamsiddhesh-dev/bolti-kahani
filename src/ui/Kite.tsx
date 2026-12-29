@@ -1,38 +1,9 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef } from 'react'
 import { onScreen } from '../stage/onScreen'
 import type { KiteColors } from './kiteColors'
 
-/** What is painted on the paper. */
-const PATTERNS = {
-  sun: ({ light, shade }) => (
-    <>
-      <path d="M0,-50 L16,-34 L0,-18 L-16,-34Z" fill={shade} opacity=".55" />
-      <path d="M-50,0 L-34,-16 L-34,16Z M50,0 L34,-16 L34,16Z M0,50 L-14,36 H14Z" fill={light} opacity=".8" />
-    </>
-  ),
-  sides: ({ light }) => <path d="M-50,0 L-38,-12 L12,38 L0,50Z M50,0 L38,-12 L-12,38 L0,50Z" fill={light} opacity=".55" />,
-  corners: ({ ink }) => (
-    <path d="M0,-50 L18,-32 L0,-14 L-18,-32Z M-50,0 L-36,-14 L-36,14Z M50,0 L36,-14 L36,14Z" fill={ink} opacity=".28" />
-  ),
-  moon: ({ light, ink }) => (
-    <>
-      <circle r="33" fill={light} opacity=".4" />
-      <circle r="33" fill="none" stroke={ink} strokeWidth="1.5" opacity=".35" />
-    </>
-  ),
-  band: ({ light }) => <path d="M-25,-25 L25,25 L14,36 L-36,-14Z" fill={light} opacity=".5" />,
-  frame: ({ ink }) => (
-    <path
-      d="M0,-50 L50,0 L38,0 L0,-38 L-38,0 L-50,0Z M0,50 L50,0 L38,0 L0,38 L-38,0 L-50,0Z"
-      fill={ink}
-      opacity=".22"
-    />
-  ),
-} satisfies Record<string, (colors: KiteColors) => ReactNode>
-export type KitePattern = keyof typeof PATTERNS
-
-/** A paper kite with two bamboo sticks and a fringe. The paper is 100 wide in a box of 104. */
-export function Kite({ colors, pattern }: { colors: KiteColors; pattern: KitePattern }) {
+/** The one kite of the game: paper with two bamboo sticks and a fringe. Only the colours change. The paper is 100 wide in a box of 104. */
+export function Kite({ colors }: { colors: KiteColors }) {
   const { left, low, light, shade } = colors
   return (
     <svg className="paper-kite" viewBox="-52 -52 104 118" aria-hidden>
@@ -48,7 +19,8 @@ export function Kite({ colors, pattern }: { colors: KiteColors; pattern: KitePat
       <path d="M0,-50 L50,0 L0,0Z" fill={light} />
       <path d="M-50,0 L0,0 L0,50Z" fill={low} />
       <path d="M50,0 L0,50 L0,0Z" fill={shade} />
-      {PATTERNS[pattern](colors)}
+      <path d="M0,-50 L16,-34 L0,-18 L-16,-34Z" fill={shade} opacity=".55" />
+      <path d="M-50,0 L-34,-16 L-34,16Z M50,0 L34,-16 L34,16Z M0,50 L-14,36 H14Z" fill={light} opacity=".8" />
       <path d="M-49,0 Q0,-44 49,0 M0,-49 V49" fill="none" stroke="#571a17" strokeWidth="2.6" opacity=".4" />
       <path d="M-49,0 Q0,-44 49,0 M0,-49 V49" fill="none" stroke="#e9c67a" strokeWidth="1.1" opacity=".75" />
       <path d="M0,-46 L46,0 L0,46 L-46,0Z" fill="none" stroke="#fff" opacity=".32" />
@@ -58,6 +30,7 @@ export function Kite({ colors, pattern }: { colors: KiteColors; pattern: KitePat
 }
 
 const LOOK_EVERY_MS = 300
+const FLIES_IN_MS = 1500
 
 /** From the middle of a kite to the boy's hand, with a slow wave of wind in it. `to` finds the kite on the page. */
 export function KiteString({ to }: { to: string }) {
@@ -66,13 +39,14 @@ export function KiteString({ to }: { to: string }) {
     let request = 0
     let isOdd = false
     let lookedAt = -Infinity
+    const startedAt = performance.now()
     let kite: { x: number; y: number } | undefined
     const draw = (now: number) => {
       request = requestAnimationFrame(draw)
       isOdd = !isOdd
       if (isOdd) return // every second frame is enough for a string
-      // The kite sways round its own middle, so its place is only looked up now and then.
-      if (now - lookedAt > LOOK_EVERY_MS) {
+      // The kite flies in first. After that it sways round its own middle, so its place is only looked up now and then.
+      if (now - startedAt < FLIES_IN_MS || now - lookedAt > LOOK_EVERY_MS) {
         lookedAt = now
         const box = document.querySelector(to)?.getBoundingClientRect()
         kite = box && { x: box.left + box.width / 2, y: box.top + box.height / 2 }

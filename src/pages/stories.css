@@ -7,7 +7,7 @@
   display: grid;
   justify-items: center;
   align-content: start;
-  gap: 18px;
+  gap: 24px; /* the fringe of the kite hangs into it */
   padding: 6px 0;
   line-height: 1.12;
   text-align: center;

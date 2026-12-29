@@ -50,7 +50,7 @@ export function makeVillagers({ villagers, faces }: Company) {
       faces[i].shutEyes((now + i * 0.7) % 3.9 < 0.13)
 
       // "No, no": Aunty looks at Uncle, shakes her head and waves it away.
-      const no = i === AUNTY ? smooth(T.joke, T.joke + 0.2, t) * (1 - smooth(T.back - 0.1, T.back + 0.3, t)) : 0
+      const no = i === AUNTY ? smooth(T.joke, T.joke + 0.35, t) * (1 - smooth(T.back - 0.1, T.back + 0.3, t)) : 0
       villager.turnHead(no * (0.35 + Math.sin(now * 4) * 0.16), listens * -0.12)
       const wave = Math.sin(now * 4)
       pose(villager, -1, { at: [0.27 + wave * 0.04, 1.27 * height, 0.31], elbow: [0.85, 0.75, 0], fingers: [0.1 + wave * 0.22, 1, 0.1], palm: [0, -0.1, 1] }, no)

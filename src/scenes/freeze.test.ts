@@ -130,7 +130,7 @@ function play(screen: Screen, { at, freeze = FRAME, stops, stalls = 0 }: Trouble
   expect(real).toBeLessThan(200)
   // Steps and drums come many times a second, so only what comes once is counted: all but these.
   const once = game.sounds.filter((name) => name === 'note' || name === 'bell')
-  return { beats, said: game.said, once: once.length, worst, ahead, real, left }
+  return { beats, said: game.said, once: once.length, notes: once.filter((name) => name === 'note').length, worst, ahead, real, left }
 }
 
 const screens = (Object.keys(SCENES) as Screen[]).filter((screen) => storyOf(screen))
@@ -146,7 +146,7 @@ test.each(cases)('%s: a picture frozen for %d s in any voice skips nothing and s
   expect(calm.worst).toBeLessThan(0.13)
   for (let at = 0; at < calm.said.length; at++) {
     const { worst, ahead: _, real, left, ...seen } = play(screen, { at, freeze })
-    expect(seen).toEqual({ beats: calm.beats, said: calm.said, once: calm.once })
+    expect(seen).toEqual({ beats: calm.beats, said: calm.said, once: calm.once, notes: calm.notes })
     expect(worst).toBeLessThan(0.13)
     // Only the time after the voice is lost. The rest is made up for, even if the voice ended before the picture was back.
     expect(real - calm.real).toBeLessThan(Math.max(0, freeze - left) + Math.min(freeze, left) / 3 + 0.4)
@@ -186,6 +186,6 @@ test.each(screens)('%s: the question in a silent moment changes nothing at all',
 test.each(screens)('%s: without any sound the story goes the same way', (screen) => {
   const calm = play(screen)
   game.isSilent = true
-  const { beats, said, once } = play(screen)
-  expect({ beats, said, once }).toEqual({ beats: calm.beats, said: calm.said, once: calm.once })
+  const { beats, said, notes } = play(screen) // the bells of the sheep ring for as long as they walk
+  expect({ beats, said, notes }).toEqual({ beats: calm.beats, said: calm.said, notes: calm.notes })
 })

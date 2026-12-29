@@ -149,6 +149,9 @@
 .sign [lang='ta'] {
   font-size: 18px;
 }
+.page-top .sign:has([lang='ta']) {
+  padding-inline: 12px;
+}
 
 /* tablets and laptops */
 @container game (min-width: 700px) and (min-height: 481px) {

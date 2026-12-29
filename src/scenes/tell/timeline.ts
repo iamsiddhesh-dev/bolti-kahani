@@ -1,13 +1,13 @@
 /** When each part of the scene starts, in seconds. */
 export const T = {
-  hello: 0.5, // "What happened?"
-  tell: 4.6, // the narrator tells the child what to do
-  line: 9.4, // the talk starts
-  speak: 9.5, // the clock waits here until the child has told her everything
-  heard: 9.6,
-  look: 9.9, // "I will look for it!"
-  dive: 13.4,
-  end: 15.4,
+  hello: 0.4, // "What happened?"
+  tell: 4.1, // the narrator tells the child what to do
+  line: 8, // the talk starts
+  speak: 8.1, // the clock waits here until the child has told her everything
+  heard: 8.2,
+  look: 8.5, // "I will look for it!"
+  dive: 12.1,
+  end: 13.9,
 }
 
 export function beatAt(t: number) {

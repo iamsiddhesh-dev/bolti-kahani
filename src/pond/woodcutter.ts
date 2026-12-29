@@ -6,7 +6,7 @@ import { lerp } from '../math'
 import { SIDES } from '../scenes/callOut'
 import { Builder } from '../world/builder'
 import { AXE, type Axe } from './axe'
-import { cloth, measureHair, underMoustache } from './dress'
+import { cloth, measureHair } from './dress'
 import { shoreAt } from './shore'
 
 const WOODCUTTER: Person = {
@@ -48,7 +48,7 @@ const place = new Vector3()
 /** The man of this story. The child is him today. */
 export function makeWoodcutter() {
   const rig = new Rig(WOODCUTTER)
-  const face = new Face(rig, underMoustache(rig))
+  const face = new Face(rig)
   const hair = measureHair(rig)
   const across = (hair.max.x - hair.min.x) * 0.92
   const headCloth = new Mesh(headClothShape(), cloth)
@@ -109,7 +109,7 @@ export function makeWoodcutter() {
     },
     /** One hand on his heart: this is the truth. */
     heart(amount: number) {
-      rig.reach('ArmR', new Vector3(-0.1, 1.17, 0.2), new Vector3(-0.9, 0.75, 0.1), amount)
+      rig.reach('ArmR', new Vector3(-0.1, 1.17, 0.25), new Vector3(-0.9, 0.75, 0.2), amount)
       rig.turnHand('ArmR', new Vector3(0.8, 0.6, 0.02).normalize(), new Vector3(0, 0, -1), amount)
     },
     /** Both arms up: hurrah! */

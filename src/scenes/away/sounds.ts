@@ -34,7 +34,7 @@ const TIMED: { at: number; play: () => void }[] = [
   { at: T.gone + 0.15, play: () => void say(narrated(captions.gone)) },
   { at: T.well, play: () => void say(narrated(captions.well)) },
   { at: T.tea, play: () => void say(narrated(captions.tea)) },
-  { at: T.safe + 0.3, play: () => void say(narrated(captions.safe)) },
+  { at: T.safe + 0.1, play: () => void say(narrated(captions.safe)) },
   { at: T.bye + 0.2, play: () => void say(narrated(captions.bye)) },
   { at: T.end - 0.7, play: () => [659, 784, 1047].forEach((pitch, i) => bell(pitch, 0.15, i * 0.12)) },
 ]

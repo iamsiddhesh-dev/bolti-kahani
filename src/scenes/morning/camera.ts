@@ -45,14 +45,8 @@ const MOVES: Move[] = [
     width: 0.9, ease: easeInOut,
   },
   {
-    until: T.yawn - 0.3,
-    from: frame([3.4, H + 2, -7.4], [-0.2, H + 0.6, -1.2], 42),
-    to: frame([2.8, H + 1.6, -6], [-0.1, H + 0.7, -1.2], 38),
-    width: 1.1, ease: easeInOut,
-  },
-  {
     until: T.end,
-    from: frame([2.8, H + 1.6, -6], [-0.1, H + 0.7, -1.2], 38),
+    from: frame([3.4, H + 2, -7.4], [-0.2, H + 0.6, -1.2], 42),
     to: frame([1.9, H + 1.3, -4.4], [-0.1, H + 0.74, -1.2], 34),
     raise: 0.12, width: 0.72, ease: easeInOut,
   },
@@ -64,7 +58,7 @@ const side = new Vector3()
 
 /** From over the village down to the path, and then backwards in front of the boy. */
 function findTheBoy(shot: Shot, t: number) {
-  const k = easeInOut(smooth(0.4, 4.6, t))
+  const k = easeInOut(smooth(0.2, 3.4, t))
   pointOnPath(boyProgress(t) + lerp(0.075, 0.05, smooth(4, T.everyDay, t)), 1.1, ahead, side)
   ahead.y += 1.15
   shot.from.lerpVectors(HIGH.from, ahead, k)

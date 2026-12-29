@@ -1,7 +1,7 @@
 import { Vector3 } from 'three'
 import type { Company } from '../../cast/company'
 import { makeCups } from '../../cast/cup'
-import { pose } from '../../cast/gestures'
+import { pose, waveFreeHand } from '../../cast/gestures'
 import type { Rig } from '../../cast/rig'
 import { smooth } from '../../math'
 import { heightAt } from '../../world/ground'
@@ -21,7 +21,7 @@ export function makeVillagers({ villagers, faces, boy }: Company) {
   /** Some clap once and the others nod, not all in the same moment. */
   function beGlad(villager: Rig, i: number, t: number) {
     const since = t - T.gone - 0.2 - ((i * 0.37) % 0.6)
-    if (i !== DADA_JI && i % 2) clapOnce(villager, since)
+    if (i % 2 && !villager.hasStick) clapOnce(villager, since)
     else nod(villager, since)
   }
 
@@ -55,17 +55,17 @@ export function makeVillagers({ villagers, faces, boy }: Company) {
       const toBoy = angleTo(BOY_SPOT.x - place.x, BOY_SPOT.z - place.z)
       const looks = smooth(T.well - 0.5 + i * 0.05, T.well + i * 0.05, t)
       root.rotation.y = atEnd ? -0.1 - place.x * 0.08 : turnTo(TO_WOLF, toBoy, looks)
-      const waving = t > T.bye + 0.4 && isDada
-      villager.play(waving ? 'Wave' : i % 3 === 2 ? 'Idle' : 'Idle_Neutral', { fade: 0.25, offset: clipOffset(i) })
+      villager.play(i % 3 === 2 ? 'Idle' : 'Idle_Neutral', { fade: 0.25, offset: clipOffset(i) })
       villager.update(dt)
 
       const shouting = smooth(T.heard, T.heard + 0.15, t) * (1 - smooth(T.hit + 0.4, T.hit + 0.9, t))
       const joy = smooth(T.gone, T.gone + 0.15, t) * (1 - smooth(T.well - 0.6 + i * 0.08, T.well - 0.2 + i * 0.08, t))
-      if (t < T.gone && i % 2 === 0) handsOnHips(villager, 1)
+      if (i % 2 === 0) handsOnHips(villager, 1 - smooth(T.gone, T.gone + 0.5, t))
       villager.bend(0.14 * shouting)
       beGlad(villager, i, t)
       nod(villager, t - T.bye - 0.6 - ((i * 0.37) % 1.2))
       if (isDada) patHead(villager, now, smooth(T.well - 0.2, T.well + 0.2, t) * (1 - smooth(T.safe - 0.1, T.safe, t)))
+      if (isDada) waveFreeHand(villager, now, smooth(T.bye + 0.3, T.bye + 0.8, t))
       if (i === AUNTY) drinkTea(villager, t, now)
 
       const talks =

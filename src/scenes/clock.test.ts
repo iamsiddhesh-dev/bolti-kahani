@@ -1,8 +1,10 @@
 import { afterEach, expect, test, vi } from 'vitest'
 import { NO_TALK, useGame } from '../store'
-import { startScene, withVoice } from './clock'
+import { advanceClock, clock, startScene, withVoice } from './clock'
+import { SCENES, storyOf, type Screen } from '.'
+import type { Story } from './scene'
 
-const { sound } = vi.hoisted(() => ({ sound: { playing: undefined as { voice: object; seconds: number } | undefined } }))
+const { sound } = vi.hoisted(() => ({ sound: { playing: undefined as { voice: object; seconds: number; isOver?: true } | undefined } }))
 vi.mock('../sound', async (original) => ({ ...(await original<object>()), voicePlaying: () => sound.playing }))
 
 afterEach(() => {
@@ -67,4 +69,47 @@ test('the voice never takes the clock into the turn of the child, or on from it'
   frame(10.5)
   sound.playing.seconds = 5
   expect(frame(11.2)).toBeCloseTo(11.2 + FRAME)
+})
+
+/** Two parts with a rest between them. Says when the second part began, in seconds that really went by. */
+function playRest(voiceLasts: number) {
+  const heard: number[] = []
+  const story: Story = {
+    number: 1, captions: {}, times: { speak: 10, heard: 11, end: 20 }, rests: [[3, 6]],
+    beatAt: (t) => (t < 6 ? 'one' : 'two'),
+    playSounds: (before, t) => void (before < 6 && t >= 6 && heard.push(t)),
+  }
+  startScene('home')
+  useGame.setState({ screen: 'morning', beat: 'one' })
+  let real = 0
+  for (; clock.t < 6 && real < 20; real += FRAME) {
+    if (real > 1 && voiceLasts && !sound.playing) sound.playing = { voice: {}, seconds: 0 }
+    if (sound.playing && !sound.playing.isOver) {
+      sound.playing.seconds += FRAME
+      if (sound.playing.seconds >= voiceLasts) sound.playing.isOver = true
+    }
+    advanceClock(story, FRAME)
+  }
+  expect(heard).toHaveLength(1)
+  return real
+}
+
+test('when a part is told, the clock leaves out the rest of it, and the next part still begins once', () => {
+  expect(playRest(3.5)).toBeCloseTo(4.5, 0) // right after the voice
+  sound.playing = undefined
+  expect(playRest(1)).toBeCloseTo(3, 1) // not before there is nothing new to see
+})
+
+test('a voice that never came leaves time to read the words', () => {
+  expect(playRest(0)).toBeCloseTo(6, 1)
+})
+
+const screens = (Object.keys(SCENES) as Screen[]).filter((screen) => storyOf(screen)?.rests)
+test.each(screens)('%s: every rest ends where the next part begins', (screen) => {
+  const { beatAt, rests } = storyOf(screen)!
+  for (const [from, to] of rests!) {
+    expect(from).toBeLessThan(to)
+    expect(beatAt(from)).toBe(beatAt(to - 0.001))
+    expect(beatAt(to)).not.toBe(beatAt(from))
+  }
 })

@@ -28,18 +28,22 @@ export function stageFell(company: Company) {
     }
     if (t > T.slip && t < T.splash) {
       const k = clamp((t - T.slip) / (T.splash - T.slip))
+      // His empty hands go after it. They start where he held it.
+      const reaches = smooth(0, 0.4, k)
+      man.stand(x, z, TO_FAIRY, now, 0)
+      man.hold(axes.old, 1, { amount: 1 - reaches })
+      man.ask(reaches, now)
+      man.face.openMouth(0.7 * smooth(0, 0.3, k))
+      // The axe leaves from the hand as it was.
       const { position, quaternion } = axes.old.group
       hand.copy(position)
-      quaternion.premultiply(spin.setFromAxisAngle(SPIN_AXIS, -k * Math.PI * 2.4))
+      // It spins slowly at first, or its head would go through him.
+      quaternion.premultiply(spin.setFromAxisAngle(SPIN_AXIS, -k * k * Math.PI * 2.4))
       position.set(
         lerp(hand.x, FALLS_AT.x, k),
         lerp(hand.y, WATER - 0.35, k * k) + Math.sin(k * Math.PI) * HOW_HIGH,
         lerp(hand.z, FALLS_AT.z, k),
       )
-      // His empty hands go after it.
-      man.stand(x, z, TO_FAIRY, now, 0)
-      man.ask(smooth(0, 0.3, k), now)
-      man.face.openMouth(0.7 * smooth(0, 0.3, k))
     }
     drops.splash(0, FALLS_AT.x, FALLS_AT.z, t - T.splash)
     water.ring(0, FALLS_AT.x, FALLS_AT.z, t - T.splash, t > T.splash ? 1 : 0)
@@ -49,6 +53,7 @@ export function stageFell(company: Company) {
       const worries = smooth(T.splash, T.splash + 0.25, t) * (1 - smooth(T.deep + 1.6, T.deep + 2.1, t))
       const looksDown = smooth(T.deep + 1.6, T.deep + 2.1, t) * (1 - smooth(T.line, T.line + 0.4, t))
       const amazed = smooth(T.shine + 0.2, T.shine + 0.6, t)
+      man.ask(1 - smooth(T.splash, T.splash + 0.3, t), now)
       man.worry(worries)
       man.rig.bend(0.16 * looksDown)
       man.rig.turnHead(0, 0.2 * looksDown + 0.08 * amazed)

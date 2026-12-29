@@ -50,7 +50,7 @@ export function stageMine(company: Company) {
     man.rig.root.position.y += Math.abs(Math.sin(now * 5.5)) * 0.05 * joy
 
     // First he looks at what she shows him, then he can't believe it, and then he is happy.
-    const yes = smooth(T.heard, T.heard + 0.25, t) * (1 - smooth(T.gold - 0.4, T.gold, t))
+    const yes = smooth(T.heard, T.heard + 0.4, t) * (1 - smooth(T.gold - 0.4, T.gold, t))
     const told = inNoLie(t)
     const wants = smooth(0.2, 0.8, told) * (1 - smooth(2.7, 3.2, told))
     const truth = smooth(3.1, 3.6, told) * (1 - smooth(T.honest, T.honest + 0.4, t))

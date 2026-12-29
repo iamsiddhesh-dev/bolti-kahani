@@ -1,4 +1,3 @@
-import { Vector3 } from 'three'
 import { pose } from '../cast/gestures'
 import type { Rig } from '../cast/rig'
 import { clamp, smooth } from '../math'
@@ -46,15 +45,18 @@ export function clapOnce(person: Rig, since: number) {
   const isBoy = person.person.kind === 'boy' // his arms are short
   for (const { side } of SIDES) {
     pose(person, side, {
-      at: [0.035 * size + apart * size, 1.2 * size, isBoy ? 0.19 : 0.3], elbow: [1.1, 0.7 * size, 0], fingers: [0, 0.6, 0.8], palm: [-1, 0, 0], curl: 0,
+      at: [0.035 * size + apart * size, 1.22 * size, isBoy ? 0.19 : 0.35], elbow: [1.3, 0.8 * size, 0.1], fingers: [0, 0.6, 0.8], palm: [-1, 0, 0], curl: 0,
     }, raised)
   }
 }
 
+/** The hands lie on the outside of the hips, with the fingers to the front. */
 export function handsOnHips(villager: Rig, amount: number) {
-  const height = villager.person.height ?? 1
-  for (const side of [-1, 1]) {
-    const hip = new Vector3(side * 0.17 * height, 1.04 * height, 0.05)
-    villager.reach(side > 0 ? 'ArmL' : 'ArmR', hip, new Vector3(side * 1.2, 1.1, -0.5), amount)
+  const { height = 1, width = 1.08 } = villager.person
+  const wide = (height * width) / 1.08
+  for (const { side } of SIDES) {
+    pose(villager, side, {
+      at: [0.265 * wide, 1.05 * height, -0.02], elbow: [1.2, 1.1 * height, -0.45], fingers: [-0.14, -0.35, 0.92], palm: [-1, 0, -0.1], curl: 0.2,
+    }, amount)
   }
 }

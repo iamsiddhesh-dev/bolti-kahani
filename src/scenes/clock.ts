@@ -51,25 +51,39 @@ export function withVoice(t: number, before: number, dt: number, { speak, heard,
   return t
 }
 
-const HURRY = 2
-let pace = 1
-/** Silent time goes by faster in a story that has too much of it. */
-function paceOf({ hurries, times }: Story, dt: number) {
-  const isSpare = hurries && clock.t < times.speak && !isTalking()
-  // It slows down fast when a voice begins, so the picture doesn't run ahead of it.
-  pace += ((isSpare ? HURRY : 1) - pace) * (1 - Math.exp(-dt * (isSpare ? 4 : 14)))
-  return pace
+/** The pause between two voices, in seconds. */
+const BREATH = 0.3
+/** How long nobody has talked. */
+let quiet = 0
+
+/** The voice of this part was heard to its end. A voice that never came doesn't count, so there is time to read its words. */
+function isPartTold() {
+  const now = voicePlaying()
+  return Boolean(now?.isOver && now.voice === led.voice && !Number.isNaN(led.from))
 }
+
+/** Where the clock can go on when all is said and nothing new would be seen. */
+function afterRest({ rests = [] }: Story, t: number) {
+  const rest = rests.find(([from, to]) => t >= from && t < to)
+  return rest && quiet >= BREATH && isPartTold() ? rest[1] : t
+}
+const JUST_BEFORE = 0.001
 
 /** Moves the clock and plays what happens on the way. A finished scene leads into the next one. */
 export function advanceClock(story: Story, dt: number) {
   const { mic, said, beat: lastBeat, screen, stopping } = useGame.getState()
   if (stopping) return letGoOfVoice()
   const before = clock.t
-  clock.t = withVoice(nextTime(before, dt * paceOf(story, dt), story.times, mic, said), before, dt, story.times)
-  // Some voices are longer than the time they have. The next part waits for them.
-  if (lastBeat !== 'line' && isTalking() && story.beatAt(clock.t) !== story.beatAt(before)) clock.t = before
+  clock.t = withVoice(nextTime(before, dt, story.times, mic, said), before, dt, story.times)
+  quiet = isTalking() ? 0 : quiet + dt
+  // Some voices are longer than the time they have. The next part waits for them, and for a short breath.
+  if (lastBeat !== 'line' && quiet < BREATH && story.beatAt(clock.t) !== story.beatAt(before)) clock.t = before
   if (clock.t > before) story.playSounds(before, clock.t)
+  const rested = afterRest(story, clock.t)
+  if (rested > clock.t) {
+    clock.t = rested
+    story.playSounds(rested - JUST_BEFORE, rested)
+  }
 
   const next = sceneAfter(screen)
   if (clock.t >= story.times.end && next) return startScene(next)

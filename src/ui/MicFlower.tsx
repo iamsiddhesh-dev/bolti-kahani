@@ -1,13 +1,14 @@
 import { useEffect, useRef, type CSSProperties } from 'react'
 import { voice } from '../speech/voice'
 import type { Mic } from '../store'
-import { petal, RINGS } from './Flower'
+import { MIC, petal, RINGS } from './Flower'
 
 /** The petals of the soft ring behind the flower. */
 const RING = Array.from({ length: 16 }, (_, i) => i)
 /** The colours of the flower come from its state, in styles.css. */
 const COLORS = ['var(--outer)', 'var(--middle)', 'var(--inner)']
 const VOICE_EVERY_MS = 90
+const BOX = `${-MIC.half} ${-MIC.half} ${MIC.half * 2} ${MIC.half * 2}`
 
 /** All of these look like 'missed'. Only their words are different. */
 const NOT_HEARD: readonly Mic[] = ['missed', 'blocked', 'offline', 'resting']
@@ -28,7 +29,7 @@ export function MicFlower({ mic }: { mic: Mic }) {
 
   return (
     <span className={`mic is-${looksLike(mic)}`} aria-hidden>
-      <svg ref={ring} className="mic-ring" viewBox="-72 -72 144 144">
+      <svg ref={ring} className="mic-ring" viewBox={BOX}>
         {RING.map((i) => (
           <g key={i} style={{ '--i': i } as CSSProperties}>
             <path
@@ -41,8 +42,8 @@ export function MicFlower({ mic }: { mic: Mic }) {
           </g>
         ))}
       </svg>
-      <svg className="mic-flower" viewBox="-72 -72 144 144">
-        <g transform="scale(1.22)">
+      <svg className="mic-flower" viewBox={BOX}>
+        <g transform={`scale(${MIC.scale})`}>
           {RINGS.map(({ petals, length, width }, at) =>
             Array.from({ length: petals }, (_, i) => (
               <path

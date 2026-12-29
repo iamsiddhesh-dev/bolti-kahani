@@ -55,24 +55,29 @@
   src: url('./names/gurmukhi.woff2?no-inline') format('woff2');
   unicode-range: U+0A1C, U+0A2A, U+0A2C, U+0A3E, U+0A40, U+0A70, U+0A73;
 }
+/* The kites start at `--first`, or lower if the words of the sign need two lines. */
 .language {
   --kite: min(33.4cqw, 150px);
+  --top: calc(var(--head) + 4px);
   --first: calc(var(--head) + 72px);
+  display: grid;
+  grid-template: minmax(calc(var(--first) - var(--top)), auto) 1fr / 100%;
+  padding-top: var(--top);
 }
 .language .sign {
-  position: absolute;
-  left: 50%;
-  top: calc(var(--head) + 4px);
-  translate: -50% 0;
-  width: max-content;
+  place-self: start center;
   max-width: calc(100% - 40px);
+  margin-bottom: 22px; /* the kite whose name is said gets bigger */
+}
+.language .kites {
+  position: relative;
 }
 /* Each row starts half a kite below the last one, so the kites fit into each other. */
 .language .kite,
 .kite-hand {
   position: absolute;
   left: calc(50% + (var(--x) - 1.5) * var(--kite));
-  top: calc(var(--first) + var(--y) * var(--kite) * 0.53);
+  top: calc(var(--y) * var(--kite) * 0.53);
   width: var(--kite);
   height: var(--kite);
 }
@@ -84,7 +89,13 @@
   clip-path: polygon(50% -4%, 104% 50%, 66% 90%, 66% 130%, 34% 130%, 34% 90%, -4% 50%);
   transition: scale 0.25s var(--spring);
   will-change: transform;
-  animation: fly-in 0.7s calc(var(--i) * 45ms) var(--spring) backwards, sway 6s calc(var(--x) * -1.3s) ease-in-out infinite;
+  /* `sway` turns with transform, so everything else here moves with translate and rotate. Two on the same one would cut each other off. */
+  --alive: fly-in 0.7s calc(var(--i) * 45ms) var(--spring) backwards, sway 6s calc(var(--x) * -1.3s) ease-in-out infinite;
+  animation: var(--alive);
+}
+/* The flight in is over. Without it the graphics chip can move the next flight alone, also when the phone is busy. */
+.has-landed .kite {
+  --alive: sway 6s calc(var(--x) * -1.3s) ease-in-out infinite;
 }
 .language .kite > :not(.paper-kite) {
   position: relative;
@@ -126,20 +137,24 @@
   z-index: 4;
   pointer-events: none;
 }
-/* The time is KITE_PICKED_MS in open.ts. */
+/* They go on swaying, so nobody jumps when the flight begins. The picked one grows first and flies after the others. The time is KITE_PICKED_MS in open.ts. */
 .is-picked .kite {
-  transition: transform 0.5s calc(var(--i) * 18ms) var(--away), opacity 0.4s 0.2s;
-  animation: none;
-  transform: translate(60px, -120cqh) rotate(20deg);
+  animation: var(--alive), fly-off 0.5s calc(var(--i) * 18ms) var(--away) forwards;
 }
 .is-picked .kite.is-mine {
   z-index: 3;
-  transition: transform 0.5s var(--spring);
-  transform: scale(1.35);
+  scale: 1.45;
+  transition: scale 0.4s var(--spring);
+  animation: var(--alive), lift-off 0.9s forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-picked .kite.is-mine {
+    animation: none;
+  }
 }
 .is-picked .sign {
   transition: translate 0.4s var(--away);
-  translate: -50% -160px;
+  translate: 0 -160px;
 }
 
 @container game (max-width: 340px) {
@@ -154,10 +169,8 @@
 @container game (min-width: 700px) and (min-height: 481px) {
   .language {
     --kite: min(20cqw, 20cqh);
+    --top: 28px;
     --first: 110px;
-  }
-  .language .sign {
-    top: 28px;
   }
   .language .kite strong {
     font-size: 46px;
@@ -175,7 +188,7 @@
   .language .kite,
   .kite-hand {
     left: calc(50% + (var(--wide-x) - 2.75) * var(--kite));
-    top: calc(var(--first) + var(--wide-y) * var(--kite) * 0.53);
+    top: calc(var(--wide-y) * var(--kite) * 0.53);
   }
 }
 @container game (orientation: landscape) and (max-height: 480px) {
@@ -186,6 +199,28 @@
 }
 @keyframes fly-in {
   from {
-    transform: translate(-40px, 70cqh) rotate(-25deg);
+    translate: -40px 100cqh;
+    rotate: -25deg;
+  }
+}
+@keyframes fly-off {
+  40% {
+    opacity: 1;
+  }
+  to {
+    translate: 60px -120cqh;
+    rotate: 20deg;
+    opacity: 0;
+  }
+}
+@keyframes lift-off {
+  45% {
+    translate: 0 10px;
+    rotate: 0deg;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.85, 0.6);
+  }
+  to {
+    translate: 0 -90cqh;
+    rotate: 9deg;
   }
 }
